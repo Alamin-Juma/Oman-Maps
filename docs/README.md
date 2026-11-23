@@ -10,5 +10,7 @@
 | [engineering/findings-register.md](engineering/findings-register.md) | Every review finding with its status (fixed, declined, deferred), and the decisions waiting on the founder |
 | [manual-tests/](manual-tests/README.md) | Manual test guides, written after code review, and how to tell the kinds of "nothing on screen" apart |
 | [product/product-definition.md](product/product-definition.md) | Product Definition & Validation: **the source of truth**, kept current (the `.docx` is the original, reference only) |
+| [product/DuniaLab — Feature Build List.md](product/DuniaLab%20—%20Feature%20Build%20List.md) | Founder's build list (22 Nov 2026): what the pilot needs now, what waits, what is never built |
+| [product/DuniaLab — AI Implementation Plan.md](product/DuniaLab%20—%20AI%20Implementation%20Plan.md) | How AI is built in: bounded explanation checking, contract, evaluation gates, cost, safety, roadmap |
 | [product/weekly-delivery-plan.md](product/weekly-delivery-plan.md) | Proposed weekly delivery plan: already-built baseline, remaining MVP features, decisions, release gates and post-pilot queue |
 | [briefs/](briefs/) | Work briefs handed to an agent or engineer, reviewed before anyone builds ([template](briefs/_template.md), [3D Explorer](briefs/3d-explorer.md)) |

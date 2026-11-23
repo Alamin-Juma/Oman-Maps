@@ -6,6 +6,12 @@ Nov 7, 2026 · last updated 19 November 2026
 > work it describes. It was converted from the original Word file on 19 November 2026; that file
 > (`DuniaLab — Product Definition & Validation.docx`, same folder) is kept for reference only and is no longer updated.
 
+> **Companion documents (22 November 2026):** [Feature Build List](DuniaLab%20—%20Feature%20Build%20List.md) and
+> [AI Implementation Plan](DuniaLab%20—%20AI%20Implementation%20Plan.md). Where they differ from this document, this
+> document still holds until the founder decides: the build list moves the Journey of the Tana and Slice the land
+> into the pilot MVP (decision D11), and the AI plan replaces the single 85% AI gate with five gates (D12). See the
+> weekly plan, section 4a.
+
 ## Executive summary
 
 **DuniaLab is worth building, but only as a narrower product than the original proposal describes.** We build one excellent Grade 5 Social Studies experience: a printed map of Kenya that comes alive on a phone. Each child gets missions, explains what they found, and receives a mastery report that a parent or teacher can read. AR is the hook. The learning loop is the product.
