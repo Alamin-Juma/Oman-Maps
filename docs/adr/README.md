@@ -14,5 +14,7 @@ accepted ADR's decision. Supersede it with a new one and link both ways.
 | [0007](0007-backend-stack.md) | Backend: NestJS 12, Drizzle, PostgreSQL 17, zod; ESM throughout | Accepted |
 | [0008](0008-3d-rendering-stack.md) | 3D Explorer: three.js in the web app, baked assets, Unity reuses the assets | Accepted |
 | [0009](0009-geodata-sources-and-3d-assets.md) | Geodata sources and licences; rivers traced on the elevation data; generated 3D assets committed with a manifest | Accepted |
+| [0010](0010-web-terrain-rendering.md) | Phase 2 terrain: strided grids (replacing adaptive RTIN) and logarithmic depth | Accepted |
+| [0011](0011-web-offline-shell.md) | Web app reopens offline: a hand-written service worker; app shell precached, 3D cached on first view | Accepted |
 
 Template: copy [`_template.md`](_template.md).

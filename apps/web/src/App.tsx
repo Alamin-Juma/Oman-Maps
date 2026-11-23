@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { KenyaMap } from "./components/KenyaMap.js";
@@ -8,12 +8,13 @@ import { FamilyPanel } from "./components/FamilyPanel.js";
 import { CameraCheck } from "./components/CameraCheck.js";
 import { DuniaApi, type Profile } from "./lib/api.js";
 import { PACK_SELECTION, PACKS, t } from "./lib/packs.js";
-import { browserStorage, EventQueue } from "./lib/queue.js";
+import { browserLocks, browserStorage, EventQueue } from "./lib/queue.js";
 import { readGuestId, rotateGuestId } from "./lib/guest.js";
 import { device3d } from "./lib/device3d.js";
 import { has3d, supports3d } from "./three/plan.js";
 import { ThreeBoundary } from "./components/ThreeBoundary.js";
 import { expiryApplies, SessionScope } from "./lib/session.js";
+import { registerOfflineShell } from "./lib/offline.js";
 
 const Viewer3D = lazy(() => import("./three/Viewer3D.js"));
 
@@ -37,8 +38,13 @@ export function App() {
     () => new URLSearchParams(window.location.search).get("check") === "camera",
   );
   const tapHandler = useRef<((f: Feature) => void) | null>(null);
+  // The offline shell (ADR-0011): once active, the app opens with no connection, and says so.
+  const [offlineReady, setOfflineReady] = useState(false);
+  useEffect(() => registerOfflineShell(() => setOfflineReady(true)), []);
 
-  const queue = useMemo(() => new EventQueue(storage), []);
+  // Saves run inside the browser's cross-tab lock (durable learning, Part A); a save that finishes or
+  // fails in the background redraws the screen, so "not saved" is always current.
+  const queue = useMemo(() => new EventQueue(storage, { locks: browserLocks(), onChange: () => setVersion((v) => v + 1) }), []);
   // One parent's sign-in on this shared phone (findings register S7, S8): ending it drops any
   // answer still in flight, and an expired sign-in signs out cleanly with a message.
   const session = useMemo(() => new SessionScope(), []);
@@ -118,6 +124,11 @@ export function App() {
       <header className="top">
         <div className="brand">
           <span className="logo">🌍</span> DuniaLab <span className="tier">Tier C · 2D</span>
+          {offlineReady && (
+            <span className="tier offline-ready" title={locale === "sw" ? "Programu itafunguka bila mtandao" : "The app will open without a connection"}>
+              {locale === "sw" ? "✓ Tayari bila mtandao" : "✓ Ready offline"}
+            </span>
+          )}
         </div>
         <div className="row">
           {PACKS.length > 1 && (
@@ -225,6 +236,7 @@ export function App() {
             token={token}
             setToken={session.guard((tk: string | null) => { setSessionNotice(null); setToken(tk); })}
             onSignOut={signOut}
+            onProgressChanged={() => setVersion((v) => v + 1)}
             guestId={guestId}
             profile={profile}
             setProfile={session.guard((p: Profile | null) => { setProfile(p); setVersion((v) => v + 1); })}

@@ -16,6 +16,7 @@ import { Parent, ParentAuthGuard, type AuthedParent } from "../auth/auth.guard.j
 import type { ContentRegistry } from "../content/content-registry.js";
 import type { Store } from "../store/store.js";
 import { CONFIG, CONTENT, STORE } from "../tokens.js";
+import { pageOfEvents } from "./event-pages.js";
 
 /** Shared with every client through @dunialab/mastery (findings register R4). */
 const MAX_BATCH = SYNC_MAX_EVENTS;
@@ -39,6 +40,14 @@ const SyncBody = z
     profileId: z.string().uuid(),
     packId: z.string().min(1),
     events: z.array(Event).max(MAX_BATCH),
+  })
+  .strict();
+
+/** Strict: recovery reads only what it names (durable learning Part B). */
+const EventsQuery = z
+  .object({
+    packId: z.string().min(1),
+    after: z.string().uuid().optional(),
   })
   .strict();
 
@@ -98,6 +107,22 @@ export class ProgressController {
       duplicates: input.events.length - accepted,
       skills: Object.values(states),
     };
+  }
+
+  /**
+   * A child's synced learning events for one pack, for a new phone to recover progress (durable
+   * learning, Part B; findings register R5). Only the parent who owns the child; 404 for anyone else,
+   * so a stranger cannot even learn the child exists. Paged in sync-batch sizes, oldest first.
+   */
+  @Get("profiles/:id/events")
+  async events(@Parent() parent: AuthedParent, @Param("id") profileId: string, @Query() query: unknown) {
+    const q = parse(EventsQuery, query);
+    if (!z.string().uuid().safeParse(profileId).success) throw new NotFoundException("profile not found");
+    await this.ownedProfile(parent.parentId, profileId);
+    this.pack(q.packId);
+    const page = pageOfEvents(await this.store.listEvents(profileId, q.packId), q.after, MAX_BATCH);
+    if (!page) throw new BadRequestException("unknown cursor: start again without `after`");
+    return page;
   }
 
   @Get("profiles/:id/report")

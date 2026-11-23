@@ -52,21 +52,96 @@ export function isStoredEvent(x: unknown): x is Stored {
   );
 }
 
+/**
+ * A cross-tab exclusive lock: the browser's `navigator.locks` (Web Locks API) or a stand-in with the
+ * same rules (one holder at a time, in order). Durable learning, Part A (findings register R3, CR22).
+ */
+export interface LockManagerLike {
+  request<T>(name: string, task: () => T | Promise<T>): Promise<T>;
+}
+
+export interface QueueOptions {
+  /** With a lock, saves from all tabs are serialised; without one, the merge-on-write fallback runs. */
+  locks?: LockManagerLike | null;
+  /** Called when the saved state changes in the background (a save finished or failed). */
+  onChange?: () => void;
+}
+
+/** The Web Locks lock that every tab's save of the progress store takes. */
+export const QUEUE_LOCK = "dunialab.events.v1";
+
+/** A change to the queue, applied to a list of stored events (pure: it runs again on a fresh list). */
+type Change = (items: Stored[]) => Stored[];
+
 export class EventQueue {
   /**
    * The whole queue, kept in memory while the phone's storage refuses writes (findings register
    * R1). While set, it is the truth for this session; every later write tries storage again.
+   * Used only without a lock (the fallback path).
    */
   private unsaved: Stored[] | null = null;
   /** Ids changed while saving was failing: the recovery write merges them in (findings register CR20). */
   private pendingTouched = new Set<string>();
   private damaged = 0;
+  /** With a lock: changes shown on screen but not yet saved, in order. */
+  private pending: Change[] = [];
+  /** With a lock: the last save failed (storage full or blocked, or the lock was refused). */
+  private saveFailed = false;
+  private flushing: Promise<void> = Promise.resolve();
 
-  constructor(private readonly storage: KeyValueStorage) {}
+  constructor(
+    private readonly storage: KeyValueStorage,
+    private readonly options: QueueOptions = {},
+  ) {}
 
   /** True when progress exists only in memory because the last save to the phone failed. */
   get notSaved(): boolean {
-    return this.unsaved !== null;
+    return this.unsaved !== null || this.saveFailed;
+  }
+
+  /** Resolves when every change made so far has been saved, or has failed to save. */
+  settled(): Promise<void> {
+    return this.flushing;
+  }
+
+  /**
+   * With a lock (Part A): show the change at once, then save it inside the cross-tab lock. Inside the
+   * lock the stored list is read fresh and every pending change is applied to it, so no other tab can
+   * save in between (R3, CR22) and nothing saved by another tab is overwritten (CR20). A failed save
+   * keeps the changes pending, so the next one retries them; the screen says "not saved" (R1).
+   */
+  private change(apply: Change): void {
+    this.pending.push(apply);
+    this.flushing = this.flushing.then(() => this.flush());
+  }
+
+  private async flush(): Promise<void> {
+    const locks = this.options.locks;
+    if (!locks || this.pending.length === 0) return;
+    const batch = this.pending.slice();
+    try {
+      await locks.request(QUEUE_LOCK, () => {
+        const next = batch.reduce<Stored[]>((items, apply) => apply(items), this.peekStored());
+        let saved: boolean;
+        try {
+          saved = this.storage.setItem(KEY, JSON.stringify(next)) !== false;
+        } catch {
+          saved = false;
+        }
+        if (!saved) throw new Error("the phone did not save the progress");
+      });
+      this.pending.splice(0, batch.length);
+      this.saveFailed = false;
+    } catch {
+      this.saveFailed = true; // the changes stay pending and on screen
+    }
+    this.options.onChange?.();
+  }
+
+  /** The queue as the screen should show it: what is stored, plus changes not yet saved. */
+  private view(): Stored[] {
+    const stored = this.read();
+    return this.options.locks ? this.pending.reduce<Stored[]>((items, apply) => apply(items), stored) : stored;
   }
 
   /** How many damaged entries were found in saved data and set aside (not deleted). */
@@ -121,8 +196,8 @@ export class EventQueue {
    * Save the queue. With `touched` (the ids this operation changed), first re-read what is stored
    * and merge (findings register R3): another tab (or the app open twice) may have saved since we
    * read. Their events are kept, "synced" marks are combined, and our version wins only for the
-   * events we touched. The remaining window is the instant between this re-read and the save; the
-   * full fix is IndexedDB transactions (deferred in the register).
+   * events we touched. This is the FALLBACK, for browsers without Web Locks: the instant between this
+   * re-read and the save remains a window there. With a lock, `change`/`flush` above close it (Part A).
    */
   private write(items: Stored[], touched?: ReadonlySet<string>) {
     // Every write that changes events merges with what is stored, including the first write after
@@ -152,6 +227,7 @@ export class EventQueue {
   }
 
   add(packId: string, events: AttemptEvent[]) {
+    if (this.options.locks) return this.change((items) => withAdded(items, packId, events, false));
     const items = this.read();
     const known = new Set(items.map((i) => i.event.eventId));
     const added = new Set<string>();
@@ -163,22 +239,34 @@ export class EventQueue {
     this.write(items, added);
   }
 
+  /**
+   * Keep events that the server already has (recovered on a new phone, durable learning Part B), as
+   * synced. An event already here is marked synced, never added twice.
+   */
+  addSynced(packId: string, events: AttemptEvent[]) {
+    if (events.length === 0) return;
+    if (this.options.locks) return this.change((items) => withSynced(items, packId, events));
+    const next = withSynced(this.read(), packId, events);
+    this.write(next, new Set(events.map((e) => e.eventId)));
+  }
+
   /** All events of one learner for a pack (synced or not): used to show progress offline. */
   all(packId: string, profileId: string): AttemptEvent[] {
-    return this.read()
+    return this.view()
       .filter((i) => i.packId === packId && i.event.profileId === profileId)
       .map((i) => i.event);
   }
 
   /** Events of one learner still waiting to sync. Never another child's. */
   unsynced(packId: string, profileId: string): AttemptEvent[] {
-    return this.read()
+    return this.view()
       .filter((i) => i.packId === packId && !i.synced && i.event.profileId === profileId)
       .map((i) => i.event);
   }
 
   markSynced(eventIds: string[]) {
     const ids = new Set(eventIds);
+    if (this.options.locks) return this.change((items) => items.map((i) => (ids.has(i.event.eventId) ? { ...i, synced: true } : i)));
     this.write(
       this.read().map((i) => (ids.has(i.event.eventId) ? { ...i, synced: true } : i)),
       ids,
@@ -191,6 +279,11 @@ export class EventQueue {
    * @returns how many events were adopted.
    */
   adoptGuestEvents(guestId: string, profileId: string): number {
+    if (this.options.locks) {
+      const count = this.view().filter((i) => !i.synced && i.event.profileId === guestId).length;
+      this.change((items) => items.map((i) => (i.synced || i.event.profileId !== guestId ? i : { ...i, event: { ...i.event, profileId } })));
+      return count;
+    }
     const adopted = new Set<string>();
     this.write(
       this.read().map((i) => {
@@ -202,6 +295,25 @@ export class EventQueue {
     );
     return adopted.size;
   }
+}
+
+/** The list with `events` added, skipping ids it already holds (an event is stored once). */
+function withAdded(items: Stored[], packId: string, events: readonly AttemptEvent[], synced: boolean): Stored[] {
+  const known = new Set(items.map((i) => i.event.eventId));
+  const next = items.slice();
+  for (const event of events) {
+    if (known.has(event.eventId)) continue;
+    known.add(event.eventId);
+    next.push({ event, packId, synced });
+  }
+  return next;
+}
+
+/** The list with `events` present and marked synced: known ids are marked, unknown ones added. */
+function withSynced(items: Stored[], packId: string, events: readonly AttemptEvent[]): Stored[] {
+  const ids = new Set(events.map((e) => e.eventId));
+  const marked = items.map((i) => (ids.has(i.event.eventId) && !i.synced ? { ...i, synced: true } : i));
+  return withAdded(marked, packId, events, true);
 }
 
 /**
@@ -272,3 +384,18 @@ export function browserStorage(open: () => KeyValueStorage = () => window.localS
     };
   }
 }
+
+/**
+ * The browser's cross-tab lock (Web Locks API), or null where it does not exist (older browsers):
+ * the queue then falls back to merging on every write (durable learning, Part A).
+ */
+export function browserLocks(): LockManagerLike | null {
+  try {
+    const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+    if (!locks || typeof locks.request !== "function") return null;
+    return { request: (name, task) => locks.request(name, { mode: "exclusive" }, async () => task()) };
+  } catch {
+    return null;
+  }
+}
+

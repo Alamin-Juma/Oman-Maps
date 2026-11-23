@@ -38,6 +38,7 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC8 | 2026-11-19 | `tests/features/web/progress-is-kept-and-synced.feature.test.ts` | Type error found by `typecheck:tests` | The test declared its own partial type for the sync result instead of the real `SyncOutcome` | Uses `SyncOutcome` |
 | TC9 | 2026-11-17 | `tests/features/geo/kenya-3d-assets.feature.test.ts` (Tana length) | Not a failure: the brief's 850-1,150 km band was lowered to 550-1,150 km **before the first run**, with no evidence | Found in the re-audit. The brief's band came from the quoted ~1,000 km for the whole river in full detail; the surveyed Natural Earth line, our actual reference, is about 760 km for the whole river. Both bands were guesses | Replaced by a comparison with the surveyed line over the same stretch (within 15%), from a committed public-domain fixture |
 | TC10 | 2026-11-22 | `apps/web/test/three.test.ts` ("fetches nothing extra for a mountain patch") | Not a run failure: a review finding (CR94) | The test was written in the first review round (CR39) and asserted that a patch view needs no water outlines. `planScene` does use outlines in patch mode (it keeps water whose outline is in view), so the test encoded the bug. Evidence: `apps/web/src/three/plan.ts`, the lake and river filters apply to every non-overview mode | Replaced by the correct requirement: a patch view fetches both outline files; the code was fixed to match |
+| TC11 | 2026-11-22 | `tests/e2e/web/see-in-3d.e2e.test.ts` ("reports missing assets") | Timed out after the offline shell (ADR-0011) was added | The test simulates a missing 3D manifest with `page.route`. Since the service worker controls the page, 3D files are fetched by the worker, and Playwright's `page.route` does not see a worker's requests (Playwright documents this; `context.route` does in Chromium). The product behaviour under test (an alert and a way back to the map) was unchanged | Moved the interception to `context.route`; same 404, same assertions. Recorded in CLAUDE.md conventions |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -62,6 +63,63 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2026-11-22 · Tier B spike prepared (not run)
+- **What and why:** The founder asked for the spike after durable learning. It needs the Unity editor and real
+  Android phones, which an agent cannot use. Prepared `docs/engineering/spikes/tier-b.md`: the exact setup commands
+  (the Unity heightmap export `node tools/geo/dist/cli.js unity --to <dir>`, checked; C# core tests 17/17), the
+  toolchain record, the deferred CR82-CR84 fixes to apply on first open, and the measurement tables matching the
+  brief's proposed pass marks.
+- **Proven by:** nothing yet: no product code changed. **Files:** the results sheet, weekly plan, ledger.
+- **Open:** the founder confirms the pass marks and the phones; a person runs it (two days).
+
+### 2026-11-22 · Durable learning built: two tabs, a new phone, opening offline (R3, CR22, R5, P2, T2)
+- **What and why:** The approved brief `docs/briefs/durable-learning.md`, all three parts. **A:** every save of the
+  web event queue runs inside the browser's cross-tab lock (Web Locks): the answer shows at once, the save reads
+  the stored list fresh inside the lock and applies the pending changes; a failed save keeps them pending and says
+  "not saved". No data migration. **B:** `GET /v1/profiles/:id/events` (owner only, 404 otherwise; strict query;
+  pages of `SYNC_MAX_EVENTS`, oldest first, cursor `after`), and the web app recovers a child's progress on picking
+  them, as already-synced events, with visible recovering / done / failed states. **C:** a hand-written service
+  worker (ADR-0011): app shell precached, 3D cached on first view, API never cached; "Ready offline" label.
+  Founder decision D11 = option A recorded at the start.
+- **Proven by:** feature `tests/features/web/{two-tabs-never-lose-answers,new-phone-recovers-progress,opens-offline}.feature.test.ts`,
+  `tests/features/api/new-phone-gets-progress.feature.test.ts`; unit `apps/web/test/{queue-durability,recover,offline-shell}.test.ts`,
+  `apps/api/test/event-pages.test.ts`; E2E `tests/e2e/web/{two-tabs,new-phone,offline-reopen}.e2e.test.ts`. Sabotaged and
+  caught: the lock read outside the lock (unit), the browser lock disabled (two-tab E2E), the ownership check removed
+  (API feature), automatic recovery removed (new-phone E2E), worker registration disabled (offline E2E).
+- **Files:** `apps/web/src/lib/{queue,recover,offline,offline-shell,api}.ts`, `apps/web/src/{App.tsx,components/FamilyPanel.tsx}`,
+  `apps/web/vite.config.ts`, `apps/api/src/progress/{progress.controller,event-pages}.ts`, the tests above, ADR-0011.
+- **Findings closed:** R3, CR22, R5, P2, T2. **Tests changed after a failure:** TC11 (interception moved to the
+  context because of the service worker). Two new tests were corrected before they ever passed (the offline E2E's
+  build-difference trick and its wait, both explained in the brief's Outcome); not TC rows.
+- **Found on the way:** a precached module script never matched until `ignoreVary` (servers answer `Vary: Origin`).
+- **Docs updated:** ADR-0011 (and the ADR index, which also lacked 0010), architecture flows 2, 7, 8, diagram and
+  change log, technical guide, CLAUDE.md conventions, findings register, weekly plan, the brief's Outcome.
+- **Commit:** uncommitted until asked.
+
+### 2026-11-22 · Feature Build List and AI Implementation Plan placed in the weekly plan
+- **What and why:** The founder added two companion documents (`docs/product/DuniaLab — Feature Build List.md`
+  and `... AI Implementation Plan.md`, with PDFs). Every "Build now" item was checked against the code and
+  placed in a week (weekly plan §4a): two new AI weeks (W8 contract v2, sentence builder, phone privacy filter,
+  misconception tags; W9 safeguarding, audit log, unsure queue), the teacher, parent and evaluation weeks moved
+  to W10-W12, and the Journey of the Tana and Slice the land added as W13-W17. With one engineer that moves the
+  full MVP to early May 2027, so three options are set out (recommended: AI now, Tana and Slice after the pilot).
+- **Conflicts found:** the build list puts the Tana story and Slice the land in the pilot, the product
+  definition after it (D11); the AI plan's five gates replace the 85% gate (D12); safeguarding protocol (D13);
+  storing children's answer text (D14); a 0.8 threshold against the code's 0.75; a cheap model in the cost model
+  against the `claude-opus-5-5` default. The product definition is not changed beyond a pointer to the
+  companions; scope and gates wait for the founder.
+- **Proven by:** no code. **Files:** weekly plan, findings register (D11-D14), product definition (companion
+  pointer), docs index, ledger. **Commit:** uncommitted until asked.
+
+### 2026-11-22 · Briefs for the next build: durable learning and the Tier B spike
+- **What and why:** Next in the weekly plan's queue (items 2 and 3). CLAUDE.md §5: a feature is written up and
+  reviewed for product pass/fail before anyone builds it. `docs/briefs/durable-learning.md` (R3/CR22 two tabs
+  via Web Locks, R5 recovery endpoint, P2/T2 offline reopening; R6 and D5 out of scope) and
+  `docs/briefs/tier-b-spike.md` (two-day, three recognition approaches, measured pass marks, CR82-CR84 on the
+  first Unity open). Each ends with questions for the founder.
+- **Proven by:** no code yet; nothing is built before review. **Files:** the two briefs, weekly plan, ledger.
+- **Findings closed:** none. **Tests changed after a failure:** none. **Commit:** uncommitted until asked.
 
 ### 2026-11-22 · Second CodeRabbit review (re-review of the fixes): 15 new findings, all fixed
 - **What and why:** CodeRabbit re-reviewed the first round's fixes on the mirror (PR #2, `16a86f7`). It marked

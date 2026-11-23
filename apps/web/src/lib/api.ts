@@ -91,6 +91,12 @@ export class DuniaApi {
     this.call<Profile>("POST", "/v1/profiles", { nickname, grade, picturePin });
   sync = (profileId: string, packId: string, events: AttemptEvent[]) =>
     this.call<{ accepted: number; duplicates: number; skills: SkillState[] }>("POST", "/v1/sync", { profileId, packId, events });
+  /** One page of a child's synced events for a pack (durable learning Part B). */
+  events = (profileId: string, packId: string, after?: string) =>
+    this.call<{ events: AttemptEvent[]; next: string | null }>(
+      "GET",
+      `/v1/profiles/${encodeURIComponent(profileId)}/events?packId=${encodeURIComponent(packId)}${after ? `&after=${encodeURIComponent(after)}` : ""}`,
+    );
   report = (profileId: string, packId: string, locale: Locale, week?: string) =>
     this.call<Report>(
       "GET",

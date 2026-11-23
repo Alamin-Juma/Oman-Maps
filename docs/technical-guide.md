@@ -274,6 +274,19 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   `TRUST_PROXY` (for example `1`) so the limits see each visitor's address, not the proxy's.
 - **An expired sign-in** signs the parent out with a message; a 401 at the sign-in form is just a wrong password.
 
+**Durable learning (22 Nov 2026; `docs/briefs/durable-learning.md`)**
+- **Two tabs:** every save of the progress store runs inside the browser's cross-tab lock (`navigator.locks`,
+  lock `dunialab.events.v1`). The answer is on screen at once; the save follows. Browsers without Web Locks fall
+  back to merge-on-write (a tiny window remains there).
+- **A new phone:** when a parent picks a child, the app calls `GET /v1/profiles/:id/events?packId=` (pages of
+  `SYNC_MAX_EVENTS`, oldest first, `after=<eventId>` for the next page; 404 for anyone but the child's parent)
+  and keeps the events as already synced. It shows "Bringing back ...", then how many came back, or a failure
+  with Try again.
+- **Offline:** production builds register `sw.js` (ADR-0011). After one online visit the app opens with no
+  connection and shows "Ready offline". 3D files are cached when first viewed. To reset a test phone: browser
+  settings, site data, clear. In Playwright tests, intercept files the worker fetches (3D, app files) with
+  `context.route`, not `page.route`.
+
 **Changed by the first CodeRabbit review round (22 Nov 2026; findings register §8)**
 - **Drafts are not even in the files.** The build decides which packs the app offers; a withheld pack ships as
   its id only (`virtual:dunialab-packs` exports the selection). One pack folder without `3d/manifest.json`

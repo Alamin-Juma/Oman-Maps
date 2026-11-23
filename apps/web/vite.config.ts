@@ -1,9 +1,10 @@
 import { defineConfig, loadEnv, type Plugin, type ResolvedConfig } from "vite";
-import { copyFile, mkdir, readFile, readdir } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Assets3dManifest, validatePack, type ContentPack } from "@dunialab/content";
 import { selectPacks } from "./src/lib/pack-selection.js";
+import { serviceWorkerSource, shellFiles, shellVersion } from "./src/lib/offline-shell.js";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 
@@ -140,8 +141,33 @@ function contentAssets(): Plugin {
   };
 }
 
+/**
+ * Writes `sw.js`, the offline shell (ADR-0011), after a production build: every emitted file except
+ * source maps is precached; the cache is versioned by the files' contents.
+ */
+function offlineShell(): Plugin {
+  let production = false;
+  let base = "/";
+  let outDir = "";
+  return {
+    name: "dunialab-offline-shell",
+    apply: "build",
+    configResolved(config) {
+      production = config.isProduction;
+      base = config.base;
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    async writeBundle(_options, bundle) {
+      if (!production) return;
+      const emitted = Object.values(bundle).map((f) => ({ path: f.fileName, content: f.type === "chunk" ? f.code : f.source }));
+      const version = shellVersion(emitted.filter((e) => !e.path.endsWith(".map")));
+      await writeFile(join(outDir, "sw.js"), serviceWorkerSource({ version, files: shellFiles(emitted.map((e) => e.path), base), base }));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), validatedPacks(), contentAssets(), ...(phone ? [basicSsl()] : [])],
+  plugins: [react(), validatedPacks(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
   server: { port: 5173, ...(phone ? { host: true } : {}) },
   build: { target: "es2022", sourcemap: true },
   test: { include: ["test/**/*.test.ts"] },

@@ -200,7 +200,9 @@ describe.skipIf(pointers)("E2E: See in 3D (requires real LFS images)", () => {
   it("reports missing assets and lets the child return to the map", async () => {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await page.route("**/3d/manifest.json", (route) => route.fulfill({ status: 404, body: "" }));
+    // On the context, not the page: since the offline shell (ADR-0011) the 3D files are fetched by the
+    // service worker, whose requests page.route cannot see (ledger TC11). The file is missing for the phone.
+    await context.route("**/3d/manifest.json", (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto(origin);
     await page.getByRole("button", { name: "3D", exact: true }).click();
     await page.getByRole("alert").waitFor();

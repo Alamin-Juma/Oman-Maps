@@ -45,7 +45,7 @@ sequenceDiagram
   participant DB as Postgres learning_events
   participant M as @dunialab/mastery
 
-  Note over Q: Events carry a client UUID (eventId).<br/>Saved on the phone first; if the phone cannot save,<br/>kept in memory and the app says "not saved"
+  Note over Q: Events carry a client UUID (eventId).<br/>Saved on the phone first, inside the cross-tab lock<br/>(Web Locks); if the phone cannot save, kept in memory<br/>and the app says "not saved"
   loop each batch of at most SYNC_MAX_EVENTS (500, shared via @dunialab/mastery)
   Q->>API: {profileId, packId, events[<=500]}
   API->>API: parent owns profile? (else 404)<br/>skills exist in pack? (else 400, whole batch)
@@ -156,3 +156,56 @@ sequenceDiagram
 
 No geodata provider is contacted by the browser. Offline asset caching and adaptive frame-time
 quality tuning remain Phase 4; missions never wait for the viewer.
+
+## 7. A new phone recovers a child's progress (durable learning, Part B)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Parent
+  participant W as Web app (new phone)
+  participant Q as Local event queue
+  participant API as API GET /v1/profiles/:id/events
+  participant DB as Postgres learning_events
+
+  P->>W: picks the child
+  W-->>P: "Bringing back Amani's progress..."
+  loop pages of at most SYNC_MAX_EVENTS, oldest first
+  W->>API: ?packId=...&after=<last eventId>
+  API->>API: parent owns profile? (else 404)<br/>pack exists? strict query (else 400)
+  API->>DB: SELECT events for (profile, pack)
+  API-->>W: {events, next}
+  W->>Q: addSynced(events of this child only)<br/>(known ids marked synced, never duplicated)
+  end
+  W-->>P: "N answers brought back" (or: "needs a connection", with Try again)
+```
+
+Answers waiting on the new phone are kept and still sent at the next sync. A late answer for a child who is
+no longer selected is ignored.
+
+## 8. Opening the web app offline (durable learning, Part C; ADR-0011)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser (phone)
+  participant SW as Service worker sw.js
+  participant C as Caches (shell, 3D)
+  participant S as Web server
+
+  Note over B,S: First visit, online
+  B->>S: GET / and the app's files
+  B->>SW: register; install: precache every file the build emitted
+  SW->>C: dunialab-shell-<build version>
+  Note over B,S: Later, offline
+  B->>SW: GET / (navigation)
+  SW->>S: network first (fails offline)
+  SW->>C: cached page, then cached scripts and styles
+  B->>SW: GET /content-assets/... (3D)
+  SW->>C: cached if seen before; otherwise fetched and cached
+  Note over SW: API requests are never cached:<br/>progress lives in the event queue
+```
+
+A new build installs a new shell cache and removes the old one; the event queue (in the phone's storage)
+is untouched.
+

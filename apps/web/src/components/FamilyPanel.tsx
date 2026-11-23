@@ -7,6 +7,10 @@ import type { ContentPack, Locale } from "@dunialab/content";
 import { ApiError, type DuniaApi, type Profile, type Report } from "../lib/api.js";
 import type { EventQueue } from "../lib/queue.js";
 import { syncInBatches } from "../lib/sync.js";
+import { recoverProgress } from "../lib/recover.js";
+
+/** Bringing a child's synced progress onto this phone (durable learning Part B). */
+type Recovery = { child: string; kind: "running" } | { child: string; kind: "done"; added: number } | { child: string; kind: "failed" };
 
 const POLICY_VERSION = "2026-11";
 const PICTURES = ["lion", "elephant", "giraffe", "zebra", "mango", "banana", "drum", "ball", "sun", "moon", "fish", "boat"];
@@ -20,6 +24,8 @@ interface Props {
   setToken: (t: string | null) => void;
   /** Clears the session in App (token, profile, new guest id). */
   onSignOut: () => void;
+  /** The phone's progress changed outside a mission (recovered from the server): redraw. */
+  onProgressChanged: () => void;
   /** Current session's guest id: its events are adopted by the first linked child. */
   guestId: string;
   profile: Profile | null;
@@ -32,7 +38,7 @@ interface Props {
  */
 type ChildList = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; profiles: Profile[] };
 
-export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, guestId, profile, setProfile }: Props) {
+export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, onProgressChanged, guestId, profile, setProfile }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [consented, setConsented] = useState(false);
@@ -50,6 +56,17 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
   const profiles = children.kind === "ready" ? children.profiles : [];
+  const [recovery, setRecovery] = useState<Recovery | null>(null);
+
+  /** Fetch the child's synced progress; a late answer for a child no longer selected is ignored. */
+  const recover = (child: Profile) => {
+    setRecovery({ child: child.id, kind: "running" });
+    void recoverProgress(queue, api, pack.id, child.id).then((r) => {
+      if (scopeRef.current !== `${child.id}|${pack.id}`) return;
+      setRecovery(r.error ? { child: child.id, kind: "failed" } : { child: child.id, kind: "done", added: r.added });
+      onProgressChanged();
+    });
+  };
 
   const run = async (fn: () => Promise<void>) => {
     setMsg(null);
@@ -154,7 +171,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
 
       {profiles.length > 0 && (
         <div className="stack">
-          <select aria-label={locale === "sw" ? "Mtoto" : "Child"} value={profile?.id ?? ""} onChange={(e) => { const p = profiles.find((x) => x.id === e.target.value) ?? null; if (p) queue.adoptGuestEvents(guestId, p.id); setProfile(p); }}>
+          <select aria-label={locale === "sw" ? "Mtoto" : "Child"} value={profile?.id ?? ""} onChange={(e) => { const p = profiles.find((x) => x.id === e.target.value) ?? null; if (p) queue.adoptGuestEvents(guestId, p.id); setProfile(p); scopeRef.current = p ? `${p.id}|${pack.id}` : null; if (p) recover(p); }}>
             <option value="">{locale === "sw" ? "Chagua mtoto" : "Choose child"}</option>
             {profiles.map((p) => <option key={p.id} value={p.id}>{p.nickname} (Grade {p.grade})</option>)}
           </select>
@@ -215,6 +232,24 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         </div>
       )}
 
+      {recovery && profile && recovery.child === profile.id && (
+        recovery.kind === "running" ? (
+          <p className="muted" role="status">{locale === "sw" ? `Inarudisha maendeleo ya ${profile.nickname}...` : `Bringing back ${profile.nickname}'s progress...`}</p>
+        ) : recovery.kind === "failed" ? (
+          <div className="stack">
+            <p className="banner try" role="alert">
+              {locale === "sw"
+                ? "Hatukuweza kurudisha maendeleo kutoka simu nyingine (inahitaji mtandao). Maendeleo ya simu hii yako salama."
+                : "Could not bring back progress from other phones (this needs a connection). Progress on this phone is safe."}
+            </p>
+            <button onClick={() => recover(profile)}>{locale === "sw" ? "Jaribu tena" : "Try again"}</button>
+          </div>
+        ) : recovery.added > 0 ? (
+          <p className="banner info" role="status">
+            {locale === "sw" ? `Majibu ${recovery.added} yamerudishwa kutoka simu nyingine.` : `${recovery.added} answer${recovery.added === 1 ? "" : "s"} brought back from other phones.`}
+          </p>
+        ) : null
+      )}
       {msg && <p className="banner info">{msg}</p>}
       <button
         className="link"

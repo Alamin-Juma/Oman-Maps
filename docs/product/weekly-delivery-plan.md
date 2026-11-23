@@ -165,11 +165,11 @@ The hold on external AI until D3 is now enforced in code (`EXTERNAL_AI_APPROVED`
 | Order | Item | Needs a founder decision? | Plan week it pulls forward or serves |
 |---|---|---|---|
 | 1 | Commit the W1 baseline and re-run the full suite with the database | No (founder asks for the commit) | W1 |
-| 2 | Brief: Tier B feasibility spike (toolchain pin, three recognition approaches, measured pass/fail) | No; the spike's *run* needs Unity and phones | W2 |
-| 3 | Brief: durable learning (R3 transactional queue, R5 fresh-device recovery, P2 offline shell, T2 real offline E2E; R6 resume as a slot) | Only R6 waits for D6; the PIN part waits for D5 | W4-W5 |
-| 4 | Build: R3 transactional queue (two overlapping writers keep both sets of events, existing data migrates) | No | W4, pulled forward |
-| 5 | Build: T2 real offline E2E (cut the network, reload, reconnect, sync), red first against today's app | No | W5, pulled forward |
-| 6 | Build: R5 recovery of server progress on a fresh device | No | W5 |
+| 2 | Brief: Tier B feasibility spike (toolchain pin, three recognition approaches, measured pass/fail): **drafted 22 Nov, [`docs/briefs/tier-b-spike.md`](../briefs/tier-b-spike.md); results sheet prepared ([`docs/engineering/spikes/tier-b.md`](../engineering/spikes/tier-b.md)); waits for a person with the Unity editor and the phones, and for the founder to confirm the pass marks** | No; the spike's *run* needs Unity and phones | W2 |
+| 3 | Brief: durable learning: **approved 22 Nov and built the same day** ([`docs/briefs/durable-learning.md`](../briefs/durable-learning.md)); R6 resume still waits for D6 | Only R6 waits for D6; the PIN part waits for D5 | W4-W5 |
+| 4 | ~~Build: R3 transactional queue~~ **Done 22 Nov** (durable learning A: cross-tab Web Lock; no data migration needed) | No | W4, pulled forward |
+| 5 | ~~Build: T2 real offline E2E~~ **Done 22 Nov** with P2, the offline shell (durable learning C, ADR-0011) | No | W5, pulled forward |
+| 6 | ~~Build: R5 recovery of server progress on a fresh device~~ **Done 22 Nov** (durable learning B) | No | W5 |
 | 7 | Brief: sessions and consent, written around D4 and D1 options | Yes: D4 and D1 to build | W2-W3 |
 | 8 | Build: P1 spaced review in the learner flow | No | W7, pulled forward if W2-W3 wait on decisions |
 | 9 | ~~Build: P9 country code in the pack, not in `KenyaMap`~~ Done 22 November (CR36) | No | W6 |
@@ -387,6 +387,103 @@ Use only for failed gates, review fixes, late recordings/provider approvals, tar
 or integration rework. If unused, release earlier; do not fill the buffer with an editor or new missions.
 If a dependency remains blocked, publish a new forecast instead of consuming safety checks.
 
+## 4a. The Feature Build List and the AI Implementation Plan (added 22 November, proposed)
+
+Two founder documents of 22 November extend this plan:
+[Feature Build List](DuniaLab%20—%20Feature%20Build%20List.md) and
+[AI Implementation Plan](DuniaLab%20—%20AI%20Implementation%20Plan.md). This section places every "Build now"
+item in a week.
+
+**Decided 22 November (D11): option A.** The AI weeks (W8 AI-1, W9 AI-2) are added, the teacher, parent and
+evaluation weeks move to W10-W12, and the **Journey of the Tana and Slice the land stay after the pilot** (the
+post-pilot queue, section 8). Resulting forecast: web release candidate W13-W14 (8-21 February 2027), Unity
+W15-W18, full-MVP release gate W19 (22-28 March), contingency W20-W21. The table "The new and moved weeks" below
+shows option B for comparison; with option A, drop W13-W17 and move everything after them five weeks earlier.
+D12-D14 are still open.
+
+### What is already built, what is already planned, what is new
+
+| Build-list item | State on 22 November | Where it is built |
+|---|---|---|
+| 6 missions, rubrics, 2 Explorer challenges, EN/SW narration | Missions drafted; rubrics v1 in the pack; challenges and recordings not started | Teacher W1-W6; delivery W7 (unchanged) |
+| Starter list of 8-20 misconceptions | **New** | Teacher drafts W2-W6; pack schema W6; used from W8 |
+| Mission flow scan → explore → mission → predict → explain → feedback | Explore, mission, explain, feedback built (Tier C); **predict step new**; scan is Tier B | Predict: W13-W15 (Journey of the Tana); scan: W20-W22 |
+| Sentence builder: word tiles in "because… so…" frames, scored without AI | Word chips exist but only append text; **frames and code scoring new** | W8 |
+| Free text, at most 2 sentences | Built (500 characters); **2-sentence limit new** | W8 |
+| Mastery engine and spaced review | Engine built; review not offered to children (P1) | W7 (unchanged) |
+| Explanation check: demonstrated / partial / needs support / unsure | Built with different outcomes (accepted / hint / follow-up); **contract v2 new** | W8 |
+| Hint selection from the approved bank | Built (the AI may only pick an approved hint id) | W8 adds hint codes per missing concept |
+| Misconception tag from the fixed list | **New** | W8 |
+| Validator plus confidence threshold | Built (`decideFeedback`, threshold 0.75); **plan says 0.8 per mission** | W8 |
+| Multiple-choice fallback; unsure text queued for audit | Fallback built; **queue for later scoring and audit new** | W9 |
+| Privacy filter on the phone (names, numbers, 40 words) | Server-side redaction of numbers, emails, links built; **phone filter new** | W8 |
+| Safeguarding word list on the phone | **New**; needs a protocol (D13) | W9 |
+| Audit logging (model, rubric, prompt versions, input, output) | **New**; stores children's text (D14) | W9 |
+| Weekly teacher review queue; reteach brief | **New**; needs teacher access (D7) | W10 |
+| Parent account, consent, profiles, picture PIN | Account, consent, profiles built; PIN waits for D5 | W3-W4 (unchanged) |
+| Weekly parent mastery card as a WhatsApp/SMS utility template | Summary calculation built; delivery not | W11 |
+| Basic teacher class table | Not built (D7) | W10 |
+| "Practice, not assessment" label everywhere | **New** | W9 |
+| Offline-first queue, sync, downloadable packs, backend | Queue, sync, backend built; durable-learning brief covers the rest | W4-W5 |
+| Golden test set (~480 answers, two teachers) and a re-run script | Planned as 50 per rubric (W10); **now 80 per mission, double-marked, with five AI gates** | Collection plan W2+; harness W12 |
+| Finish 3D Explorer: Journey of the Tana with predict-before-reveal | Phases 0-2 built; Show river not built. **The product definition lists this after the MVP** | W13-W15 if D11 is yes |
+| Slice the land | Not built. **The product definition lists this after the MVP** | W16-W17 if D11 is yes |
+| Tier C, then B, then A (if the device test supports it) | Tier C built; B after the W2 spike; A after that | Unchanged order |
+| Printed A2 map with a QR code | Artwork and print in W6 | Unchanged |
+
+### The new and moved weeks (proposal: everything in the build list, one engineer)
+
+| Week | Dates | Build |
+|---|---|---|
+| W6 (add) | 21-27 Dec | Pack schema and validator for misconceptions, concept ids with bilingual accepted wording, one hint code per concept, sentence frames, a per-mission threshold. Content stays draft until the teacher signs it |
+| W7 (add) | 28 Dec-3 Jan | "Practice, not assessment" label in the learner, parent and teacher screens |
+| **W8 (new: AI-1)** | 4-10 Jan | Explanation contract v2 (`demonstrated`/`partial`/`needs_support`/`unsure`, `conceptsFound`, `misconceptionId`, `hintCode`, model/prompt/rubric versions); the validator rejects any id not in the mission's rubric; threshold from the pack; sentence builder scored on the phone; exact-wording match on the phone; the phone privacy filter (digits, the child's nickname, 40 words); 2-sentence limit. The provider stays off until D3 (`EXTERNAL_AI_APPROVED`); all tests use a scripted grader |
+| **W9 (new: AI-2)** | 11-17 Jan | Safeguarding word list on the phone with the child-facing message (the protocol from D13); the AI audit log (schema change, retention from D1/D14); unsure and offline free text queued for later scoring and teacher review; a second provider adapter for the evaluation |
+| W10 (was W8) | 18-24 Jan | Basic teacher class table (D7), plus the weekly teacher review queue and the reteach brief (built from mastery data; the AI only rewords it, with a template fallback) |
+| W11 (was W9) | 25-31 Jan | Parent mastery card as a utility template with one home activity; scheduled delivery |
+| W12 (was W10) | 1-7 Feb | Evaluation: the golden-set harness re-run on every prompt, rubric or model change; the five AI gates; two providers compared on the first 50 hand-written answers for agreement and cost per check |
+| **W13-W15 (new)** | 8-28 Feb | The Journey of the Tana: Show river animation and camera follow with a reduced-motion version, predict-before-reveal pauses, narration, ending in the child's explanation (the former G1-G4, compressed) |
+| **W16-W17 (new)** | 1-14 Mar | Slice the land: a child-drawn transect and height profile, in at least one mission (the former G5-G6) |
+| W18-W19 (was W11) | 15-28 Mar | Web release candidate and operational rehearsal |
+| W20-W23 (was W12-W15) | 29 Mar-25 Apr | Unity: mission runner, offline and sync, Tier B, Tier A |
+| W24 (was W16) | 26 Apr-2 May | Full-MVP release gate |
+| W25-W26 (was W17-W18) | 3-16 May | Contingency |
+
+**What this does to the dates.** With everything in the build list and one engineer at 30-40 hours a week,
+the web release candidate moves from late January / early February to **mid to late March**, and the full
+A/B/C MVP from early March to **early May 2027**. Kenyan Term 1 runs from January to early April, so this
+**cannot be a Term 1 pilot**: a web-first usability pilot would start at the very end of Term 1 at best, and
+the outcomes study would fall in Term 2. These are estimates, not measured velocity (section 1).
+
+**Ways to keep a Term 1 pilot (the founder chooses, D11):**
+
+| Option | Web release candidate | Full MVP | Cost |
+|---|---|---|---|
+| **A. AI work now; Tana and Slice after the pilot** (as the product definition says today) | about 8-21 Feb (W13-W14) | about 22-28 Mar (W19) | The pilot has the 3D overview and close-ups, but not the Tana story or the cross-section |
+| B. Everything now (the table above) | about 15-28 Mar | about 26 Apr-2 May | No Term 1 pilot |
+| C. Everything now, plus a second engineer for the 3D work (W13-W17 in parallel) | about 8-21 Feb, 3D joining by mid-March | about late March to early April | Hiring and onboarding; integration review time |
+
+**Recommendation:** option A, unless a second engineer is available (C). The AI work (W8-W9, W12) directly
+serves two pilot gates ("Does the AI mark fairly?" and "Do children learn?"); the Tana story and Slice the
+land are the strongest demo, but the pilot can measure learning without them.
+
+### Decisions this needs (also in the findings register, section 6)
+
+- **D11:** are the Journey of the Tana and Slice the land in the pilot MVP (the build list) or after it (the
+  product definition)? Option A, B or C above.
+- **D12:** replace the product definition's single "AI agrees with a teacher 85%" gate with the AI plan's
+  five gates (agreement as a share of teacher-teacher agreement, false-"demonstrated" rate, language gap,
+  misconception-tag match, unsure share)? The product definition changes only when the founder says so.
+- **D13:** the safeguarding protocol: what the child sees, who is alerted, whether to show a helpline; agreed
+  with the lawyer and the pilot schools before the word list ships.
+- **D14:** storing children's free text for AI audit and for the golden test set: what is kept, for how long,
+  under which consent, and who can read it. Until decided, the W9 audit log stores ids, versions and the
+  verdict, not the text.
+
+Also: the AI plan's cost model assumes a small, cheap model (for example Gemini 2.5 Flash-Lite), while the
+code's default is `claude-opus-5-5` (CLAUDE.md conventions). W12 compares two providers on the same answers;
+until then the provider stays off (D3), so nothing is spent. The premium model is for the 10% audit re-score.
+
 ## 5. Coverage map: every MVP promise has a delivery slot
 
 | Product promise / prerequisite | Primary week(s) | Acceptance owner |
@@ -516,5 +613,6 @@ Other product ideas remain a gated backlog, rather than fictitious weekly promis
 6. Review actual capacity and contractor dependencies each week. At W2, W5 and W11 publish an updated
    forecast, with explicit reasons for movement.
 
-**Next action:** finish/review the current baseline, approve the W2 brief and obtain D4; start the
+**Next action (22 November):** the founder reviews the durable-learning and Tier B spike briefs and decides
+D11-D14 (section 4a). Then, approve the W2 brief and obtain D4; start the
 bounded Tier B spike and external dependency work. Do not restart already implemented fixes.

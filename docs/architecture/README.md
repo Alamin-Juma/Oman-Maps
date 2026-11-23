@@ -32,7 +32,7 @@ flowchart LR
     unity[Learner app, PLANNED<br/>Unity: Tier A full AR / Tier B scan-and-pop<br/>scaffolding only today: register P4]
   end
   subgraph browser[Any browser]
-    web[Web app<br/>Tier C 2D map + parent report]
+    web[Web app<br/>Tier C 2D map + parent report<br/>opens offline: service worker, ADR-0011]
   end
 
   api[DuniaLab API<br/>NestJS]
@@ -206,6 +206,7 @@ Newest first. One line per change; link the PR/ADR.
 
 | Date | Change | Diagrams updated | Ref |
 |---|---|---|---|
+| 2026-11-22 | Durable learning (brief `docs/briefs/durable-learning.md`): the web event queue saves inside the browser's **cross-tab lock** (Web Locks; merge-on-write fallback); new read-only endpoint **`GET /v1/profiles/:id/events`** for recovering progress on a new phone; a **service worker** (offline shell: app precached, 3D cached on first view, API never cached; ADR-0011) | Flows 2, 7, 8; context diagram (web app) | [ADR-0011](../adr/0011-web-offline-shell.md) |
 | 2026-11-22 | First CodeRabbit review round (findings register §8): **AI admission control** in the explanations controller (per-parent allowance and concurrency, deployment cap, cancellation through the `AiGrader` port's `signal`); **build-time pack selection** (`virtual:dunialab-packs` exports the selection, drafts never bundled in production); content-pack field **`countryIsoNumeric`** (P9: no country table in the app); **content validator moved** from `packages/content` to `scripts/validate-content.mjs`; Unity sync copies approved packs only; generator **ocean mask** (sea = connected to the data edge), source-scoped geodata caches, GLO-90 fallback | Context diagram (Unity learner app marked planned) | [findings register](../engineering/findings-register.md) |
 | 2026-11-19 | Review fixes (findings register): **sync contract** `SYNC_MAX_EVENTS` shared by API and clients via `@dunialab/mastery`, with an API body limit sized from it; web **batched sync**; **sign-in/sign-up rate limiter** in the API (`AttemptLimiter`, `TRUST_PROXY`); web **session scope** (sign-out and expired sign-in drop late answers); **content packs validated at build time** (invalid pack fails the build; production offers approved packs only and ships only their 3D files); first load 150.4 -> 121.7 kB | Flows (sync) | [findings register](../engineering/findings-register.md) |
 | 2026-11-17 | 3D Explorer, Phase 2: lazy web viewer, pure scene planner, bounded same-origin loader and Vite manifest allowlist (dev serving / production copy, previews excluded). Terrain rise, orbit, labels, lake surfaces and static rivers; localized facts and source notices; 2D fallback and mission isolation. WebGL E2E and first-open budget enforced | Components, Flow 6 | [ADR-0008](../adr/0008-3d-rendering-stack.md), [ADR-0010](../adr/0010-web-terrain-rendering.md) |

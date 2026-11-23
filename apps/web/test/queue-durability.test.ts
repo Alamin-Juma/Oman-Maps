@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SYNC_MAX_EVENTS, type AttemptEvent } from "@dunialab/mastery";
-import { browserStorage, EventQueue, isStoredEvent, mergeQueues, safeStorage, type KeyValueStorage } from "../src/lib/queue.js";
+import { browserStorage, EventQueue, isStoredEvent, mergeQueues, safeStorage, type KeyValueStorage, type LockManagerLike } from "../src/lib/queue.js";
 import { syncInBatches, type SyncClient } from "../src/lib/sync.js";
 
 const PACK = "p";
@@ -210,3 +210,96 @@ describe("recovery after a failed save (findings register CR20, CR21)", () => {
     expect(q.all("p", "x")).toHaveLength(1);
   });
 });
+
+describe("saving inside the cross-tab lock (durable learning Part A; R3, CR22)", () => {
+  const event = (id: string, profileId = "x"): AttemptEvent => ({
+    eventId: id, profileId, skillId: "s", taskId: "t", kind: "choice", correct: true, occurredAt: "2027-01-11T06:00:00Z", context: "mission",
+  });
+  /** A lock stand-in that records whether a task is running inside it. */
+  function recordingLock() {
+    let chain: Promise<unknown> = Promise.resolve();
+    const state = { holding: false, requests: 0 };
+    const locks: LockManagerLike = {
+      request: (_name, task) => {
+        state.requests++;
+        const run = chain.then(async () => {
+          state.holding = true;
+          try {
+            return await task();
+          } finally {
+            state.holding = false;
+          }
+        });
+        chain = run.catch(() => {});
+        return run;
+      },
+    };
+    return { locks, state };
+  }
+
+  it("reads the stored list and writes it while holding the lock, never outside it", async () => {
+    const { locks, state } = recordingLock();
+    const m = new Map<string, string>();
+    const outside: string[] = [];
+    const storage: KeyValueStorage = {
+      getItem: (k) => m.get(k) ?? null,
+      setItem: (k, v) => {
+        if (!state.holding) outside.push(`set ${k}`);
+        m.set(k, v);
+      },
+    };
+    const q = new EventQueue(storage, { locks });
+    const realGet = storage.getItem;
+    let readsInLock = 0;
+    storage.getItem = (k) => {
+      if (state.holding) readsInLock++;
+      return realGet(k);
+    };
+    q.add("p", [event("a")]);
+    q.markSynced(["a"]);
+    await q.settled();
+    expect(outside).toEqual([]);
+    expect(readsInLock).toBeGreaterThan(0);
+    expect(state.requests).toBeGreaterThan(0);
+    expect(new EventQueue(storage).unsynced("p", "x")).toEqual([]);
+    expect(new EventQueue(storage).all("p", "x")).toHaveLength(1);
+  });
+
+  it("keeps a failed save pending and saves it with the next change", async () => {
+    const { locks } = recordingLock();
+    const m = new Map<string, string>();
+    let full = true;
+    const storage: KeyValueStorage = {
+      getItem: (k) => m.get(k) ?? null,
+      setItem: (k, v) => {
+        if (full) throw new Error("QuotaExceededError");
+        m.set(k, v);
+      },
+    };
+    const changes: number[] = [];
+    let calls = 0;
+    const q = new EventQueue(storage, { locks, onChange: () => changes.push(++calls) });
+    q.add("p", [event("a")]);
+    await q.settled();
+    expect(q.notSaved).toBe(true);
+    expect(q.all("p", "x")).toHaveLength(1); // still on screen
+    full = false;
+    q.add("p", [event("b")]);
+    await q.settled();
+    expect(q.notSaved).toBe(false);
+    expect(new EventQueue(storage).all("p", "x").map((e) => e.eventId).sort()).toEqual(["a", "b"]);
+    expect(changes.length).toBeGreaterThanOrEqual(2); // the app is told to redraw after each save
+  });
+
+  it("returns how many guest events it adopts, and adopts them on save", async () => {
+    const { locks } = recordingLock();
+    const m = new Map<string, string>();
+    const storage: KeyValueStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) };
+    const q = new EventQueue(storage, { locks });
+    q.add("p", [event("g1", "guest"), event("g2", "guest")]);
+    expect(q.adoptGuestEvents("guest", "amani")).toBe(2);
+    await q.settled();
+    expect(new EventQueue(storage).all("p", "amani")).toHaveLength(2);
+  });
+});
+

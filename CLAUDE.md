@@ -140,6 +140,8 @@ docker compose --profile app up -d --build   # API image + Postgres; then E2E_AP
 - The sync batch limit is `SYNC_MAX_EVENTS` (`@dunialab/mastery`); never hard-code 500 anywhere.
 - Paid AI checks are rationed by `DEFAULT_RATE_LIMITS` (`aiChecksPerParent`, `aiConcurrentPerParent`,
   `aiChecksPerDeployment`); over any limit the child gets the local rubric, never an error.
+- Production web builds register a service worker (ADR-0011). In browser E2E, intercept app or 3D files with
+  `context.route`: `page.route` cannot see requests the worker makes.
 - When reading a test run, read the "Test Files" line too: a failing `beforeAll` reports its tests as
   "skipped" while the file (and the run) fails.
 - Data budgets live in `DELIVERY_BUDGET` (`packages/content/src/delivery-budget.ts`); never hard-code a size limit elsewhere.
