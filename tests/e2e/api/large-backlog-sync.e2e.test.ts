@@ -70,5 +70,10 @@ describe.skipIf(!reachable)("E2E: a 1,200-event offline backlog syncs to the rea
     again.add(PACK, queue.all(PACK, profileId));
     const resend = await syncInBatches(again, client, PACK, profileId);
     expect(resend).toMatchObject({ sent: BACKLOG, accepted: 0, duplicates: BACKLOG });
+
+    const mixed = new EventQueue(memoryStorage());
+    mixed.add(PACK, [...queue.all(PACK, profileId).slice(0, 1), ...events(1)]);
+    expect(await syncInBatches(mixed, client, PACK, profileId))
+      .toEqual({ sent: 2, accepted: 1, duplicates: 1, remaining: 0 });
   }, 120_000);
 });

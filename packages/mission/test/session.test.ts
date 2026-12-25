@@ -112,6 +112,26 @@ describe("MissionSession", () => {
     expect(r.feedback.checkedBy).toBe("ai");
   });
 
+  it("keeps a pending check confined to its original mission session (CR24)", async () => {
+    const previous = toExplain();
+    const savedChoices = previous.events();
+    let rejectCheck!: (reason: Error) => void;
+    const check = new Promise<never>((_, reject) => { rejectCheck = reject; });
+    const pending = previous.answerExplain(good, "en", () => check);
+
+    const current = createMissionSession({ pack, missionId: "m1-broken-map", profileId: "another-child" });
+    current.answerChoice(["title"]);
+    const currentChoices = current.events();
+    const currentTask = current.state().task?.id;
+
+    rejectCheck(new Error("sign-in ended while the check was pending"));
+    expect((await pending).feedback).toMatchObject({ outcome: "accepted", checkedBy: "local" });
+    expect(savedChoices.map((event) => event.kind)).toEqual(["choice", "choice", "choice"]);
+    expect(previous.events()).toEqual([...savedChoices, expect.objectContaining({ kind: "explain", profileId: "p" })]);
+    expect(current.events()).toEqual(currentChoices);
+    expect(current.state().task?.id).toBe(currentTask);
+  });
+
   it("refuses a time limit that is not a positive number", () => {
     expect(() => toExplain({ checkerTimeoutMs: 0 })).toThrow(/checkerTimeoutMs/);
   });

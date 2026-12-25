@@ -366,5 +366,13 @@ describe("second CodeRabbit review: lake search (findings register CR102, CR103)
     expect(region).not.toBeNull();
     expect(region!.cells).toBe(30);
   });
+
+  it("retries a seed within the flatness tolerance when its growth bounds differ", () => {
+    const cell = 1 / 120;
+    const levels = [100, 100.015, 101.51];
+    const dem = gridFromFunction([[0, 0], [6 * cell, 5 * cell]], cell, (lon) => levels[Math.floor(lon / (2 * cell))]!);
+    const region = findFlatRegion(dem, [0.5 * cell, 2.5 * cell], 10, 0.01, (r) => r.cells >= 25);
+    expect(region?.cells).toBe(30);
+  });
 });
 

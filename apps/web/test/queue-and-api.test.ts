@@ -85,6 +85,14 @@ describe("DuniaApi error decoding and expiry (findings register CR10, CR11)", ()
     expect((await api.profiles().catch((e) => e)).message).toBe("pack not found");
   });
 
+  it("retains the HTTP error status when its body cannot be read", async () => {
+    const stream = new ReadableStream({ start: (controller) => controller.error(new Error("connection lost")) });
+    const api = new DuniaApi("http://x", () => "t", async () => new Response(stream, { status: 502, statusText: "Bad Gateway" }));
+    const error = await api.profiles().catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 502, message: "Bad Gateway" });
+  });
+
   it("refuses a successful answer that is not JSON instead of throwing a SyntaxError", async () => {
     const api = new DuniaApi("http://x", () => "t", reply("not json", 200));
     expect(await api.profiles().catch((e) => e)).toBeInstanceOf(ApiError);

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ContentPack, Feature, Locale } from "@dunialab/content";
 import { createMissionSession, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { t } from "../lib/packs.js";
+import { applyInMissionScope } from "../lib/session.js";
 
 interface Props {
   pack: ContentPack;
@@ -10,6 +11,7 @@ interface Props {
   profileId: string;
   locale: Locale;
   checker?: ExplanationChecker;
+  isSignInCurrent: () => boolean;
   onEvents: (events: AttemptEvent[]) => void;
   onExit: () => void;
   /** Lets the map send taps to the current locate task. */
@@ -22,16 +24,15 @@ interface Banner {
   text: string;
 }
 
-export function MissionPlayer({ pack, missionId, profileId, locale, checker, onEvents, onExit, registerTapHandler, setReveal }: Props) {
+export function MissionPlayer({ pack, missionId, profileId, locale, checker, isSignInCurrent, onEvents, onExit, registerTapHandler, setReveal }: Props) {
   const session = useMemo<MissionSession>(() => createMissionSession({ pack, missionId, profileId }), [pack, missionId, profileId]);
   const [, setTick] = useState(0);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const emitted = useRef(0);
-  /** False once this mission's scope has ended (unmounted: mission or child changed). */
   const live = useRef(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     live.current = true;
     return () => {
       live.current = false;
@@ -72,19 +73,20 @@ export function MissionPlayer({ pack, missionId, profileId, locale, checker, onE
   };
 
   const explain = async () => {
+    const isCurrent = () => live.current && isSignInCurrent();
     setBusy(true);
     try {
-      const { feedback, hint } = await session.answerExplain(answer, locale, checker);
-      // The child or mission changed while this was being checked: the result belongs to nobody on
-      // screen now. Showing or saving it could credit the wrong child (findings register CR24).
-      if (!live.current) return;
-      if (feedback.outcome === "accepted") setBanner({ tone: "good", text: locale === "sw" ? "✓ Maelezo mazuri!" : "✓ Great explanation!" });
-      else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}` });
-      else setBanner({ tone: "info", text: locale === "sw" ? "Tujaribu swali hili." : "Let's try this question instead." });
-      setAnswer("");
-      flush();
+      // A 401 can end the sign-in before React unmounts the mission and the local fallback can
+      // finish in that gap. Check both scopes before showing feedback or saving the result.
+      await applyInMissionScope(session.answerExplain(answer, locale, checker), isCurrent, ({ feedback, hint }) => {
+        if (feedback.outcome === "accepted") setBanner({ tone: "good", text: locale === "sw" ? "✓ Maelezo mazuri!" : "✓ Great explanation!" });
+        else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}` });
+        else setBanner({ tone: "info", text: locale === "sw" ? "Tujaribu swali hili." : "Let's try this question instead." });
+        setAnswer("");
+        flush();
+      });
     } finally {
-      if (live.current) setBusy(false);
+      if (isCurrent()) setBusy(false);
     }
   };
 

@@ -288,12 +288,14 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   `context.route`, not `page.route`.
 
 **Changed by the first CodeRabbit review round (22 Nov 2026; findings register §8)**
+
 - **Drafts are not even in the files.** The build decides which packs the app offers; a withheld pack ships as
   its id only (`virtual:dunialab-packs` exports the selection). One pack folder without `3d/manifest.json`
   ships without 3D, with a warning, instead of failing the build.
 - **External AI is off until approved in code:** without `EXTERNAL_AI_APPROVED=true` the API never calls the
   provider, even with `ANTHROPIC_API_KEY` set (decision D3; CR96). The consent lookup has a time limit too (CR91).
-- **An empty answer from the server is an error**, never a sync acknowledgement (CR92).
+- **An empty or incomplete answer from the server is a sync error** (CR92). A batch stays queued unless
+  the accepted and duplicate counts are non-negative integers that account for every event in it.
 - **Online explanation checks are rationed** (`DEFAULT_RATE_LIMITS`): 40 per parent per hour, 2 at a time
   per parent, 1,000 per deployment per hour. Over any of them, and whenever the consent lookup fails, the
   child gets the device rubric's answer: never an error. A check the server stops waiting for is cancelled
@@ -331,7 +333,13 @@ Node used to start Vitest: from a terminal in `c:\dev\...` (lower-case drive let
 true-case path. To run Vitest by hand use `npm run vitest -- run --project features <file>`, not `npx vitest`.
 `tests/e2e/tooling/vitest-launcher.e2e.test.ts` proves the fix on Windows and reports if it is ever no longer needed.
 
-**Use the real AI locally (synthetic answers only):** put `ANTHROPIC_API_KEY` and `EXTERNAL_AI_APPROVED=true` in `apps/api/.env`, restart `npm run dev:api`, sign in on the web app, and the explanation check goes through Claude. Without `EXTERNAL_AI_APPROVED=true` the key is ignored: until founder decision D3, no child's answer may reach the provider (findings register CR96). Never set it on a deployment with real children before D3.
+**Use the real AI locally (synthetic answers only):** put `ANTHROPIC_API_KEY` and `EXTERNAL_AI_APPROVED=true`
+in `apps/api/.env` and restart `npm run dev:api`. Sign in to the web app with a test parent account. In the
+Family area, check the consent box and add a synthetic child; this records consent for the current policy
+version (default `2026-11`). Then run the explanation check with a synthetic answer. Without consent to
+the current policy version, the check uses the local rubric instead of Claude. Without
+`EXTERNAL_AI_APPROVED=true` the key is ignored: until founder decision D3, no child's answer may reach the
+provider (findings register CR96). Never set it on a deployment with real children before D3.
 
 ## 8. Status and roadmap
 

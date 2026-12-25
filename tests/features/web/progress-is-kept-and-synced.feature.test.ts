@@ -274,6 +274,20 @@ feature("A child's progress is never lost silently, and every waiting event can 
     });
   });
 
+  scenario("an incomplete acknowledgement leaves the whole batch waiting (findings register CR92)", async ({ given, when, then }) => {
+    const q = new EventQueue(phoneStorage());
+    let outcome: SyncOutcome | undefined;
+    await given("two answers waiting", () => q.add(PACK, [play("amani"), play("amani")]));
+    await when("the server accounts for only one answer", async () => {
+      const partial = (async () => Response.json({ accepted: 1, duplicates: 0 })) as typeof fetch;
+      outcome = await syncInBatches(q, new DuniaApi("http://api.test", () => "token", partial), PACK, "amani");
+    });
+    await then("both answers stay waiting and the parent is told that sync failed", () => {
+      expect(q.unsynced(PACK, "amani")).toHaveLength(2);
+      expect(outcome).toMatchObject({ sent: 0, accepted: 0, duplicates: 0, remaining: 2, error: expect.any(Error) });
+    });
+  });
+
   scenario("an acknowledgement of the wrong shape is not a sync either", async ({ then }) => {
     await then("the answers stay waiting", async () => {
       const q = new EventQueue(phoneStorage());

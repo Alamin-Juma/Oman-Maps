@@ -42,7 +42,12 @@ export async function syncInBatches(
     try {
       const r = await client.sync(profileId, packId, batch);
       // Only a real acknowledgement marks events as sent (findings register CR92).
-      if (!r || typeof r.accepted !== "number" || typeof r.duplicates !== "number") {
+      if (
+        !r ||
+        !Number.isInteger(r.accepted) || r.accepted < 0 ||
+        !Number.isInteger(r.duplicates) || r.duplicates < 0 ||
+        r.accepted + r.duplicates !== batch.length
+      ) {
         throw new Error("The server's answer to the sync was not an acknowledgement; nothing was marked as sent");
       }
       queue.markSynced(batch.map((e) => e.eventId));

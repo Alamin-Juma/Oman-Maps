@@ -27,6 +27,12 @@ export class SessionScope {
   }
 }
 
+/** Apply an asynchronous result only while the mission that started it is still active. */
+export async function applyInMissionScope<T>(pending: Promise<T>, isCurrent: () => boolean, apply: (result: T) => void): Promise<void> {
+  const result = await pending;
+  if (isCurrent()) apply(result);
+}
+
 /**
  * True when a failed request means the sign-in itself is over (findings register S8): a 401 from
  * any protected call. A 401 from the sign-in or sign-up form is only a wrong password, and a 403 is

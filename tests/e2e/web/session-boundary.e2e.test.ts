@@ -70,8 +70,28 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
   }
 
   const childOption = (page: Page) => page.getByRole("option", { name: /Amani/ });
-  /** Let the page finish what an answer started: two animation frames after the last task. */
-  const settled = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+  /** Runs in the browser and observes one API response through the app's body read. */
+  function observeResponseBody(pathSuffix: string) {
+    const readText = Response.prototype.text;
+    const afterRead = new MessageChannel();
+    afterRead.port1.onmessage = () => {
+      document.documentElement.dataset.apiResponseSettled = "true";
+      afterRead.port1.close();
+      afterRead.port2.close();
+    };
+    Response.prototype.text = async function (this: Response) {
+      if (!new URL(this.url, location.href).pathname.endsWith(pathSuffix)) return readText.call(this);
+      Response.prototype.text = readText;
+      try {
+        return await readText.call(this);
+      } finally {
+        // Let the app's promise continuations process the response before signalling.
+        afterRead.port2.postMessage(null);
+      }
+    };
+  }
+
+  const responseSettled = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.apiResponseSettled === "true");
 
   it("positive control: a valid sign-in loads the family's child, with no notice", async () => {
     let childListRequests = 0;
@@ -221,10 +241,11 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await page.getByRole("button", { name: "Weekly report" }).click();
     await expect.poll(() => holding).toBe(true); // Amani's report request is being held
     await child.selectOption(baraka);
+    await page.evaluate(observeResponseBody, `/profiles/${amani}/report`);
     const amaniAnswer = page.waitForResponse((r) => r.url().includes(`/profiles/${amani}/report`));
     release();
-    await amaniAnswer; // the late answer has really arrived
-    await settled(page);
+    expect((await amaniAnswer).ok()).toBe(true);
+    await responseSettled(page);
     expect(await page.locator(".report").count()).toBe(0); // and it is not on screen
     await page.getByRole("button", { name: "Weekly report" }).click();
     await expect.poll(() => page.locator(".report h4").textContent()).toMatch(/^Baraka:/);
@@ -259,14 +280,18 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await context.close();
   });
 
-  it("an explanation answered after the child changed is dropped, never saved under the old child (findings register CR24)", async () => {
+  it.each(["child changed", "sign-in expired"])("keeps saved choices but drops a pending explanation when the %s (findings register CR24)", async (boundary) => {
     let release: () => void = () => {};
     let checks = 0;
     const { page, close } = await openSignedIn(token, async (p) => {
+      await p.addInitScript(observeResponseBody, "/v1/explanations/check");
       await p.route("**/v1/explanations/check", async (route) => {
         if (route.request().method() !== "POST") return route.continue();
         checks++;
         await new Promise<void>((r) => (release = r));
+        if (boundary === "sign-in expired") {
+          return route.continue({ headers: { ...route.request().headers(), authorization: "Bearer expired-test-token" } });
+        }
         return route.continue();
       });
     });
@@ -284,11 +309,15 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await page.getByRole("button", { name: "Check my answer" }).click();
     await expect.poll(() => checks).toBe(1);
 
-    await child.selectOption(baraka); // the mission now belongs to another child
+    if (boundary === "child changed") {
+      await child.selectOption(baraka);
+      await page.getByRole("button", { name: "The title", exact: true }).waitFor();
+    }
     const lateAnswer = page.waitForResponse((r) => r.url().endsWith("/v1/explanations/check") && r.request().method() === "POST");
     release(); // Amani's explanation result arrives late
-    await lateAnswer; // wait for the reply itself, not a fixed time (findings register CR99)
-    await settled(page); // and for the app to have handled it
+    await lateAnswer;
+    await responseSettled(page);
+    if (boundary === "sign-in expired") await page.getByRole("alert").filter({ hasText: /sign-in has ended/ }).waitFor();
 
     const explainFor = await page.evaluate((id) => {
       const saved = JSON.parse(localStorage.getItem("dunialab.events.v1") ?? "[]") as Array<{ event: { profileId: string; kind: string } }>;

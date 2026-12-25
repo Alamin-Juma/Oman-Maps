@@ -9,10 +9,17 @@
  * from the sign-in form is just a wrong password; a 403 is a refusal, not a sign-out; anything
  * still in flight from an ended session is dropped.
  */
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { expect } from "vitest";
+import { validatePack } from "@dunialab/content";
+import { createMissionSession } from "@dunialab/mission";
 import { ApiError, DuniaApi } from "../../../apps/web/src/lib/api.js";
-import { expiryApplies, SessionScope } from "../../../apps/web/src/lib/session.js";
+import { EventQueue } from "../../../apps/web/src/lib/queue.js";
+import { applyInMissionScope, expiryApplies, SessionScope } from "../../../apps/web/src/lib/session.js";
 import { feature, scenario } from "../support/gherkin.js";
+
+const require = createRequire(import.meta.url);
 
 /** A server that answers every request with the given status. */
 const answering = (status: number): typeof fetch =>
@@ -25,6 +32,56 @@ function apiAnswering(status: number) {
 }
 
 feature("Signing out, or an expired sign-in, is a clean boundary on a shared phone", () => {
+  scenario("a 401 on a pending explanation keeps saved choices and drops the explanation (CR24)", async ({ given, when, then, and }) => {
+    const pack = validatePack(JSON.parse(readFileSync(require.resolve("@dunialab/content/packs/kenya-explorer.json"), "utf8"))).pack!;
+    const profileId = "amani";
+    const mission = createMissionSession({ pack, profileId, missionId: "m1-broken-map" });
+    const signIn = new SessionScope();
+    const generation = signIn.current;
+    const data = new Map<string, string>();
+    const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } };
+    const queue = new EventQueue(storage);
+    let reply!: (value: Response) => void;
+    const response = new Promise<Response>((resolve) => { reply = resolve; });
+    const api = new DuniaApi("http://api.test", () => "a-token", (url, init) => {
+      expect(url).toBe("http://api.test/v1/explanations/check");
+      expect(init?.method).toBe("POST");
+      return response;
+    }, 6000, () => signIn.end());
+    let saved = mission.events();
+    let showedFeedback = false;
+
+    await given("three choices already saved to the phone", () => {
+      for (const choice of ["title", "key", "compass"]) mission.answerChoice([choice]);
+      saved = mission.events();
+      expect(saved.map((event) => event.kind)).toEqual(["choice", "choice", "choice"]);
+      queue.add(pack.id, saved);
+    });
+    await when("the online explanation check returns 401 while the mission is still mounted", async () => {
+      const pending = mission.answerExplain(
+        "Without a key you do not know what the symbols mean and without a scale you cannot tell the distance",
+        "en",
+        api.checkerFor(pack.id),
+      );
+      const publish = applyInMissionScope(pending, () => signIn.current === generation, () => {
+        showedFeedback = true;
+        queue.add(pack.id, mission.events().slice(saved.length));
+      });
+      reply(new Response(null, { status: 401 }));
+      await publish;
+      // Positive control: the fallback finished and produced an event that could have been saved.
+      expect((await pending).feedback).toMatchObject({ outcome: "accepted", checkedBy: "local" });
+      expect(mission.events().at(-1)?.kind).toBe("explain");
+    });
+    await then("the sign-in ends and its explanation is not shown or saved", () => {
+      expect(signIn.current).not.toBe(generation);
+      expect(showedFeedback).toBe(false);
+    });
+    await and("a fresh queue still reads all three saved choices", () => {
+      expect(new EventQueue(storage).all(pack.id, profileId)).toEqual(saved);
+    });
+  });
+
   scenario("when the server says the sign-in has expired, the app is told so", async ({ given, when, then, and }) => {
     const { api, expiredCalls } = apiAnswering(401);
     let error: unknown;
@@ -87,6 +144,29 @@ feature("Signing out, or an expired sign-in, is a clean boundary on a shared pho
     await and("the failure is an ApiError with the real status, not a JSON parse error", () => {
       expect(error).toBeInstanceOf(ApiError);
       expect((error as ApiError).status).toBe(401);
+    });
+  });
+
+  scenario("401 headers end the sign-in even if reading the response body fails (CR11)", async ({ when, then }) => {
+    const signIn = new SessionScope();
+    const generation = signIn.current;
+    let body!: ReadableStreamDefaultController<Uint8Array>;
+    const stream = new ReadableStream<Uint8Array>({ start: (controller) => { body = controller; } });
+    const api = new DuniaApi("http://api.test", () => "a-token", async () => new Response(stream, { status: 401 }), 6000, () => signIn.end());
+    let expiredBeforeBody = false;
+    let error: unknown;
+
+    await when("the API sends 401 headers but the connection drops while reading the body", async () => {
+      const result = api.profiles().catch((reason: unknown) => reason);
+      await Promise.resolve(); // the mock has delivered the headers; the body is still pending
+      expiredBeforeBody = signIn.current !== generation;
+      body.error(new Error("connection lost"));
+      error = await result;
+    });
+    await then("the parent is signed out promptly and the failed request retains its status", () => {
+      expect(expiredBeforeBody).toBe(true);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 401 });
     });
   });
 

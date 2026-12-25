@@ -61,7 +61,9 @@ export class DuniaApi {
       headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-    const text = await res.text();
+    // The status is known before the body finishes. A stalled or broken body must not delay sign-out.
+    if (endsSession(res.status, path)) this.onSessionExpired?.(token);
+    const text = res.ok ? await res.text() : await res.text().catch(() => "");
     // Decode leniently: a proxy can answer with plain text or HTML. An error keeps its real status,
     // and a 401 still ends the session whatever the body looks like (findings register CR11).
     let data: unknown;
@@ -72,7 +74,6 @@ export class DuniaApi {
       readable = false;
     }
     if (!res.ok) {
-      if (endsSession(res.status, path)) this.onSessionExpired?.(token);
       const message = readable && data && typeof (data as { message?: unknown }).message === "string" ? (data as { message: string }).message : "";
       throw new ApiError(res.status, message || res.statusText || `HTTP ${res.status}`);
     }

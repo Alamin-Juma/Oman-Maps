@@ -13,6 +13,11 @@ export default defineConfig({
         test: {
           name: "features",
           include: ["tests/features/**/*.feature.test.ts"],
+          // Feature tests start real API servers and processes, so they get the same allowance as the
+          // E2E project. On a cold run, loading modules in every worker at once can alone take more than
+          // Vitest's 5 s default (ledger TC12). Scenarios about speed assert their own times.
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
         },
       },
       {

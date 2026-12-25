@@ -71,7 +71,7 @@ export function findFlatRegion(dem: GeoGrid, point: LonLat, searchKm: number, se
     if (accept(region)) return region;
     // A region grows from its seed's level, so only seeds at that same level would grow the same
     // refused region; seeds at other levels may grow a different, larger one (CR103).
-    for (let k = 0; k < region.mask.length; k++) if (region.mask[k] && Math.abs(dem.data[k]! - region.levelMetres) <= FLAT_EPS) tried[k] = 1;
+    for (let k = 0; k < region.mask.length; k++) if (region.mask[k] && dem.data[k] === region.levelMetres) tried[k] = 1;
   }
   return null;
 }

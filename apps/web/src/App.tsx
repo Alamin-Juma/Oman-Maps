@@ -87,6 +87,7 @@ export function App() {
     );
   }
   const activeProfileId = profile?.id ?? guestId;
+  const signInScope = session.current;
   const events = queue.all(pack.id, activeProfileId);
   void version;
 
@@ -197,12 +198,13 @@ export function App() {
           {cameraCheck && <CameraCheck locale={locale} onClose={() => setCameraCheck(false)} />}
           {missionId ? (
             <MissionPlayer
-              key={`${missionId}:${activeProfileId}`}
+              key={`${pack.id}:${missionId}:${activeProfileId}`}
               pack={pack}
               missionId={missionId}
               profileId={activeProfileId}
               locale={locale}
               {...(token ? { checker: api.checkerFor(pack.id) } : {})}
+              isSignInCurrent={() => session.current === signInScope}
               onEvents={onEvents}
               onExit={() => { setMissionId(null); setReveal(null); }}
               registerTapHandler={(fn) => (tapHandler.current = fn)}

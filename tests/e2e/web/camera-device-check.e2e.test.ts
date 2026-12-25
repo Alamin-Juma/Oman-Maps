@@ -110,13 +110,16 @@ describe("E2E (browser): camera device check", () => {
 
   it("a camera that opens after the panel was closed is switched off at once (findings register CR12)", async () => {
     const context = await browser.newContext({ permissions: ["camera"] });
-    // Slow the camera down, and keep every stream it hands out so the test can see its tracks.
+    // Hold the camera request until the panel is closed, and keep its stream to inspect the tracks.
     await context.addInitScript(() => {
-      const w = window as unknown as { __streams: MediaStream[] };
+      const w = window as unknown as { __streams: MediaStream[]; __releaseCamera?: () => void };
       w.__streams = [];
       const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      let release!: () => void;
+      const held = new Promise<void>((resolve) => { release = resolve; });
       navigator.mediaDevices.getUserMedia = async (constraints) => {
-        await new Promise((r) => setTimeout(r, 800));
+        w.__releaseCamera = release;
+        await held; // the retry without a facing-mode constraint shares this gate
         const stream = await real(constraints);
         w.__streams.push(stream);
         return stream;
@@ -125,12 +128,13 @@ describe("E2E (browser): camera device check", () => {
     const page = await context.newPage();
     await page.goto(`${web.resolvedUrls!.local[0]!}?check=camera`);
     await page.getByRole("button", { name: "Start camera" }).click();
+    await page.waitForFunction(() => typeof (window as unknown as { __releaseCamera?: () => void }).__releaseCamera === "function");
     await page.getByRole("button", { name: "Close" }).click(); // closed while the camera is still opening
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __streams: MediaStream[] }).__streams.length), { timeout: 10_000 }).toBeGreaterThan(0);
-    const live = await page.evaluate(() =>
-      (window as unknown as { __streams: MediaStream[] }).__streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState === "live").length,
-    );
-    expect(live).toBe(0);
+    await page.evaluate(() => (window as unknown as { __releaseCamera: () => void }).__releaseCamera());
+    await expect.poll(() => page.evaluate(() => {
+      const tracks = (window as unknown as { __streams: MediaStream[] }).__streams.flatMap((s) => s.getTracks());
+      return tracks.length > 0 && tracks.every((t) => t.readyState === "ended");
+    }), { timeout: 10_000 }).toBe(true);
     await context.close();
   }, 60_000);
 

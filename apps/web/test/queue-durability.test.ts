@@ -137,6 +137,20 @@ describe("syncInBatches", () => {
     expect(r).toMatchObject({ sent: 3, accepted: 1, duplicates: 2, remaining: 0 });
   });
 
+  it.each([
+    { accepted: -1, duplicates: 3 },
+    { accepted: 3, duplicates: -1 },
+    { accepted: 0.5, duplicates: 1.5 },
+    { accepted: 2, duplicates: 1 },
+  ])("rejects invalid counts ($accepted accepted, $duplicates duplicates)", async (ack) => {
+    const q = new EventQueue(memory());
+    q.add(PACK, [ev(), ev()]);
+
+    const outcome = await syncInBatches(q, { sync: async () => ack }, PACK, "kid");
+
+    expect(outcome).toMatchObject({ sent: 0, remaining: 2, error: expect.any(Error) });
+  });
+
   it("refuses a batch size the server would reject, or a nonsense one", async () => {
     const q = new EventQueue(memory());
     await expect(syncInBatches(q, okClient(), PACK, "kid", SYNC_MAX_EVENTS + 1)).rejects.toThrow(RangeError);

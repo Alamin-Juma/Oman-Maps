@@ -101,8 +101,9 @@ export async function stopChild(child: ChildProcess): Promise<void> {
   await exited;
 }
 
-export async function startApi(): Promise<RunningApi> {
+export async function startApi(provider?: { url: string; apiKey: string; approved?: true }): Promise<RunningApi> {
   if (process.env.E2E_API_URL) {
+    if (provider) throw new Error("Provider stub requires a locally spawned API");
     const url = process.env.E2E_API_URL.replace(/\/$/, "");
     await waitForHealth(url);
     return { url, stop: async () => {} };
@@ -122,7 +123,10 @@ export async function startApi(): Promise<RunningApi> {
         PORT: String(port),
         DATABASE_URL,
         JWT_SECRET: "e2e-secret-e2e-secret-e2e-secret-0123",
-        ANTHROPIC_API_KEY: "", // E2E never calls a paid model; the offline checker answers.
+        // Only the local provider stub may receive explanation requests in spawn mode.
+        ANTHROPIC_API_KEY: provider?.apiKey ?? "",
+        ANTHROPIC_BASE_URL: provider?.url,
+        EXTERNAL_AI_APPROVED: provider?.approved ? "true" : undefined,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

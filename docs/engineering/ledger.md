@@ -39,6 +39,7 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC9 | 2026-11-17 | `tests/features/geo/kenya-3d-assets.feature.test.ts` (Tana length) | Not a failure: the brief's 850-1,150 km band was lowered to 550-1,150 km **before the first run**, with no evidence | Found in the re-audit. The brief's band came from the quoted ~1,000 km for the whole river in full detail; the surveyed Natural Earth line, our actual reference, is about 760 km for the whole river. Both bands were guesses | Replaced by a comparison with the surveyed line over the same stretch (within 15%), from a committed public-domain fixture |
 | TC10 | 2026-11-22 | `apps/web/test/three.test.ts` ("fetches nothing extra for a mountain patch") | Not a run failure: a review finding (CR94) | The test was written in the first review round (CR39) and asserted that a patch view needs no water outlines. `planScene` does use outlines in patch mode (it keeps water whose outline is in view), so the test encoded the bug. Evidence: `apps/web/src/three/plan.ts`, the lake and river filters apply to every non-overview mode | Replaced by the correct requirement: a patch view fetches both outline files; the code was fixed to match |
 | TC11 | 2026-11-22 | `tests/e2e/web/see-in-3d.e2e.test.ts` ("reports missing assets") | Timed out after the offline shell (ADR-0011) was added | The test simulates a missing 3D manifest with `page.route`. Since the service worker controls the page, 3D files are fetched by the worker, and Playwright's `page.route` does not see a worker's requests (Playwright documents this; `context.route` does in Chromium). The product behaviour under test (an alert and a way back to the map) was unchanged | Moved the interception to `context.route`; same 404, same assertions. Recorded in CLAUDE.md conventions |
+| TC12 | 2026-12-25 | `vitest.config.ts` (time limits of the `features` project) | Time-outs at Vitest's 5 s default on cold full runs, in DIFFERENT tests each time (21 and 22 Nov; 25 Dec: six files on one run, five other tests on the next) | Not the code: starting the API takes 0.4 s when measured alone, no assertion ever failed, and the following run passed 154/154 with nothing changed. The time goes on loading modules in 22 workers at once from a cold disk (71% of the slow run was imports) | The `features` project gets the limits the `e2e` project already had (30 s a test, 60 s a hook). No assertion changed; scenarios about speed (CR27, CR91) still assert their own times |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -63,6 +64,47 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2026-12-25 · CodeRabbit's autofix commits brought into feat/3d-explorer
+- **What and why:** The founder started CodeRabbit's autofix on the review mirror on 23 November; it pushed five
+  commits there (`9766c64` to `cf68429`), so our next mirror push was refused. Each change was read, then applied to
+  `feat/3d-explorer` on top of durable learning, which the bot had not seen. Its own entries are kept below (dated
+  2026-11-23); its HTML marker comments were removed from the docs.
+- **Proven by:** type-check, 154 feature and 336 unit tests, and all 19 E2E files against the real database. The
+  Kenya assets were regenerated and did not change, so the lake-search fix does not affect them.
+- **Learned:** do not run several browser E2E groups at once. The API then missed its 20 s start limit and four
+  session tests timed out; both files passed alone. `fileParallelism: false` is there for this reason.
+- **Findings followed up:** CR11, CR12, CR24, CR92, CR96, CR98, CR103. **Tests changed after a failure:** TC12.
+
+### 2026-11-23 · Follow-up on lake search and browser test timing
+
+- **Lake search (CR103):** A rejected lake region is reused only for seeds with exactly the same elevation. The regression in `hydro-and-lakes.test.ts` failed before the fix: the 100.015 m seed was skipped even though its growth bounds include the third elevation band and the 100 m seed's bounds do not.
+- **Late report (CR98):** The browser test waits for the app to process the held report before checking the screen. It still checks the late explanation result and the report for the newly selected child.
+- **Late camera stream (CR12):** The test releases the camera request after closing the panel and waits for its tracks to end. The live-camera control remains.
+- **Camera test harness correction:** The first gate blocked Chromium's retry without a facing-mode constraint, so no stream was delivered. Both calls now share the same gate; the test still requires a real stream and verifies all its tracks ended.
+
+### 2026-11-23 · CR11 follow-up: 401 with a broken response body
+
+- **What and why:** The web API client now ends the sign-in as soon as it sees a protected 401, before trying to read the body. If reading an HTTP error body fails, the status is still available on the API error.
+- **Proven by:** The stalled-body 401 scenario in `tests/features/web/session-boundary.feature.test.ts` and the broken 502 body unit test in `apps/web/test/queue-and-api.test.ts` both failed before the fix. The existing session boundary browser tests cover sign-out on a real 401.
+- **Finding:** CR11 follow-up. **Tests changed to fit failing behavior:** none.
+
+### 2026-11-23 · CR24 follow-up: explanation checks that end a sign-in
+
+- **What and why:** The web player checks both the mounted mission and the sign-in scope before showing or saving an explanation result. A rejected check can end the sign-in before React unmounts the mission.
+- **Feature:** `tests/features/web/session-boundary.feature.test.ts` drives a pending explanation through the public API client. Its 401 ends the sign-in; the local fallback finishes, but its result is neither shown nor saved. Reloading the event queue still returns the three choices.
+- **Unit:** `packages/mission/test/session.test.ts` verifies that a pending check and its fallback stay confined to their original mission session while a replacement mission continues independently.
+- **E2E:** `tests/e2e/web/session-boundary.e2e.test.ts` covers switching children and a check rejected with a real 401. Both cases preserve the three saved choices and drop the pending explanation.
+- **Finding:** CR24 follow-up. **Tests changed to fit failing behavior:** none.
+
+### 2026-11-23 · Follow-up on sync acknowledgements and external AI
+- **What and why:** Sync leaves a batch queued and reports an error when the counts are invalid or do
+  not account for every event. The local AI guide now shows how to record parent consent.
+- **Proven by:** `progress-is-kept-and-synced.feature.test.ts` and `queue-durability.test.ts` reject
+  malformed counts; `large-backlog-sync.e2e.test.ts` covers complete replies with new and duplicate
+  events. The CR96 approval check runs in `external-ai-approval.e2e.test.ts` against a local stub.
+- **Files:** `apps/web/src/lib/sync.ts`, the tests above, the API E2E harness, technical guide,
+  findings register and ledger. **Findings followed up:** CR92 and CR96. **Tests changed after a failure:** none.
 
 ### 2026-11-22 · Tier B spike prepared (not run)
 - **What and why:** The founder asked for the spike after durable learning. It needs the Unity editor and real
