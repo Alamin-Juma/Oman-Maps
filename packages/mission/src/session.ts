@@ -33,11 +33,9 @@ export type ExplanationChecker = (
   attempt: number,
 ) => Promise<ExplanationFeedback> | ExplanationFeedback;
 
-export interface SessionOptions {
-  pack: ContentPack;
-  missionId: string;
+/** What every session needs, whatever it plays. */
+interface PlayOptions {
   profileId: string;
-  context?: AttemptEvent["context"];
   /** ISO-8601 UTC clock. Injected for determinism in tests. */
   now?: () => string;
   /** UUID generator. Injected for determinism in tests. */
@@ -47,6 +45,17 @@ export interface SessionOptions {
    * CR27). A verdict that arrives later is ignored. Default {@link DEFAULT_CHECKER_TIMEOUT_MS}.
    */
   checkerTimeoutMs?: number;
+}
+
+export interface SessionOptions extends PlayOptions {
+  pack: ContentPack;
+  missionId: string;
+  context?: AttemptEvent["context"];
+}
+
+export interface ReviewSessionOptions extends PlayOptions {
+  /** The questions to ask, from `reviewTasks`. At least one. */
+  tasks: readonly Task[];
 }
 
 /** A mission never waits on the network for longer than this (product rule 4). */
@@ -77,15 +86,14 @@ export class MissionSession {
   private readonly queue: AttemptEvent[] = [];
   /** The explanation check in progress, if any: one attempt at a time (findings register CR26). */
   private inFlight: Promise<{ feedback: ExplanationFeedback; hint: Hint | null }> | null = null;
-  readonly mission: Mission;
 
-  constructor(private readonly opts: Required<Omit<SessionOptions, "context">> & { context: AttemptEvent["context"] }) {
-    const mission = opts.pack.missions.find((m) => m.id === opts.missionId);
-    if (!mission) throw new Error(`mission "${opts.missionId}" not found in pack "${opts.pack.id}"`);
+  constructor(
+    readonly mission: Mission,
+    private readonly opts: Required<PlayOptions> & { context: AttemptEvent["context"] },
+  ) {
     if (!(Number.isFinite(opts.checkerTimeoutMs) && opts.checkerTimeoutMs > 0)) {
       throw new Error(`checkerTimeoutMs must be a positive number of milliseconds, got ${String(opts.checkerTimeoutMs)}`);
     }
-    this.mission = mission;
   }
 
   state(): SessionState {
@@ -225,14 +233,34 @@ export function uuid(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
+const withDefaults = (opts: PlayOptions): Required<PlayOptions> => ({
+  profileId: opts.profileId,
+  now: opts.now ?? (() => new Date().toISOString()),
+  newId: opts.newId ?? uuid,
+  checkerTimeoutMs: opts.checkerTimeoutMs ?? DEFAULT_CHECKER_TIMEOUT_MS,
+});
+
 export function createMissionSession(opts: SessionOptions): MissionSession {
-  return new MissionSession({
-    context: "mission",
-    now: () => new Date().toISOString(),
-    newId: uuid,
-    ...opts,
-    checkerTimeoutMs: opts.checkerTimeoutMs ?? DEFAULT_CHECKER_TIMEOUT_MS,
-  });
+  const mission = opts.pack.missions.find((m) => m.id === opts.missionId);
+  if (!mission) throw new Error(`mission "${opts.missionId}" not found in pack "${opts.pack.id}"`);
+  return new MissionSession(mission, { ...withDefaults(opts), context: opts.context ?? "mission" });
+}
+
+/**
+ * A quick review: the chosen questions, played exactly like a mission (one hint, follow-up, time
+ * limit) and recorded with `context: "review"`, which is what schedules the next one.
+ */
+export function createReviewSession(opts: ReviewSessionOptions): MissionSession {
+  if (opts.tasks.length === 0) throw new Error("a review needs at least one question");
+  const review: Mission = {
+    id: "quick-review",
+    subStrandId: "quick-review",
+    title: { en: "Quick review", sw: "Marudio ya haraka" },
+    intro: { en: "A few questions to help you remember.", sw: "Maswali machache ya kukusaidia kukumbuka." },
+    minutes: opts.tasks.length,
+    tasks: [...opts.tasks],
+  };
+  return new MissionSession(review, { ...withDefaults(opts), context: "review" });
 }
 
 /**

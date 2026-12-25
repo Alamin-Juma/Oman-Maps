@@ -82,7 +82,7 @@ These are unfinished, not defects. Several are already acknowledged in our docs.
 
 | Id | Finding | Evidence | Direction | Status |
 |---|---|---|---|---|
-| P1 | **Spaced review is built but children never receive it.** `buildReviewQueue` is not called anywhere in the learner flow. | Only `packages/mastery` uses it | Wire review into the mission list (due items first), with a feature test from the child's side | Open |
+| P1 | **Spaced review is built but children never receive it.** `buildReviewQueue` is not called anywhere in the learner flow. | Only `packages/mastery` uses it | Wire review into the mission list (due items first), with a feature test from the child's side | **Fixed** 25 Dec 2026: a "Quick review" card above the missions, at most five questions, offline. Feature `quick-review.feature.test.ts`, shared fixture `review-choice.json`, E2E `quick-review.e2e.test.ts` and `session-boundary.e2e.test.ts`; sabotaged |
 | P2 | **The web app does not open offline.** There is no service worker or pack caching. "A mission survives a dropped connection" is not "download once, reopen offline". | No `serviceWorker` or `caches` usage in `apps/web` | Offline app shell and pack caching (3D Explorer Phase 4 covers the 3D files) | **Fixed** 22 Nov 2026 (durable learning C; ADR-0011): a service worker precaches the app shell and caches 3D on first view. Feature `opens-offline`, unit `offline-shell.test.ts`, E2E `offline-reopen.e2e.test.ts`; disabling registration fails it |
 | P3 | **There is no narration playback,** though English and Kiswahili narration is in the MVP. | `MissionPlayer.tsx`; pack `narrationKey` unused | Audio delivery plus acceptance criteria for recorded files | Open |
 | P4 | **The Unity tiers (A and B) are scaffolding only,** but they are in the fixed MVP scope. Unity is not installed on the build machine. | `apps/unity/README.md` | A plan to deliver them, or a founder decision to move them out of the MVP (D2) | Needs decision (D2) |
@@ -166,7 +166,7 @@ Building waits on the confirmation for each row.
 3. **Sessions on the client** (done): S9, S7, S8.
 4. **Storage you can trust** (done): R2, R3 (residual window deferred). Also T8 (first-load budget).
 5. **After the founder's decisions:** S2, S5 (D1); S4 (D4); S6 (D5); S3 (D3); then genuine offline reopening (P2), device recovery (R5), the real offline test (T2) and R6 (D6).
-6. **Deliver the learning promise:** P1, P3, P5, P6 (D7), the device tiers after the D2 spike, and T6, E8 before the pilot. (P9 and E5 were done in the first CodeRabbit round, §8; T5 on 19 November.)
+6. **Deliver the learning promise:** P3, P5, P6 (D7), the device tiers after the D2 spike, and T6, E8 before the pilot. (P9 and E5 were done in the first CodeRabbit round, §8; T5 on 19 November.)
 
 ## 8. First CodeRabbit review of the whole codebase (PR on the review mirror, revision `63c681a`)
 

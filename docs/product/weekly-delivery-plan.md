@@ -171,7 +171,7 @@ The hold on external AI until D3 is now enforced in code (`EXTERNAL_AI_APPROVED`
 | 5 | ~~Build: T2 real offline E2E~~ **Done 22 Nov** with P2, the offline shell (durable learning C, ADR-0011) | No | W5, pulled forward |
 | 6 | ~~Build: R5 recovery of server progress on a fresh device~~ **Done 22 Nov** (durable learning B) | No | W5 |
 | 7 | Brief: sessions and consent, written around D4 and D1 options | Yes: D4 and D1 to build | W2-W3 |
-| 8 | Build: P1 spaced review in the learner flow | No | W7, pulled forward if W2-W3 wait on decisions |
+| 8 | ~~Build: P1 spaced review in the learner flow~~ **Done 25 Dec** ([brief](../briefs/spaced-review.md)) | No | W7, pulled forward if W2-W3 wait on decisions |
 | 9 | ~~Build: P9 country code in the pack, not in `KenyaMap`~~ Done 22 November (CR36) | No | W6 |
 
 Items 4-6 and 8-9 go ahead of their weeks only while D4, D1 and D5 are unanswered, so engineering
@@ -250,8 +250,7 @@ and the remaining external work has dates/owners. A holiday-delayed signature is
 ### W7 - 28 December-3 January: learning-loop finish and narration
 
 **Lower-capacity week; spill into W8 if recordings or implementation are not ready.**
-- Expose the existing spaced-review queue in the learner flow; persist review-context events and
-  interleave due topics using the existing mastery rules.
+- ~~Expose the existing spaced-review queue in the learner flow~~ **Done 25 December** (quick review card).
 - Add prerecorded EN/SW narration for approved explore facts and mission content, with replay,
   language switching, readable text and missing-audio states. Include audio in offline budgets.
 - Deliver the two take-home challenges and teacher-approved activity content for weekly reports.

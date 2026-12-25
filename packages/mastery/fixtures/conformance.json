@@ -135,6 +135,28 @@
         "toString": { "status": "practising", "attempts": 1, "correctDays": [], "masteredOn": null, "box": 0, "nextReviewDay": "2027-01-12" },
         "__proto__": { "status": "practising", "attempts": 1, "correctDays": ["2027-01-11"], "masteredOn": null, "box": 0, "nextReviewDay": "2027-01-12" }
       }
+    },
+    {
+      "name": "in a review, the follow-up after a wrong explanation does not count as a success: it comes back the next day (founder, 25 Dec 2026)",
+      "events": [
+        { "eventId": "e1", "profileId": "p", "skillId": "A", "taskId": "t1", "kind": "explain", "correct": true, "occurredAt": "2027-01-11T07:00:00Z", "context": "mission", "checkedBy": "local" },
+        { "eventId": "e2", "profileId": "p", "skillId": "A", "taskId": "t1", "kind": "explain", "correct": true, "occurredAt": "2027-01-12T07:00:00Z", "context": "review", "checkedBy": "local" },
+        { "eventId": "e3", "profileId": "p", "skillId": "A", "taskId": "t1", "kind": "explain", "correct": false, "occurredAt": "2027-01-15T07:00:00Z", "context": "review", "checkedBy": "local" },
+        { "eventId": "e4", "profileId": "p", "skillId": "A", "taskId": "t1-f", "kind": "follow-up", "correct": true, "occurredAt": "2027-01-15T07:01:00Z", "context": "review" }
+      ],
+      "expected": {
+        "A": { "status": "mastered", "attempts": 4, "correctDays": ["2027-01-11", "2027-01-12", "2027-01-15"], "masteredOn": "2027-01-12", "box": 0, "nextReviewDay": "2027-01-16" }
+      }
+    },
+    {
+      "name": "positive control: an explanation accepted in a review still moves the skill up",
+      "events": [
+        { "eventId": "e1", "profileId": "p", "skillId": "A", "taskId": "t1", "kind": "explain", "correct": true, "occurredAt": "2027-01-11T07:00:00Z", "context": "mission", "checkedBy": "local" },
+        { "eventId": "e2", "profileId": "p", "skillId": "A", "taskId": "t1", "kind": "explain", "correct": true, "occurredAt": "2027-01-12T07:00:00Z", "context": "review", "checkedBy": "local" }
+      ],
+      "expected": {
+        "A": { "status": "mastered", "attempts": 2, "correctDays": ["2027-01-11", "2027-01-12"], "masteredOn": "2027-01-12", "box": 1, "nextReviewDay": "2027-01-15" }
+      }
     }
   ]
 }

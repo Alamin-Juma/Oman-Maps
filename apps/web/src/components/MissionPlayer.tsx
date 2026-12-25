@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ContentPack, Feature, Locale } from "@dunialab/content";
-import { createMissionSession, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
+import type { ContentPack, Feature, Locale, Task } from "@dunialab/content";
+import { createMissionSession, createReviewSession, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { t } from "../lib/packs.js";
 import { applyInMissionScope } from "../lib/session.js";
 
+/** What to play: one of the pack's missions, or a quick review of chosen questions. */
+export type Play = { kind: "mission"; missionId: string } | { kind: "review"; tasks: readonly Task[] };
+
 interface Props {
   pack: ContentPack;
-  missionId: string;
+  /** Must stay the same object while it is played: a new one starts a new session. */
+  play: Play;
   profileId: string;
   locale: Locale;
   checker?: ExplanationChecker;
@@ -17,6 +21,8 @@ interface Props {
   /** Lets the map send taps to the current locate task. */
   registerTapHandler: (fn: ((f: Feature) => void) | null) => void;
   setReveal: (featureId: string | null) => void;
+  /** Shown when it is finished, for example when the next review is. */
+  doneNote?: string | null;
 }
 
 interface Banner {
@@ -24,8 +30,11 @@ interface Banner {
   text: string;
 }
 
-export function MissionPlayer({ pack, missionId, profileId, locale, checker, isSignInCurrent, onEvents, onExit, registerTapHandler, setReveal }: Props) {
-  const session = useMemo<MissionSession>(() => createMissionSession({ pack, missionId, profileId }), [pack, missionId, profileId]);
+export function MissionPlayer({ pack, play, profileId, locale, checker, isSignInCurrent, onEvents, onExit, registerTapHandler, setReveal, doneNote }: Props) {
+  const session = useMemo<MissionSession>(
+    () => (play.kind === "review" ? createReviewSession({ tasks: play.tasks, profileId }) : createMissionSession({ pack, missionId: play.missionId, profileId })),
+    [pack, play, profileId],
+  );
   const [, setTick] = useState(0);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [answer, setAnswer] = useState("");
@@ -93,8 +102,13 @@ export function MissionPlayer({ pack, missionId, profileId, locale, checker, isS
   if (state.phase === "done") {
     return (
       <section className="panel">
-        <h2>{locale === "sw" ? "Kazi imekamilika! 🎉" : "Mission complete! 🎉"}</h2>
+        {play.kind === "review" ? (
+          <h2>{locale === "sw" ? "Umemaliza marudio! 👏" : "Review done! 👏"}</h2>
+        ) : (
+          <h2>{locale === "sw" ? "Kazi imekamilika! 🎉" : "Mission complete! 🎉"}</h2>
+        )}
         {banner && <p className={`banner ${banner.tone}`}>{banner.text}</p>}
+        {doneNote && <p className="muted">{doneNote}</p>}
         <button className="primary" onClick={onExit}>{locale === "sw" ? "Rudi kwenye misheni" : "Back to missions"}</button>
       </section>
     );

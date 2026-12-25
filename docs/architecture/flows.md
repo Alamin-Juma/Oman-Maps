@@ -209,3 +209,27 @@ sequenceDiagram
 A new build installs a new shell cache and removes the old one; the event queue (in the phone's storage)
 is untouched.
 
+## 9. A quick review (spaced review; all on the phone)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Child
+  participant W as Web app
+  participant Q as Local event queue
+  participant R as reviewTasks (@dunialab/mission)
+  participant M as @dunialab/mastery
+
+  C->>W: opens the app
+  W->>Q: this child's saved answers for the pack
+  W->>R: answers, today (the child's local day)
+  R->>M: skill states, then the review queue (due, topics mixed, at most 5)
+  R-->>W: one question per due skill (or none: no card)
+  W-->>C: "3 things to remember today"
+  C->>W: answers (same player as a mission)
+  W->>Q: events with context "review"
+  Note over M: Right: the next review moves out (1, 3, 7, 14, 30 days).<br/>Wrong: back tomorrow
+```
+
+No network is needed. Changing child closes the review.
+

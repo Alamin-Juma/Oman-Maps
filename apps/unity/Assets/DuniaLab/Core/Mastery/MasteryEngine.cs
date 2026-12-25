@@ -90,7 +90,8 @@ namespace DuniaLab.Core.Mastery
             {
                 if (e.Correct)
                 {
-                    if (lastPromotionDay != day)
+                    // A follow-up after a wrong explanation is not a successful review (see engine.ts).
+                    if (e.Kind != "follow-up" && lastPromotionDay != day)
                     {
                         s.Box = Math.Min(s.Box + 1, maxBox);
                         lastPromotionDay = day;

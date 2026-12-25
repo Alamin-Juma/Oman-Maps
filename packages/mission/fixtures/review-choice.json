@@ -1,0 +1,59 @@
+{
+  "$comment": "Which questions a quick review asks. EVERY implementation (TypeScript here, C# for Unity later) must pass all cases. Times are UTC; the local day is UTC+3. In 'skills' the topic is the sub-strand; in 'tasks' followUp is the id of an explanation's follow-up question.",
+  "limit": 5,
+  "skills": [
+    { "id": "A", "topic": "one" }, { "id": "B", "topic": "one" }, { "id": "C", "topic": "one" },
+    { "id": "D", "topic": "two" }, { "id": "E", "topic": "two" }, { "id": "F", "topic": "two" }
+  ],
+  "tasks": [
+    { "id": "a1", "skillId": "A", "type": "choice" }, { "id": "a2", "skillId": "A", "type": "choice" }, { "id": "ax", "skillId": "A", "type": "explain", "followUp": "af" },
+    { "id": "b1", "skillId": "B", "type": "choice" }, { "id": "bx", "skillId": "B", "type": "explain", "followUp": "bf" },
+    { "id": "c1", "skillId": "C", "type": "choice" }, { "id": "cx", "skillId": "C", "type": "explain", "followUp": "cf" },
+    { "id": "d1", "skillId": "D", "type": "choice" }, { "id": "dx", "skillId": "D", "type": "explain", "followUp": "df" },
+    { "id": "e1", "skillId": "E", "type": "choice" }, { "id": "ex", "skillId": "E", "type": "explain", "followUp": "ef" },
+    { "id": "f1", "skillId": "F", "type": "choice" }, { "id": "fx", "skillId": "F", "type": "explain", "followUp": "ff" }
+  ],
+  "cases": [
+    { "name": "nothing practised: nothing to review", "today": "2027-01-20", "answers": [], "expected": [] },
+    {
+      "name": "practised today: not due yet", "today": "2027-01-11",
+      "answers": [["A", "a1", "choice", true, "2027-01-11T07:00:00Z"]], "expected": []
+    },
+    {
+      "name": "no accepted explanation yet: ask for the explanation, because mastery needs one", "today": "2027-01-12",
+      "answers": [["A", "a1", "choice", true, "2027-01-11T07:00:00Z"], ["A", "ax", "explain", false, "2027-01-11T07:05:00Z"], ["A", "af", "follow-up", true, "2027-01-11T07:06:00Z"]],
+      "expected": ["ax"]
+    },
+    {
+      "name": "explanation already accepted: the question answered longest ago", "today": "2027-01-14",
+      "answers": [["A", "a2", "choice", true, "2027-01-11T07:00:00Z"], ["A", "ax", "explain", true, "2027-01-11T07:05:00Z"], ["A", "a1", "choice", true, "2027-01-12T07:00:00Z"]],
+      "expected": ["a2"]
+    },
+    {
+      "name": "a follow-up answer counts as meeting its explanation", "today": "2027-01-16",
+      "answers": [["A", "ax", "explain", true, "2027-01-11T07:00:00Z"], ["A", "a1", "choice", true, "2027-01-12T07:00:00Z"], ["A", "af", "follow-up", true, "2027-01-13T07:00:00Z"]],
+      "expected": ["a1"]
+    },
+    {
+      "name": "the local day decides: 22:30 UTC is already the next day in Nairobi", "today": "2027-01-12",
+      "answers": [["A", "ax", "explain", true, "2027-01-11T22:30:00Z"]], "expected": []
+    },
+    {
+      "name": "a skill that is no longer in the pack is skipped, and does not use up a place", "today": "2027-01-20",
+      "answers": [["GONE", "g1", "choice", true, "2027-01-01T07:00:00Z"], ["B", "bx", "explain", true, "2027-01-11T07:00:00Z"]],
+      "expected": ["bx"]
+    },
+    {
+      "name": "questions the child met were replaced in a new pack version: any question of the skill, in pack order", "today": "2027-01-20",
+      "answers": [["B", "old-x", "explain", true, "2027-01-11T07:00:00Z"]], "expected": ["b1"]
+    },
+    {
+      "name": "six due: the five most overdue places, topics alternating", "today": "2027-01-20",
+      "answers": [
+        ["A", "a1", "choice", true, "2027-01-04T07:00:00Z"], ["B", "b1", "choice", true, "2027-01-05T07:00:00Z"], ["C", "c1", "choice", true, "2027-01-06T07:00:00Z"],
+        ["D", "d1", "choice", true, "2027-01-07T07:00:00Z"], ["E", "e1", "choice", true, "2027-01-08T07:00:00Z"], ["F", "f1", "choice", true, "2027-01-09T07:00:00Z"]
+      ],
+      "expected": ["ax", "dx", "bx", "ex", "cx"]
+    }
+  ]
+}

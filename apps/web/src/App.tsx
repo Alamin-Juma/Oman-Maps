@@ -1,8 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
+import { reviewTasks } from "@dunialab/mission";
+import { childsToday, nextReviewNote } from "./lib/review.js";
 import { KenyaMap } from "./components/KenyaMap.js";
-import { MissionPlayer } from "./components/MissionPlayer.js";
+import { MissionPlayer, type Play } from "./components/MissionPlayer.js";
+import { ReviewCard } from "./components/ReviewCard.js";
 import { ProgressPanel } from "./components/ProgressPanel.js";
 import { FamilyPanel } from "./components/FamilyPanel.js";
 import { CameraCheck } from "./components/CameraCheck.js";
@@ -25,7 +28,8 @@ export function App() {
   const [locale, setLocale] = useState<Locale>("en");
   const [packId, setPackId] = useState(PACKS[0]?.id ?? "");
   const pack = PACKS.find((p) => p.id === packId) ?? PACKS[0];
-  const [missionId, setMissionId] = useState<string | null>(null);
+  /** The mission or quick review being played; null shows the list. */
+  const [play, setPlay] = useState<Play | null>(null);
   const [token, setTokenState] = useState<string | null>(() => storage.getItem("dunialab.token"));
   const [profile, setProfile] = useState<Profile | null>(null);
   const [selected, setSelected] = useState<Feature | null>(null);
@@ -90,12 +94,21 @@ export function App() {
   const signInScope = session.current;
   const events = queue.all(pack.id, activeProfileId);
   void version;
+  // Spaced review (register P1): worked out from the answers every time, never stored as a flag.
+  const today = childsToday();
+  const due = reviewTasks(pack, events, today);
+  const startPlaying = (next: Play) => {
+    setView3d(null); // questions on the map need the 2D map
+    setSelected(null);
+    setReveal(null);
+    setPlay(next);
+  };
 
   const endSession = () => {
     session.end();
     setToken(null);
     setProfile(null);
-    setMissionId(null);
+    setPlay(null);
     setGuestId(rotateGuestId(storage));
   };
   const signOut = () => {
@@ -133,14 +146,14 @@ export function App() {
         </div>
         <div className="row">
           {PACKS.length > 1 && (
-            <select aria-label={locale === "sw" ? "Kifurushi cha masomo" : "Lesson pack"} value={pack.id} onChange={(e) => { setPackId(e.target.value); setMissionId(null); setSelected(null); setView3d(null); }}>
+            <select aria-label={locale === "sw" ? "Kifurushi cha masomo" : "Lesson pack"} value={pack.id} onChange={(e) => { setPackId(e.target.value); setPlay(null); setSelected(null); setView3d(null); }}>
               {PACKS.map((p) => <option key={p.id} value={p.id}>{t(p.title, locale)} · Grade {p.grade}</option>)}
             </select>
           )}
           <button className="chip" onClick={() => setLocale(locale === "en" ? "sw" : "en")} aria-label="language">
             {locale === "en" ? "Kiswahili" : "English"}
           </button>
-          {supports3d(device) && !missionId && <button className="chip" onClick={() => setView3d({ featureId: null })}>3D</button>}
+          {supports3d(device) && !play && <button className="chip" onClick={() => setView3d({ featureId: null })}>3D</button>}
           <button
             className={cameraCheck ? "chip on" : "chip"}
             onClick={() => setCameraCheck((v) => !v)}
@@ -181,7 +194,7 @@ export function App() {
             </Suspense>
           </ThreeBoundary> : <>
           <KenyaMap pack={pack} locale={locale} revealId={reveal} onFeatureTap={onTap} />
-          {selected && !missionId && (
+          {selected && !play && (
             <div className="fact">
               <strong>{t(selected.name, locale)}</strong>
               {selected.facts.map((f, i) => <p key={i}>{t(f, locale)}</p>)}
@@ -196,21 +209,23 @@ export function App() {
 
         <aside className="side">
           {cameraCheck && <CameraCheck locale={locale} onClose={() => setCameraCheck(false)} />}
-          {missionId ? (
+          {play ? (
             <MissionPlayer
-              key={`${pack.id}:${missionId}:${activeProfileId}`}
+              key={`${pack.id}:${play.kind === "mission" ? play.missionId : "review"}:${activeProfileId}`}
               pack={pack}
-              missionId={missionId}
+              play={play}
               profileId={activeProfileId}
               locale={locale}
               {...(token ? { checker: api.checkerFor(pack.id) } : {})}
               isSignInCurrent={() => session.current === signInScope}
               onEvents={onEvents}
-              onExit={() => { setMissionId(null); setReveal(null); }}
+              onExit={() => { setPlay(null); setReveal(null); }}
               registerTapHandler={(fn) => (tapHandler.current = fn)}
               setReveal={setReveal}
+              doneNote={play.kind === "review" ? nextReviewNote(pack, events, today, locale) : null}
             />
-          ) : (
+          ) : (<>
+            <ReviewCard due={due.length} locale={locale} onStart={() => startPlaying({ kind: "review", tasks: due })} />
             <section className="panel">
               <h2>{locale === "sw" ? "Misheni" : "Missions"}</h2>
               <p className="muted">{locale === "sw" ? "Gusa ramani kuchunguza, au chagua misheni." : "Tap the map to explore, or pick a mission."}</p>
@@ -218,7 +233,7 @@ export function App() {
                 <div key={ss.id} className="substrand">
                   <h4>{ss.code} {t(ss.title, locale)}</h4>
                   {pack.missions.filter((m) => m.subStrandId === ss.id).map((m) => (
-                    <button key={m.id} className="mission" onClick={() => { setView3d(null); setSelected(null); setReveal(null); setMissionId(m.id); }}>
+                    <button key={m.id} className="mission" onClick={() => startPlaying({ kind: "mission", missionId: m.id })}>
                       <span>{t(m.title, locale)}</span>
                       <span className="muted">{m.minutes} min</span>
                     </button>
@@ -226,7 +241,7 @@ export function App() {
                 </div>
               ))}
             </section>
-          )}
+          </>)}
           <ProgressPanel pack={pack} events={events} locale={locale} />
           {sessionNotice && <p className="banner try" role="alert">{sessionNotice}</p>}
           <FamilyPanel
@@ -241,7 +256,12 @@ export function App() {
             onProgressChanged={() => setVersion((v) => v + 1)}
             guestId={guestId}
             profile={profile}
-            setProfile={session.guard((p: Profile | null) => { setProfile(p); setVersion((v) => v + 1); })}
+            setProfile={session.guard((p: Profile | null) => {
+              // A review's questions were chosen for one child: it closes when the child changes.
+              if (p?.id !== profile?.id && play?.kind === "review") { setPlay(null); setReveal(null); }
+              setProfile(p);
+              setVersion((v) => v + 1);
+            })}
           />
         </aside>
       </main>

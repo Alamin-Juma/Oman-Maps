@@ -274,6 +274,16 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   `TRUST_PROXY` (for example `1`) so the limits see each visitor's address, not the proxy's.
 - **An expired sign-in** signs the parent out with a message; a 401 at the sign-in form is just a wrong password.
 
+**Quick review (25 Dec 2026; `docs/briefs/spaced-review.md`)**
+- When a skill is due, a "Quick review" card appears above the missions. It asks at most five questions, one per
+  due skill, with topics mixed. Missions stay available. Everything works offline.
+- What is due is worked out from the saved answers every time (`reviewTasks` in `@dunialab/mission`, on top of
+  `buildReviewQueue`); nothing is stored as "due". A skill asks for its explanation until one has been accepted,
+  then for the question answered longest ago.
+- Answers are saved with `context: "review"`. A right answer moves the next review out (1, 3, 7, 14, 30 days), a
+  wrong one brings it back tomorrow, and so does a wrong explanation even if the easier follow-up is right.
+- To see it on a test phone: play a mission, then open the app the next day (or move the clock forward).
+
 **Durable learning (22 Nov 2026; `docs/briefs/durable-learning.md`)**
 - **Two tabs:** every save of the progress store runs inside the browser's cross-tab lock (`navigator.locks`,
   lock `dunialab.events.v1`). The answer is on screen at once; the save follows. Browsers without Web Locks fall

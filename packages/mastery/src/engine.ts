@@ -9,8 +9,9 @@
  *  - Mastered  = correct on >= 2 separate local days, including >= 1 accepted
  *                explanation. Mastery is sticky (never taken away from a child).
  *  - Review    = Leitner boxes. A correct review promotes one box (at most once
- *                per day); a wrong review drops to box 0. Next review is
- *                lastActivityDay + interval[box].
+ *                per day); a wrong review drops to box 0, and the easier
+ *                follow-up after a wrong explanation does not lift it again.
+ *                Next review is lastActivityDay + interval[box].
  *  - The AI result is just one input: it can only produce an "explain" event
  *    with correct=true/false. Whether that makes a skill mastered is decided here.
  */
@@ -69,7 +70,9 @@ function apply(state: SkillState, scratch: Scratch, e: AttemptEvent, rules: Mast
 
   if (e.context === "review") {
     if (e.correct) {
-      if (scratch.lastPromotionDay !== day) {
+      // A follow-up is asked only after a wrong explanation: getting it right is not a successful
+      // review, so the skill stays in box 0 and comes back the next day (founder, 25 Dec 2026).
+      if (e.kind !== "follow-up" && scratch.lastPromotionDay !== day) {
         state.box = Math.min(state.box + 1, maxBox);
         scratch.lastPromotionDay = day;
       }

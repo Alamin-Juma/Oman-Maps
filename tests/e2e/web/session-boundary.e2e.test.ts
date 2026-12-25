@@ -331,5 +331,31 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     expect(explainFor).toBe(0);
     await close();
   });
-});
 
+  it("a review belongs to one child: switching child closes it, and the other child is not offered it (findings register P1)", async () => {
+    const { page, close } = await openSignedIn(token);
+    const child = page.getByRole("combobox", { name: "Child" });
+    await expect.poll(() => childOption(page).count()).toBe(1);
+    const amani = (await child.locator("option", { hasText: "Amani" }).getAttribute("value"))!;
+    const baraka = (await child.locator("option", { hasText: "Baraka" }).getAttribute("value"))!;
+    // Amani answered one question two days ago, so a review is due for Amani only.
+    await page.evaluate((profileId) => {
+      const occurredAt = new Date(Date.now() - 2 * 86_400_000).toISOString();
+      localStorage.setItem("dunialab.events.v1", JSON.stringify([{ packId: "ke.g5.sst.kenya-explorer", synced: true, event: { eventId: crypto.randomUUID(), profileId, skillId: "map.elements", taskId: "m1-t1-title", kind: "choice", correct: true, occurredAt, context: "mission" } }]));
+    }, amani);
+    const card = page.getByRole("region", { name: "Quick review" });
+    await child.selectOption(amani);
+    await card.getByRole("button", { name: "Start review" }).click();
+    await expect.poll(() => page.locator(".mission-head .progress").innerText()).toBe("1 / 1"); // positive control: it opened
+
+    await child.selectOption(baraka);
+    await page.getByRole("heading", { name: "Missions" }).waitFor();
+    expect(await page.locator(".mission-head").count()).toBe(0);
+    expect(await card.count()).toBe(0);
+
+    await child.selectOption(amani); // still due for Amani, from the start
+    await expect.poll(() => card.count()).toBe(1);
+    expect(await page.locator(".mission-head").count()).toBe(0);
+    await close();
+  });
+});

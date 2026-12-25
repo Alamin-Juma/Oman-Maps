@@ -65,6 +65,24 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2026-12-25 · Quick review: what a child learned comes back (P1)
+- **What and why:** The approved brief `docs/briefs/spaced-review.md`. Scheduling existed but no child saw it. A card
+  above the missions offers at most five questions, one per due skill, topics mixed, offline; answers are saved as
+  reviews. Founder's answers: a skill the child could not explain comes back the next day even if the follow-up was
+  right (a mastery rule change, shared fixture first); five at most; the card comes first but can be skipped.
+- **Proven by:** feature `tests/features/mission/quick-review.feature.test.ts`; unit `packages/mission/test/review.test.ts`,
+  `apps/web/test/review.test.ts`; shared fixtures `packages/mastery/fixtures/conformance.json` (red in TypeScript AND
+  C# before the change, green in both after) and `packages/mission/fixtures/review-choice.json`; E2E
+  `tests/e2e/web/quick-review.e2e.test.ts` (next day, offline) and `session-boundary.e2e.test.ts` (one child's review).
+  Sabotaged and caught: review left open on changing child, removed skills using up places, always the first
+  question, reviews saved as missions.
+- **Files:** `packages/mastery/src/engine.ts`, `MasteryEngine.cs`, `packages/mission/src/{review,session,index}.ts`,
+  `apps/web/src/{App.tsx,lib/review.ts,components/MissionPlayer.tsx,components/ReviewCard.tsx}`, the tests above.
+- **Findings closed:** P1. **Tests changed after a failure:** none (one new E2E clicked the map instead of the answer
+  list and was corrected before it had ever passed).
+- **Docs updated:** brief, register, technical guide, flow 9, change log, walkthrough, CLAUDE.md, weekly plan.
+- **Open:** the language reviewer checks the new Kiswahili text.
+
 ### 2026-12-25 · CodeRabbit's autofix commits brought into feat/3d-explorer
 - **What and why:** The founder started CodeRabbit's autofix on the review mirror on 23 November; it pushed five
   commits there (`9766c64` to `cf68429`), so our next mirror push was refused. Each change was read, then applied to
