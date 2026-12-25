@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { AttemptEvent } from "@dunialab/mastery";
-import { EmailTakenError, type ChildProfile, type Consent, type Parent, type Store } from "./store.js";
+import { EmailTakenError, type ChildProfile, type Consent, type Parent, type ParentSession, type Store } from "./store.js";
 
 /** In-memory adapter for tests and local demos. Not for production. */
 export class InMemoryStore implements Store {
@@ -9,6 +9,9 @@ export class InMemoryStore implements Store {
   private consents: Consent[] = [];
   private profiles = new Map<string, ChildProfile>();
   private events = new Map<string, AttemptEvent & { packId: string }>();
+
+  private sessions = new Map<string, ParentSession & { lastUsedAt: Date }>();
+  private resets = new Map<string, { parentId: string; expiresAt: Date }>();
 
   async createParent(email: string, passwordHash: string): Promise<Parent> {
     if (await this.findParentByEmail(email)) throw new EmailTakenError();
@@ -19,6 +22,67 @@ export class InMemoryStore implements Store {
 
   async findParentByEmail(email: string) {
     return [...this.parents.values()].find((p) => p.email === email) ?? null;
+  }
+
+  async findParentById(parentId: string) {
+    return this.parents.get(parentId) ?? null;
+  }
+
+  async createSession(parentId: string, passwordHash: string, now: Date): Promise<ParentSession | null> {
+    if (this.parents.get(parentId)?.passwordHash !== passwordHash) return null;
+    const s = { id: randomUUID(), parentId, lastUsedAt: now };
+    this.sessions.set(s.id, s);
+    return s;
+  }
+
+  async useSession(sessionId: string, now: Date, idleMs: number): Promise<ParentSession | null> {
+    const s = this.sessions.get(sessionId);
+    if (!s || now.getTime() - s.lastUsedAt.getTime() > idleMs) return null;
+    s.lastUsedAt = now;
+    return s;
+  }
+
+  async endSession(sessionId: string) {
+    this.sessions.delete(sessionId);
+  }
+
+  async endAllSessions(parentId: string) {
+    return this.endSessionsExcept(parentId, null);
+  }
+
+  private endSessionsExcept(parentId: string, keep: string | null): number {
+    const ended = [...this.sessions.values()].filter((s) => s.parentId === parentId && s.id !== keep);
+    for (const s of ended) this.sessions.delete(s.id);
+    return ended.length;
+  }
+
+  private cancelResets(parentId: string) {
+    for (const [hash, r] of this.resets) if (r.parentId === parentId) this.resets.delete(hash);
+  }
+
+  async changePassword(parentId: string, currentHash: string, newHash: string, keepSessionId: string) {
+    const parent = this.parents.get(parentId);
+    if (parent?.passwordHash !== currentHash) return false;
+    this.parents.set(parentId, { ...parent, passwordHash: newHash });
+    this.endSessionsExcept(parentId, keepSessionId);
+    this.cancelResets(parentId);
+    return true;
+  }
+
+  async createPasswordReset(parentId: string, tokenHash: string, expiresAt: Date) {
+    this.cancelResets(parentId);
+    this.resets.set(tokenHash, { parentId, expiresAt });
+  }
+
+  async usePasswordReset(tokenHash: string, newHash: string, now: Date) {
+    const reset = this.resets.get(tokenHash);
+    const parent = reset && reset.expiresAt > now ? this.parents.get(reset.parentId) : undefined;
+    if (!parent) return null;
+    const updated = { ...parent, passwordHash: newHash };
+    this.parents.set(parent.id, updated);
+    this.endSessionsExcept(parent.id, null);
+    this.cancelResets(parent.id);
+    return updated;
   }
 
   async addConsent(parentId: string, policyVersion: string, method: string): Promise<Consent> {

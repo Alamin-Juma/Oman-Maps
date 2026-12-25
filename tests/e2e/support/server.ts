@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 export const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://dunialab:dunialab@localhost:5433/dunialab";
+export const E2E_JWT_SECRET = "e2e-secret-e2e-secret-e2e-secret-0123";
 const MAIN = fileURLToPath(new URL("../../../apps/api/dist/main.js", import.meta.url));
 
 export async function databaseReachable(): Promise<boolean> {
@@ -67,6 +68,8 @@ export interface RunningApi {
   /** Restart the server process (only in spawn mode). Proves state lives in Postgres. */
   restart?: () => Promise<void>;
   stop: () => Promise<void>;
+  /** Everything the server printed since it started (only in spawn mode); development emails are printed. */
+  output?: () => string;
 }
 
 /**
@@ -122,7 +125,7 @@ export async function startApi(provider?: { url: string; apiKey: string; approve
         NODE_ENV: "test",
         PORT: String(port),
         DATABASE_URL,
-        JWT_SECRET: "e2e-secret-e2e-secret-e2e-secret-0123",
+        JWT_SECRET: E2E_JWT_SECRET,
         // Only the local provider stub may receive explanation requests in spawn mode.
         ANTHROPIC_API_KEY: provider?.apiKey ?? "",
         ANTHROPIC_BASE_URL: provider?.url,
@@ -145,7 +148,7 @@ export async function startApi(provider?: { url: string; apiKey: string; approve
   };
 
   await launch();
-  return { url, restart: async () => (await stop(), await launch()), stop };
+  return { url, restart: async () => (await stop(), await launch()), stop, output: () => output };
 }
 
 export async function call<T = any>(base: string, method: string, path: string, body?: unknown, token?: string) {

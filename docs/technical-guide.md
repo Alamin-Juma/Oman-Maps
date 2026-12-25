@@ -76,8 +76,9 @@ npx playwright install chromium   # first time only, before the first E2E run
 npm run test:e2e                  # API + Postgres + Chromium end-to-end
 
 # Run it
-npm run dev:api                   # API on http://localhost:3000 (in-memory store unless DATABASE_URL is set)
-npm run dev:web                   # Web on http://localhost:5173
+npm run dev                       # everything: database (if Docker runs), API and web; -- --phone adds a phone
+npm run dev:api                   # API alone, on http://localhost:3000 (in-memory store unless DATABASE_URL is set)
+npm run dev:web                   # Web alone (no sign-in without the API), on http://localhost:5173
 ```
 
 API environment (`apps/api/.env`, never committed):
@@ -274,6 +275,13 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   `TRUST_PROXY` (for example `1`) so the limits see each visitor's address, not the proxy's.
 - **An expired sign-in** signs the parent out with a message; a 401 at the sign-in form is just a wrong password.
 
+**Breaks and carrying on (25 Dec 2026; `docs/briefs/break-and-resume.md`)**
+- An unfinished mission shows "Carry on: question n of m" and "Start again". `resumeAt` (`@dunialab/mission`) works the
+  place out from the answers really saved; a changed mission starts from the beginning.
+- After 20 minutes of play a rest is suggested between questions, then every 10 minutes. Only touches outside the parent
+  area count, at most 2 minutes for each; a pause of 10 minutes starts the count again. Numbers: `PLAY_RULES`.
+- Two records stay on the phone (`lib/bookmarks.ts`): `dunialab.places.v1` and `dunialab.play.v1`. Never synced.
+
 **Teacher review (25 Dec 2026)**
 - `npm run review:sheet` writes `review-packs/<pack>-<version>.html` and `.pdf` (generated, not committed).
 - After sign-off: make the corrections in the pack, run it again so the teacher confirms the new content code, then
@@ -330,6 +338,10 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   press of "Check my answer" gets the first press's result.
 - **Sessions:** a late 401 for an older sign-in no longer signs out the newer one; a plain-text 401 still
   ends the session; Sign in and Create account send one request at a time.
+- **Signing in (A1):** separate forms (`SignInForm`); every failure is worded by `lib/account.ts`, never shown raw.
+  A sign-in is a server record (ADR-0012): sign out here or on all phones, change password, or reset by email. In
+  development the reset email is printed in the API's log; production needs a `Mailer` and `APP_URL`.
+  In development the web server passes `/v1` to the API (`DUNIALAB_API_URL`, default port 3000).
 - **Screens:** the parent area shows "Loading children...", a failure with Try again, or the children; only a
   successful empty list offers Add child. A weekly report shows only for the child and pack it was asked for.
 - **Storage:** when the browser gives no storage at all, the app says progress is not saved; a tab whose save

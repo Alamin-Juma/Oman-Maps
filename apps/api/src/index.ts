@@ -2,6 +2,7 @@
 export { createApp, type CreateAppOptions } from "./app.factory.js";
 export { loadConfig, CONFIG_DEFAULTS, DEFAULT_RATE_LIMITS, type AppConfig, type RateLimits } from "./config.js";
 export { AttemptLimiter, type LimitRule } from "./auth/attempt-limiter.js";
+export type { Mailer } from "./auth/mailer.js";
 export { InMemoryStore } from "./store/memory.store.js";
 export { PostgresStore } from "./store/postgres.store.js";
 export type { Store } from "./store/store.js";

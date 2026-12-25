@@ -82,6 +82,7 @@ describe.skipIf(!reachable)("E2E (browser): Tier C two-day mastery, then parent 
     await page.context().setOffline(false); // reconnect before the parent signs up and syncs
 
     // Parent signs up, consents, adds the child, and syncs the offline events.
+    await page.getByRole("button", { name: "Create an account" }).click();
     await page.getByPlaceholder("email").fill(`web-e2e-${now}@example.com`);
     await page.getByPlaceholder("password (10+ characters)").fill("a long enough password");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -100,6 +101,7 @@ describe.skipIf(!reachable)("E2E (browser): Tier C two-day mastery, then parent 
     // Shared device: after sign-out, the next parent must give consent fresh, and sees none of
     // the previous family's progress.
     await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: "Create an account" }).click();
     await page.getByPlaceholder("email").fill(`web-e2e-2-${now}@example.com`);
     await page.getByPlaceholder("password (10+ characters)").fill("another long password");
     await page.getByRole("button", { name: "Create account" }).click();

@@ -27,6 +27,8 @@ const Env = z.object({
    * than the proxy's (Express "trust proxy": a hop count such as 1, or "true"). Unset by default.
    */
   TRUST_PROXY: z.string().optional(),
+  /** Where parents open the web app: the start of links in emails. */
+  APP_URL: z.string().url().default("http://localhost:5173"),
 });
 
 export interface RateLimits {
@@ -36,6 +38,10 @@ export interface RateLimits {
   loginAttemptsPerAddress: { max: number; windowMs: number };
   /** New accounts per network address. */
   registrationsPerAddress: { max: number; windowMs: number };
+  /** Reset emails to one account. Over it, the answer is the same but no email is sent. */
+  resetEmailsPerAccount: { max: number; windowMs: number };
+  /** Reset requests and used links per network address. */
+  resetsPerAddress: { max: number; windowMs: number };
   /**
    * Online (paid) explanation checks per parent account (findings register CR7). Over it, the
    * child still gets feedback, from the offline rubric checker.
@@ -54,6 +60,8 @@ export const DEFAULT_RATE_LIMITS: RateLimits = {
   loginFailuresPerAccount: { max: 5, windowMs: 15 * MINUTE },
   loginAttemptsPerAddress: { max: 30, windowMs: 15 * MINUTE },
   registrationsPerAddress: { max: 10, windowMs: 60 * MINUTE },
+  resetEmailsPerAccount: { max: 3, windowMs: 60 * MINUTE },
+  resetsPerAddress: { max: 30, windowMs: 60 * MINUTE },
   // A pilot child explains about three times a mission; 40 an hour covers siblings on one account.
   aiChecksPerParent: { max: 40, windowMs: 60 * MINUTE },
   aiChecksPerDeployment: { max: 1_000, windowMs: 60 * MINUTE },
@@ -77,6 +85,8 @@ export interface AppConfig {
   /** Draft (not teacher-approved) packs may be served only outside production. */
   allowDraftContent: boolean;
   rateLimits: RateLimits;
+  /** Where parents open the web app (links in emails). */
+  appUrl: string;
   /** Express "trust proxy" setting; undefined = do not trust forwarded addresses. */
   trustProxy?: string | number | boolean;
 }
@@ -96,6 +106,7 @@ export const CONFIG_DEFAULTS: AppConfig = {
   utcOffsetMinutes: 180,
   allowDraftContent: true,
   rateLimits: DEFAULT_RATE_LIMITS,
+  appUrl: "http://localhost:5173",
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -121,6 +132,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     utcOffsetMinutes: e.UTC_OFFSET_MINUTES,
     allowDraftContent: e.ALLOW_DRAFT_CONTENT ? e.ALLOW_DRAFT_CONTENT === "true" : !production,
     rateLimits: DEFAULT_RATE_LIMITS,
+    appUrl: e.APP_URL,
     ...(e.TRUST_PROXY ? { trustProxy: parseTrustProxy(e.TRUST_PROXY) } : {}),
   };
 }

@@ -28,6 +28,12 @@ export interface ChildProfile {
   createdAt: Date;
 }
 
+/** One phone's sign-in. It exists exactly as long as it is valid: ending it deletes it. */
+export interface ParentSession {
+  id: string;
+  parentId: string;
+}
+
 export class EmailTakenError extends Error {
   constructor() {
     super("email already registered");
@@ -38,6 +44,26 @@ export interface Store {
   readonly kind: "memory" | "postgres";
   createParent(email: string, passwordHash: string): Promise<Parent>;
   findParentByEmail(email: string): Promise<Parent | null>;
+  findParentById(parentId: string): Promise<Parent | null>;
+  /**
+   * Starts a sign-in, only if `passwordHash` is still the parent's: a sign-in that was checking the old
+   * password while it was being changed must not survive the change. Null when it no longer is.
+   */
+  createSession(parentId: string, passwordHash: string, now: Date): Promise<ParentSession | null>;
+  /** The sign-in, noted as used now; null when it was ended or unused for longer than `idleMs`. */
+  useSession(sessionId: string, now: Date, idleMs: number): Promise<ParentSession | null>;
+  endSession(sessionId: string): Promise<void>;
+  /** @returns how many sign-ins were ended. */
+  endAllSessions(parentId: string): Promise<number>;
+  /**
+   * All at once: replaces the password (only if `currentHash` is still in place), ends every other sign-in and
+   * cancels any reset link. False when the password had already been changed by someone else.
+   */
+  changePassword(parentId: string, currentHash: string, newHash: string, keepSessionId: string): Promise<boolean>;
+  /** Replaces any earlier link of this parent. Only a hash of the link's token is stored. */
+  createPasswordReset(parentId: string, tokenHash: string, expiresAt: Date): Promise<void>;
+  /** All at once: uses up the link, sets the password and ends every sign-in. Null when the link is not valid. */
+  usePasswordReset(tokenHash: string, newHash: string, now: Date): Promise<Parent | null>;
   addConsent(parentId: string, policyVersion: string, method: string): Promise<Consent>;
   hasConsent(parentId: string, policyVersion: string): Promise<boolean>;
   createProfile(parentId: string, p: { nickname: string; grade: number; pinHash: string }): Promise<ChildProfile>;

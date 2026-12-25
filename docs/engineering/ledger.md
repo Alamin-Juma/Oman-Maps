@@ -44,6 +44,10 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC14 | 2026-12-25 | `tests/e2e/web/session-boundary.e2e.test.ts` (positive control: a valid sign-in loads the child) | Once, not found within `expect.poll`'s default 1 s; passed in the runs before it | It is the first page of a cold browser and API, and the test is about what loads, not how fast. No product rule sets 1 s | The wait is 10 s. The assertions, including exactly one list request, are unchanged |
 | TC15 | 2026-12-25 | `tests/e2e/web/see-in-3d.e2e.test.ts` ("raises the mountain"; T9) | Timed out in the full run; alone, the "before" and "after" pictures were identical | Not the product, nor the motion work: the last commit, built and run through the same steps, gave identical pictures 2 times in 2. The rise (seconds) can finish while a software-rendered picture is being taken | Nothing loosened. The test holds the page's animation frames while it takes a picture, stops at the first ready frame, and now also requires the recorded heights only ever to rise, ending at full height. Sabotage then showed that a dead drag was never caught, because the "Map data" panel opened between the pictures: the comparison now starts after it opens |
 | TC16 | 2026-12-25 | `tools/geo` unit tests (time limit; seen in CR78's test) | One time-out at Vitest's 5 s default, with eight suites running at once | It copies a folder of generated files; 1.2 s alone, and the suite passed 101/101 alone with nothing changed. Same cause as TC12 | 30 s for this workspace, as the feature and E2E projects have. No assertion changed |
+| TC17 | 2026-12-25 | `tests/e2e/web/motion.e2e.test.ts` (glides to the answer) | "Compass quest" matched two buttons | The test leaves that mission in the middle and starts it again. By the approved brief (`break-and-resume.md`) an unfinished mission now offers "Carry on" and "Start again" | It presses "Start again: Compass quest". What it checks is unchanged |
+| TC18 | 2026-12-25 | `tests/e2e/web/two-tabs.e2e.test.ts` (a tab closed in the middle of its saves) | "The map is broken!" matched two buttons | The first tab answers one question and closes, so the second tab rightly offers "Carry on" and "Start again" (approved brief, as TC17) | Both tests start the mission from its first question with whichever button is there. The checks on saved answers are unchanged |
+| TC19 | 2026-12-25 | `new-phone`, `offline-reopen`, `tier-c-two-day-mastery` E2E tests (creating an account) | "Create account" is no longer on the sign-in form | The founder asked for sign-up like AfyaCare's, where it is its own form (A1) | They press "Create an account" first. Every check is unchanged |
+| TC20 | 2026-12-25 | `tests/e2e/web/session-boundary.e2e.test.ts` (eight tests after the sign-out test) | Their shared sign-in was refused | An earlier test signs out with the sign-in they share. Signing out now ends it on the server, as D4 requires (ADR-0012); before, the token went on working, which was finding S4 | The sign-out test signs in for itself. No check changed |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -68,6 +72,54 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2026-12-25 · Parents can end sign-ins and replace a forgotten password (S4, D4, A2, A3, A5)
+- **What and why:** `docs/briefs/parent-accounts.md`, approved by the founder. A lost phone stayed signed in for 30 days
+  and a forgotten password locked a parent out for good. Now: sign out on all phones, change password (ends the other
+  phones), and reset by an emailed link (once, 30 minutes). Emails are only printed in development until the founder
+  chooses a service; production refuses resets until then. ADR-0012.
+- **Found on the way:** a dropped idle database connection stopped the whole API (A5).
+- **Proven by:** feature `tests/features/api/parent-account-security.feature.test.ts`; E2E
+  `tests/e2e/api/parent-account-security.e2e.test.ts` (restart, same moment, dropped connection, a sign-in
+  from before this change),
+  `tests/e2e/web/parent-account.e2e.test.ts`. Sabotaged and caught: no lock between sign-in and change, a link usable
+  twice, a link stored in plain form, an outage answered as "signed out", sign-out only on the phone, the link left in the address bar, no handler for dropped connections.
+- **Files:** `apps/api/src/{auth,store,db}`, `config.ts`, `app.factory.ts`, `main.ts`, `drizzle/0001_parent_sessions.sql`;
+  `apps/web/src/lib/{account,api,session}.ts`, `components/{AccountSettings,ResetPassword,PasswordField,SignInForm,FamilyPanel}.tsx`,
+  `App.tsx`; `tests/e2e/support/{server,dev-server}.ts`.
+- **Findings closed:** S4, D4, A3, A5; A2 partly; A6 opened. **Tests changed after a failure:** TC20.
+- **Effect:** everyone signed in before this signs in once more. New settings: `APP_URL` (the start of emailed links).
+
+### 2026-12-25 · Signing in works, and says why when it does not (A1)
+- **What and why:** the founder saw "Failed to fetch" on sign-up. The API was not running and nothing said so. Now
+  `npm run dev` starts the database, API and web app together (`-- --phone` for a phone). The development page passes
+  API calls on, so a phone can sign in too. Sign in and Create account are separate forms with labels, Enter to send,
+  show/hide password and plain messages in English and Kiswahili, after comparing with AfyaCare.
+- **Proven by:** features `tests/features/web/sign-in-tells-the-truth.feature.test.ts`,
+  `tests/features/tooling/one-command-dev.feature.test.ts`; E2E `tests/e2e/web/sign-in.e2e.test.ts`,
+  `tests/e2e/tooling/one-command-dev.e2e.test.ts`. Sabotaged and caught: the fixed `localhost` address, the wrong
+  password-manager hint, and an unanswered API reported as our own fault.
+- **Files:** `apps/web/src/lib/account.ts`, `components/{SignInForm,FamilyPanel}.tsx`, `App.tsx`, `styles.css`,
+  `vite.config.ts`, `scripts/{dev,dev-plan}.mjs`, `package.json` (`concurrently`, already used by the API).
+- **Findings:** A1 closed; A2 to A4 opened. **Tests changed after a failure:** TC19.
+
+### 2026-12-25 · A gentle break, and carrying on from the same question (R6, D6)
+- **What and why:** `docs/briefs/break-and-resume.md`, approved with both recommendations. A child who stopped in a mission
+  had to start it again. Now the missions list offers "Carry on: question 3 of 4" (also after a crash, offline, with a
+  hint on the screen, or before a follow-up) and "Start again". After about 20 minutes of real play, the app suggests a
+  rest between questions; the child may keep playing. The product definition now says "suggested", not "capped".
+- **Different from the brief:** the bookmark lists the answers given this time instead of a start time, so a wrong phone
+  clock cannot lose the place. It is written before the answers are saved, and only answers really saved count.
+- **Proven by:** shared fixtures `packages/mission/fixtures/{resume,play-time}.json`; feature
+  `tests/features/mission/break-and-resume.feature.test.ts`; unit `packages/mission/test/break-and-resume.test.ts`,
+  `apps/web/test/bookmarks.test.ts`; E2E `tests/e2e/web/break-and-resume.e2e.test.ts`, `session-boundary.e2e.test.ts`.
+  Sabotaged and caught: places shared between children, hint not kept, a break with one question left, a parent's taps
+  counted as play, a break in the middle of a question.
+- **Files:** `packages/mission/src/{resume,play-time,session,index}.ts`, `packages/content/src/{fingerprint,review-sheet,index}.ts`,
+  `apps/web/src/{App.tsx,styles.css,lib/bookmarks.ts}`, `components/{BreakCard,MissionPlayer,FamilyPanel}.tsx`.
+- **Findings closed:** R6 (D6 decided). **Tests changed after a failure:** TC17, TC18.
+- **Open:** the language reviewer checks the new Kiswahili text. A place kept as a guest is not carried over when a parent
+  links a child; the answers are.
 
 ### 2026-12-25 · The teacher's review pack, and answers in a new order each time (P10)
 - **What and why:** No pack may reach children before a teacher approves it, and a teacher had nothing to read.

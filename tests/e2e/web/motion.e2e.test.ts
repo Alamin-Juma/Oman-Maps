@@ -59,17 +59,17 @@ describe("E2E (browser): motion that teaches", () => {
 
   it("glides to the answer, comes back by itself, and never makes a quick child wait", async () => {
     const { page, close } = await open();
-    const toMombasa = async () => {
-      await start(page, /Compass quest/);
+    const toMombasa = async (button: RegExp) => {
+      await start(page, button);
       await page.locator(".choices button").first().click();
       await onMap(page, "Mombasa").click();
     };
-    await toMombasa();
+    await toMombasa(/Compass quest/);
     await expect.poll(() => zoom(page)).toBeGreaterThan(1.9);
     await expect.poll(() => zoom(page), { timeout: 8000 }).toBe(1); // by itself
 
     await page.getByRole("button", { name: /Exit/ }).click();
-    await toMombasa();
+    await toMombasa(/Start again: Compass quest/); // left in the middle, so carrying on is offered too
     await expect.poll(() => zoom(page)).toBeGreaterThan(1.2); // moving
     await page.locator(".choices button").first().click(); // answered mid-glide: it counts
     expect(await page.locator(".mission-head .progress").innerText()).toBe("4 / 4");

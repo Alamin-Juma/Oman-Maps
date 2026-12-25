@@ -72,6 +72,7 @@ describe.skipIf(!reachable)("E2E (browser): a new phone recovers the child's pro
     const pa = await a.newPage();
     await pa.goto(web.resolvedUrls!.local[0]!);
     await playBrokenMap(pa);
+    await pa.getByRole("button", { name: "Create an account" }).click();
     await pa.getByPlaceholder("email").fill(email);
     await pa.getByPlaceholder(/password/).fill(password);
     await pa.getByRole("button", { name: "Create account" }).click();

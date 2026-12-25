@@ -58,7 +58,7 @@ not as a claim that the full suite was rerun for this documentation task. "Built
 | Web 2D experience | Interactive map, missions, parent area, camera device check | Offline reopening, profile unlock, full recovery, narration |
 | Web 3D phases 0-2 | Generated assets, lazy viewer, rise/orbit, labels, static lakes/rivers; [brief](../briefs/3d-explorer.md) | Show river, offline 3D, adaptive performance and real-phone evidence; not Unity AR |
 | Production approval handling | S1 recorded fixed; [pack selection](../../apps/web/src/lib/pack-selection.ts), build-time validation and production E2E exist | The actual pack is still draft; only teacher approval can unblock child delivery |
-| Client sessions and rate limiting | S7-S9 recorded fixed; stale-response boundary, protected-call expiry handling and credential limits | Server-revocable sessions; shared limiter only if deployment becomes multi-instance |
+| Client sessions and rate limiting | S7-S9 recorded fixed; stale-response boundary, protected-call expiry handling and credential limits | Shared limiter only if deployment becomes multi-instance |
 | Storage and batched uploads | R1/R2/R4/R7 recorded fixed; [queue](../../apps/web/src/lib/queue.ts), [sync helper](../../apps/web/src/lib/sync.ts), shared request limits | Complete transactional concurrency, fresh-device recovery and genuine offline restart |
 | Test/review foundations | T1/T3/T4/T7/T8 recorded fixed; required-DB gate, root test typecheck, LFS check, safer diagnostics and bundle improvement | Production-image smoke, device/recovery gates and completed manual walkthrough |
 
@@ -185,7 +185,8 @@ uncommitted work, pending decisions or whether the pack is approved.
 - Time-box a Tier B spike to approximately two engineering days: open the current Unity project,
   pin the actual toolchain, try recognition of a printed A2 target on representative devices,
   and document measured results plus licensing/build blockers. This is not a finished Tier B app.
-- With D4 approved, implement server-revocable sessions and current-device/all-device sign-out.
+- ~~With D4 approved, implement server-revocable sessions and current-device/all-device sign-out.~~ **Done 25 December**
+  (ADR-0012), with password change and reset; the email service is still to be chosen.
   Define expiry, security-change revocation and migration from existing tokens.
 - Keep offline learning independent of online session validation.
 - Begin provider-term review and a versioned AI evaluation protocol; use synthetic examples for setup.
@@ -257,7 +258,8 @@ and the remaining external work has dates/owners. A holiday-delayed signature is
 - Add prerecorded EN/SW narration for approved explore facts and mission content, with replay,
   language switching, readable text and missing-audio states. Include audio in offline budgets.
 - Deliver the two take-home challenges and teacher-approved activity content for weekly reports.
-- Implement the approved approximately 20-minute session/break behaviour without deleting progress.
+- ~~Implement the approved approximately 20-minute session/break behaviour without deleting progress.~~ **Done 25 December**,
+  with mission resume (W5, D6) ([brief](../briefs/break-and-resume.md)).
   Estimated mission duration alone is not an enforced cap.
 
 **Done when:** a returning learner receives the right due review, hears downloaded narration offline,

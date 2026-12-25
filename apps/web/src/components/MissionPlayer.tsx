@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ContentPack, Feature, Locale, Task } from "@dunialab/content";
-import { createMissionSession, createReviewSession, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
+import { createMissionSession, createReviewSession, missionCode, type Bookmark, type Position, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { t } from "../lib/packs.js";
 import { applyInMissionScope } from "../lib/session.js";
 import { glidesTo, type MapMoment } from "../lib/map-camera.js";
+import { BreakCard } from "./BreakCard.js";
 import { MasteryMoment } from "./MasteryMoment.js";
 
 /** What to play: one of the pack's missions, or a quick review of chosen questions. */
-export type Play = { kind: "mission"; missionId: string } | { kind: "review"; tasks: readonly Task[] };
+export type Play = { kind: "mission"; missionId: string; carryOn?: { at: Position; eventIds: readonly string[] } } | { kind: "review"; tasks: readonly Task[] };
 
 interface Props {
   pack: ContentPack;
@@ -18,6 +19,12 @@ interface Props {
   locale: Locale;
   checker?: ExplanationChecker;
   isSignInCurrent: () => boolean;
+  /** Keeps the child's place in a mission. Called before the answers themselves are saved. */
+  onPlace: (bookmark: Bookmark) => void;
+  /** Asked between questions: is it time to suggest a break? */
+  isBreakDue: () => boolean;
+  /** The child chose to rest, or to keep playing. */
+  onBreak: (choice: "rest" | "continue") => void;
   onEvents: (events: AttemptEvent[]) => void;
   onExit: () => void;
   /** Lets the map send taps to the current locate task. */
@@ -31,6 +38,8 @@ interface Props {
   /** Shown when it is finished, for example when the next review is. */
   doneNote?: string | null;
 }
+
+const tryThis = (locale: Locale) => (locale === "sw" ? "Tujaribu swali hili." : "Let's try this question instead.");
 
 interface Banner {
   tone: "good" | "info" | "try";
@@ -47,13 +56,19 @@ function Feedback({ banner }: { banner: Banner }) {
   );
 }
 
-export function MissionPlayer({ pack, play, profileId, locale, checker, isSignInCurrent, onEvents, onExit, registerTapHandler, showOnMap, showWholeMap, mastered, doneNote }: Props) {
+export function MissionPlayer({ pack, play, profileId, locale, checker, isSignInCurrent, onPlace, isBreakDue, onBreak, onEvents, onExit, registerTapHandler, showOnMap, showWholeMap, mastered, doneNote }: Props) {
   const session = useMemo<MissionSession>(
-    () => (play.kind === "review" ? createReviewSession({ tasks: play.tasks, profileId }) : createMissionSession({ pack, missionId: play.missionId, profileId })),
+    () => (play.kind === "review" ? createReviewSession({ tasks: play.tasks, profileId }) : createMissionSession({ pack, missionId: play.missionId, profileId, ...(play.carryOn ? { at: play.carryOn.at } : {}) })),
     [pack, play, profileId],
   );
   const [, setTick] = useState(0);
-  const [banner, setBannerState] = useState<Banner | null>(null);
+  const [banner, setBannerState] = useState<Banner | null>(() => {
+    // Carrying on: say again what was on the screen.
+    const { phase, hint } = session.state();
+    if (phase === "hint" && hint) return { tone: "try", text: `💡 ${t(hint.text, locale)}` };
+    return phase === "follow-up" ? { tone: "info", text: tryThis(locale) } : null;
+  });
+  const [onBreakNow, setOnBreakNow] = useState(false);
   const answers = useRef(0);
   const setBanner = (b: Banner) => {
     answers.current += 1;
@@ -74,16 +89,27 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
 
   const flush = () => {
     const all = session.events();
+    const now = session.state();
+    if (play.kind === "mission") {
+      onPlace({
+        missionId: session.mission.id,
+        missionCode: missionCode(session.mission),
+        eventIds: [...(play.carryOn?.eventIds ?? []), ...all.map((e) => e.eventId)],
+        hint: now.phase === "hint" && now.task && now.hint ? { taskId: now.task.id, hintId: now.hint.id } : null,
+      });
+    }
     if (all.length > emitted.current) {
       onEvents(all.slice(emitted.current));
       emitted.current = all.length;
     }
+    // Only between questions, and not when one is left: finishing feels better than stopping there.
+    if (now.phase === "task" && now.index < now.total - 1 && isBreakDue()) setOnBreakNow(true);
     setTick((n) => n + 1);
   };
 
   // Map taps go to locate tasks only.
   useEffect(() => {
-    if (task?.type === "locate" && state.phase === "task") {
+    if (task?.type === "locate" && state.phase === "task" && !onBreakNow) {
       registerTapHandler((f) => {
         const r = session.answerLocate(f.id);
         setBanner({ tone: r.correct ? "good" : "info", text: t(r.explanation, locale) });
@@ -96,7 +122,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
     }
     return () => registerTapHandler(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task?.id, state.phase]);
+  }, [task?.id, state.phase, onBreakNow]);
 
   const choose = (optionId: string) => {
     const r = session.answerChoice([optionId]);
@@ -114,7 +140,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
       await applyInMissionScope(session.answerExplain(answer, locale, checker), isCurrent, ({ feedback, hint }) => {
         if (feedback.outcome === "accepted") setBanner({ tone: "good", text: locale === "sw" ? "Maelezo mazuri!" : "Great explanation!" });
         else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}` });
-        else setBanner({ tone: "info", text: locale === "sw" ? "Tujaribu swali hili." : "Let's try this question instead." });
+        else setBanner({ tone: "info", text: tryThis(locale) });
         setAnswer("");
         showWholeMap();
         flush();
@@ -137,6 +163,15 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
         {doneNote && <p className="muted">{doneNote}</p>}
         <button className="primary" onClick={onExit}>{locale === "sw" ? "Rudi kwenye misheni" : "Back to missions"}</button>
       </section>
+    );
+  }
+
+  if (onBreakNow) {
+    return (
+      <>
+        {banner && <Feedback key={answers.current} banner={banner} />}
+        <BreakCard locale={locale} onRest={() => onBreak("rest")} onContinue={() => { setOnBreakNow(false); onBreak("continue"); }} />
+      </>
     );
   }
 

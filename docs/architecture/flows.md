@@ -233,3 +233,57 @@ sequenceDiagram
 
 No network is needed. Changing child closes the review.
 
+## 10. Stopping in a mission, and carrying on (all on the phone)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Child
+  participant W as Web app
+  participant B as Places (this phone only)
+  participant Q as Local event queue
+  participant R as resumeAt (@dunialab/mission)
+
+  C->>W: answers a question
+  W->>B: place: answers given this time, hint, mission code
+  W->>Q: the answer
+  Note over C,W: break, closed app or flat battery
+  C->>W: opens the app
+  W->>B: place for this child and mission
+  W->>Q: saved answers
+  W->>R: mission, place, answers
+  R-->>W: question, hint or follow-up (nothing if finished or changed)
+  W-->>C: "Carry on: question 3 of 4" / "Start again"
+```
+
+## 11. Parent sign-ins and a forgotten password (ADR-0012)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Parent
+  participant W as Web app
+  participant A as API
+  participant D as Postgres
+  participant M as Mailer
+
+  P->>W: signs in
+  W->>A: email, password
+  A->>D: new parent_sessions row
+  A-->>W: token naming that row
+  W->>A: any protected request
+  A->>D: does the row still exist?
+  alt ended or unused for 30 days
+    A-->>W: 401: "Your sign-in has ended"
+  else cannot check
+    A-->>W: 503: still signed in, missions go on offline
+  end
+  P->>W: forgot password
+  W->>A: email
+  A-->>W: same answer for every email
+  A->>D: hash of a new link (30 minutes)
+  A->>M: link
+  P->>W: opens the link, new password
+  W->>A: link, new password
+  A->>D: use up link, set password, end every sign-in (one transaction)
+```

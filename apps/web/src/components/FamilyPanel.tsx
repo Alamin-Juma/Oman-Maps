@@ -4,7 +4,10 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { ContentPack, Locale } from "@dunialab/content";
-import { ApiError, type DuniaApi, type Profile, type Report } from "../lib/api.js";
+import type { DuniaApi, Profile, Report } from "../lib/api.js";
+import { problemText } from "../lib/account.js";
+import { AccountSettings } from "./AccountSettings.js";
+import { SignInForm } from "./SignInForm.js";
 import type { EventQueue } from "../lib/queue.js";
 import { syncInBatches } from "../lib/sync.js";
 import { recoverProgress } from "../lib/recover.js";
@@ -39,8 +42,6 @@ interface Props {
 type ChildList = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; profiles: Profile[] };
 
 export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, onProgressChanged, guestId, profile, setProfile }: Props) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [consented, setConsented] = useState(false);
   const [children, setChildren] = useState<ChildList>({ kind: "loading" });
   const [reloadChildren, setReloadChildren] = useState(0);
@@ -49,9 +50,6 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
   const [msg, setMsg] = useState<string | null>(null);
   /** A report and the child and pack it belongs to (findings register CR34). */
   const [report, setReport] = useState<{ scope: string; data: Report } | null>(null);
-  /** One sign-in or sign-up at a time: a second press must not send a second request (CR6). */
-  const [signingIn, setSigningIn] = useState(false);
-  const signingInRef = useRef(false);
   const scope = profile ? `${profile.id}|${pack.id}` : null;
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
@@ -73,7 +71,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
     try {
       await fn();
     } catch (e) {
-      setMsg(e instanceof ApiError ? `${e.status}: ${e.message}` : (e as Error).message || "Network error: are you online?");
+      setMsg(problemText(e, "other", locale));
     }
   };
 
@@ -83,7 +81,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
     setChildren({ kind: "loading" });
     api.profiles().then(
       (list) => current && setChildren({ kind: "ready", profiles: list }),
-      (e: unknown) => current && setChildren({ kind: "failed", message: e instanceof ApiError ? `${e.status}: ${e.message}` : "Network error: are you online?" }),
+      (e: unknown) => current && setChildren({ kind: "failed", message: problemText(e, "other", locale) }),
     );
     return () => {
       current = false;
@@ -91,35 +89,30 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, reloadChildren]);
 
-  /** Run one sign-in or sign-up; further presses are ignored until it finishes. */
-  const signInWith = (request: () => Promise<{ token: string }>) => {
-    if (signingInRef.current) return;
-    signingInRef.current = true;
-    setSigningIn(true);
-    void run(async () => setToken((await request()).token)).finally(() => {
-      signingInRef.current = false;
-      setSigningIn(false);
-    });
+  const leave = () => {
+    // Shared device: nothing from this parent may carry over to the next one,
+    // in particular the consent tick (consent must be a fresh, explicit act).
+    setChildren({ kind: "loading" });
+    setConsented(false);
+    setNickname("");
+    setPin([]);
+    setReport(null);
+    setMsg(null);
+    onSignOut();
   };
 
   if (!token) {
     return (
-      <section className="panel">
+      <section className="panel" data-parent-area>
         <h3>{locale === "sw" ? "Eneo la mzazi" : "Parent area"}</h3>
         <p className="muted">{locale === "sw" ? "Ingia ili kuhifadhi maendeleo na kuona ripoti ya wiki." : "Sign in to back up progress and see the weekly report."}</p>
-        <input type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        <input type="password" placeholder={locale === "sw" ? "nenosiri (herufi 10+)" : "password (10+ characters)"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-        <div className="row">
-          <button className="primary" disabled={signingIn} onClick={() => signInWith(() => api.login(email, password))}>{locale === "sw" ? "Ingia" : "Sign in"}</button>
-          <button disabled={signingIn} onClick={() => signInWith(() => api.register(email, password))}>{locale === "sw" ? "Fungua akaunti" : "Create account"}</button>
-        </div>
-        {msg && <p className="banner try">{msg}</p>}
+        <SignInForm api={api} locale={locale} onSignedIn={setToken} />
       </section>
     );
   }
 
   return (
-    <section className="panel">
+    <section className="panel" data-parent-area>
       <h3>{locale === "sw" ? "Eneo la mzazi" : "Parent area"}</h3>
 
       {children.kind === "loading" && (
@@ -251,20 +244,13 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         ) : null
       )}
       {msg && <p className="banner info">{msg}</p>}
+      <AccountSettings api={api} locale={locale} onSignedOutEverywhere={leave} />
       <button
         className="link"
         onClick={() => {
-          // Shared device: nothing from this parent may carry over to the next one,
-          // in particular the consent tick (consent must be a fresh, explicit act).
-          setChildren({ kind: "loading" });
-          setConsented(false);
-          setNickname("");
-          setPin([]);
-          setPassword("");
-          setEmail("");
-          setReport(null);
-          setMsg(null);
-          onSignOut();
+          // Ends it on the server too. Without a connection the phone still forgets the sign-in, and it ends by itself.
+          void api.logout().catch(() => {});
+          leave();
         }}
       >
         {locale === "sw" ? "Toka" : "Sign out"}

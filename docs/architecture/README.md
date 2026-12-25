@@ -82,6 +82,8 @@ flowchart TB
     decide[decideFeedback<br/>AI guardrails]
     storePort{{Store port}}
     graderPort{{AiGrader port}}
+    mailPort{{Mailer port}}
+    logMailer[LogMailer<br/>development only]
     pgStore[PostgresStore]
     memStore[InMemoryStore<br/>tests/demo]
     claudeGrader[ClaudeGrader]
@@ -113,6 +115,7 @@ flowchart TB
   ctrls --> storePort
   storePort --> pgStore --> db
   storePort --> memStore
+  ctrls --> mailPort --> logMailer
   ctrls --> graderPort --> claudeGrader --> claudeApi
 
   content --> mission
@@ -173,7 +176,7 @@ flowchart TB
 
 1. `packages/*` are **pure**: no network, no database, no framework. Every app can use them.
 2. Apps depend on packages, **never on each other** (they talk over HTTP).
-3. The API depends on **ports** (`Store`, `AiGrader`), not on Postgres or Claude directly. Adapters are chosen once, in `main.ts` / `app.factory.ts`.
+3. The API depends on **ports** (`Store`, `AiGrader`, `Mailer`), not on Postgres or Claude directly. Adapters are chosen once, in `main.ts` / `app.factory.ts`.
 4. Logic that exists in two languages (mastery rules in TypeScript and C#) is specified by **shared JSON fixtures**. Change the fixture first.
 
 ---
@@ -192,6 +195,7 @@ Built in from day one, so new grades, subjects and countries are **content drops
 | 3D terrain, rivers and lakes for a new pack (ADR-0009) | `npm run geo:build`; review `previews/`; commit `content-assets/<packId>/3d` | Generator code, 3D viewer |
 | HD close-ups for another kind of feature | `patchKmByKind` in `tools/geo/src/plan.ts` (a kind and a size in km) | Any id-specific code (there is none) |
 | A different elevation or land-cover provider | A new adapter for the source ports in `tools/geo/src/plan.ts` | The generator core, the manifest |
+| An email service (password reset) | A `Mailer` adapter, chosen in `main.ts` | Controllers |
 | A different AI provider | A new `AiGrader` adapter | Controllers, guardrails |
 | A different database | A new `Store` adapter | Controllers |
 | A new mastery rule | A fixture case, then TypeScript + C# | Content packs |
@@ -206,6 +210,9 @@ Newest first. One line per change; link the PR/ADR.
 
 | Date | Change | Diagrams updated | Ref |
 |---|---|---|---|
+| 2026-12-25 | **Parent sign-ins have server records**; password change and reset; `Mailer` port; tables `parent_sessions`, `password_resets` | Components, flow 11, data model | [0012](../adr/0012-parent-sign-ins.md) |
+| 2026-12-25 | **Development proxy**: the web development server passes `/v1` to the API, so page and API share one address (also from a phone). Production is unchanged | none (development only) | [ledger](../engineering/ledger.md) |
+| 2026-12-25 | **Carrying on a mission, and break suggestions**: pure `resumeAt` and play-time rules in `@dunialab/mission` (shared fixtures for the later C# version); two small local records in the web app, never synced | Flow 10 | [brief](../briefs/break-and-resume.md) |
 | 2026-12-25 | **Real rivers on the 2D map**: the web build reads each offered pack's generated `rivers.json` and writes a light line into the app (`virtual:dunialab-river-lines`). No new request, component or store; the pack's own path is the fallback | None changed | [brief](../briefs/motion.md) |
 | 2026-12-25 | **Quick review** (spaced review reaches the child): `reviewTasks` and `createReviewSession` in `@dunialab/mission`, specified by a shared fixture for the later C# version; the session now plays any list of tasks, not only a pack's mission. Mastery rule: a follow-up no longer counts as a successful review (TypeScript and C#) | Flow 9 | [brief](../briefs/spaced-review.md) |
 | 2026-11-22 | Durable learning (brief `docs/briefs/durable-learning.md`): the web event queue saves inside the browser's **cross-tab lock** (Web Locks; merge-on-write fallback); new read-only endpoint **`GET /v1/profiles/:id/events`** for recovering progress on a new phone; a **service worker** (offline shell: app precached, 3D cached on first view, API never cached; ADR-0011) | Flows 2, 7, 8; context diagram (web app) | [ADR-0011](../adr/0011-web-offline-shell.md) |

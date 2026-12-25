@@ -24,6 +24,7 @@ import {
   type Task,
 } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
+import type { Position } from "./resume.js";
 
 export type Phase = "task" | "hint" | "follow-up" | "done";
 
@@ -54,6 +55,8 @@ export interface SessionOptions extends PlayOptions {
   pack: ContentPack;
   missionId: string;
   context?: AttemptEvent["context"];
+  /** Carry on from here (`resumeAt`), instead of from the first question. */
+  at?: Position;
 }
 
 export interface ReviewSessionOptions extends PlayOptions {
@@ -95,9 +98,18 @@ export class MissionSession {
   constructor(
     readonly mission: Mission,
     private readonly opts: Required<PlayOptions> & { context: AttemptEvent["context"] },
+    at?: Position,
   ) {
     if (!(Number.isFinite(opts.checkerTimeoutMs) && opts.checkerTimeoutMs > 0)) {
       throw new Error(`checkerTimeoutMs must be a positive number of milliseconds, got ${String(opts.checkerTimeoutMs)}`);
+    }
+    if (at) {
+      const task = mission.tasks[at.index];
+      const hint = task?.type === "explain" ? (task.hints.find((h) => h.id === at.hintId) ?? null) : null;
+      if (!task || (at.phase !== "task" && task.type !== "explain") || (at.phase === "hint" && !hint)) throw new Error(`mission "${mission.id}" has no such place to carry on from`);
+      this.index = at.index;
+      this.phase = at.phase;
+      this.hint = at.phase === "hint" ? hint : null;
     }
   }
 
@@ -269,7 +281,7 @@ const withDefaults = (opts: PlayOptions): Required<PlayOptions> => ({
 export function createMissionSession(opts: SessionOptions): MissionSession {
   const mission = opts.pack.missions.find((m) => m.id === opts.missionId);
   if (!mission) throw new Error(`mission "${opts.missionId}" not found in pack "${opts.pack.id}"`);
-  return new MissionSession(mission, { ...withDefaults(opts), context: opts.context ?? "mission" });
+  return new MissionSession(mission, { ...withDefaults(opts), context: opts.context ?? "mission" }, opts.at);
 }
 
 /**

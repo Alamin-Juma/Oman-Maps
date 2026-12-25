@@ -94,7 +94,7 @@ A change without its ledger entry is not done, whatever the tests say.
 packages/content   pack schema, validator, offline rubric checker, packs/*.json
 packages/mastery   mastery rules, spaced review, weekly summary, fixtures/conformance.json
 packages/mission   tier-agnostic mission session (tasks, one hint, follow-up, events); quick-review question
-                   choice (fixtures/review-choice.json: change it first, C# will share it)
+                   choice, resume and break rules (fixtures/*.json: change them first, C# will share them)
 apps/api           NestJS 12 + Drizzle + Postgres; ports: Store, AiGrader; ContentRegistry
 apps/web           React + Vite: Tier C 2D map + parent report
 apps/web/src/three lazy 3D viewer: pure planner, bounded same-origin loader, terrain/water + orbit
@@ -122,8 +122,9 @@ npm run typecheck             # all workspaces + the root tests (typecheck:tests
 npm run validate:content      # validate content packs (scripts/validate-content.mjs)
 npm run review:sheet          # printable teacher review of every pack, in review-packs/ (not committed)
 npm run sync:unity-content    # copy APPROVED packs into Unity (--allow-drafts: local development only)
+npm run dev                   # database (if Docker runs), API and web together; `-- --phone` for a phone on the Wi-Fi
 npm run dev:api               # API on :3000
-npm run dev:web               # web on :5173
+npm run dev:web               # web on :5173 (sign-in needs the API too)
 npm run dev:phone             # web over HTTPS on the LAN (real-phone camera testing)
 npm run geo:build              # generate 3D assets for every pack (first run downloads open geodata into .cache/geo)
 npm run geo:build -- --pack <id>   # ...for one pack

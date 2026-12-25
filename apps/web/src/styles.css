@@ -132,6 +132,10 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .banner.info { background: var(--info-bg); color: var(--info-ink); }
 .banner.try { background: var(--try-bg); color: var(--try-ink); }
 .consent { display: flex; gap: 8px; align-items: flex-start; font-size: 0.9rem; }
+.field { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.field input { font-size: 16px; font-weight: 400; }
+.account summary { cursor: pointer; padding: 10px 0; font-weight: 600; min-height: 44px; }
+.show-password { justify-self: start; align-self: flex-start; }
 .consent input { width: auto; margin-top: 3px; }
 
 .skills { list-style: none; padding: 0; margin: 0; }
@@ -151,6 +155,13 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .camera-view video[hidden] { display: none; }
 .camera-placeholder { font-size: 2.5rem; opacity: 0.45; }
 .ok { color: var(--accent); font-size: 0.9rem; margin: 4px 0 8px; font-weight: 600; }
+
+.break-card { border-color: var(--accent); }
+.break-card h2:focus { outline: none; }
+.unfinished { margin-bottom: 8px; }
+.unfinished .mission { margin-bottom: 0; border-color: var(--accent); gap: 12px; }
+.unfinished .link { min-height: 44px; padding: 4px 14px; }
+.carry-on { color: var(--accent); font-weight: 600; text-align: right; }
 
 /*
  * Motion that teaches (docs/briefs/motion.md). Every rule here describes the END state; movement only

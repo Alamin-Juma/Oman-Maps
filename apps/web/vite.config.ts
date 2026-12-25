@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin, type ResolvedConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin, type ResolvedConfig, type ProxyOptions } from "vite";
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -195,9 +195,21 @@ function offlineShell(): Plugin {
   };
 }
 
+/** Development: send API calls to the local API, and answer plainly when it is not running. */
+const apiProxy: ProxyOptions = {
+  target: process.env.DUNIALAB_API_URL ?? "http://127.0.0.1:3000",
+  configure: (proxy) => {
+    proxy.on("error", (_error, _req, res) => {
+      if (!("writeHead" in res) || res.headersSent) return;
+      res.writeHead(503, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "the API is not running" }));
+    });
+  },
+};
+
 export default defineConfig({
   plugins: [react(), validatedPacks(), realRiverLines(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
-  server: { port: 5173, ...(phone ? { host: true } : {}) },
+  server: { port: 5173, proxy: { "/v1": apiProxy }, ...(phone ? { host: true } : {}) },
   build: { target: "es2022", sourcemap: true },
   test: { include: ["test/**/*.test.ts"] },
 } as Parameters<typeof defineConfig>[0]);

@@ -1,0 +1,32 @@
+/**
+ * Starts everything needed to use the app: database (if Docker is running), API and web app.
+ *
+ *   npm run dev              on this computer
+ *   npm run dev -- --phone   also for a phone on the same Wi-Fi (HTTPS)
+ *
+ * Ctrl+C stops the API and the web app. The database keeps running: `npm run db:down` stops it.
+ */
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import concurrently from "concurrently";
+import { apiEnvironment } from "./dev-plan.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const hasEnvFile = existsSync(new URL("../apps/api/.env", import.meta.url));
+const phone = process.argv.includes("--phone");
+
+const ownDatabase = hasEnvFile || Boolean(process.env.DATABASE_URL);
+const databaseReady = !ownDatabase && spawnSync("docker", ["compose", "up", "-d", "--wait", "postgres"], { cwd: root, stdio: "ignore", timeout: 90_000 }).status === 0;
+const plan = apiEnvironment({ databaseReady, hasEnvFile, env: process.env });
+const apiUrl = `http://127.0.0.1:${process.env.PORT ?? 3000}`;
+console.log(`\n  ${plan.note}\n`);
+
+const { result } = concurrently(
+  [
+    { name: "api", command: "npm run dev -w @dunialab/api", env: plan.env },
+    { name: "web", command: `npm run ${phone ? "dev:phone" : "dev"} -w @dunialab/web`, env: { DUNIALAB_API_URL: apiUrl } },
+  ],
+  { cwd: root, killOthersOn: ["failure", "success"], prefixColors: ["blue", "green"] },
+);
+result.catch(() => { process.exitCode = 1; });

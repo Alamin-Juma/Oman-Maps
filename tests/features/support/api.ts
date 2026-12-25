@@ -3,7 +3,7 @@
  * scripted AI grader, so feature tests exercise the public HTTP contract
  * without Docker. E2E tests (tests/e2e) use Postgres and the built server instead.
  */
-import { createApp, InMemoryStore, type AiGrader, type RateLimits, type Store } from "@dunialab/api";
+import { createApp, InMemoryStore, type AiGrader, type Mailer, type RateLimits, type Store } from "@dunialab/api";
 
 /**
  * Feature tests register many parents from one address (127.0.0.1). Unless a test is ABOUT rate
@@ -14,6 +14,8 @@ export const TEST_RATE_LIMITS: RateLimits = {
   loginFailuresPerAccount: UNREACHED,
   loginAttemptsPerAddress: UNREACHED,
   registrationsPerAddress: UNREACHED,
+  resetEmailsPerAccount: UNREACHED,
+  resetsPerAddress: UNREACHED,
   aiChecksPerParent: UNREACHED,
   aiChecksPerDeployment: UNREACHED,
   aiConcurrentPerParent: 1_000_000,
@@ -26,7 +28,7 @@ export interface TestApi {
 }
 
 export async function startApi(
-  opts: { aiGrader?: AiGrader; packsDir?: string; rateLimits?: RateLimits; now?: () => number; store?: Store; aiTimeoutMs?: number; allowDraftContent?: boolean; externalAiApproved?: boolean } = {},
+  opts: { aiGrader?: AiGrader; packsDir?: string; rateLimits?: RateLimits; now?: () => number; store?: Store; aiTimeoutMs?: number; allowDraftContent?: boolean; mailer?: Mailer | null; externalAiApproved?: boolean } = {},
 ): Promise<TestApi> {
   const app = await createApp({
     config: {
@@ -44,6 +46,7 @@ export async function startApi(
     store: opts.store ?? new InMemoryStore(),
     ...(opts.packsDir ? { packsDir: opts.packsDir } : {}),
     aiGrader: opts.aiGrader ?? null,
+    mailer: opts.mailer ?? null,
     logger: false,
   });
   await app.listen(0, "127.0.0.1");

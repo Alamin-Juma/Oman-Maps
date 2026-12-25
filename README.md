@@ -21,8 +21,7 @@ npm test                 # feature + unit tests
 npm run db:up            # Postgres (Docker)
 npx playwright install chromium   # first time only, for the browser E2E
 npm run test:e2e         # API + Postgres + browser end-to-end
-npm run dev:api          # http://localhost:3000
-npm run dev:web          # http://localhost:5173  (Tier C 2D map)
+npm run dev              # database, API and web app together: http://localhost:5173
 ```
 
 ## Repository

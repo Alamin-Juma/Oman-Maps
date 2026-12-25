@@ -86,6 +86,13 @@ export class DuniaApi {
 
   register = (email: string, password: string) => this.call<{ token: string }>("POST", "/v1/auth/register", { email, password });
   login = (email: string, password: string) => this.call<{ token: string }>("POST", "/v1/auth/login", { email, password });
+  /** Ends this phone's sign-in on the server too, so a copied token stops working. */
+  logout = () => this.call("POST", "/v1/auth/logout");
+  /** Ends the sign-in on every phone, this one included. */
+  logoutAll = () => this.call("POST", "/v1/auth/logout-all");
+  changePassword = (currentPassword: string, newPassword: string) => this.call("POST", "/v1/auth/change-password", { currentPassword, newPassword });
+  requestPasswordReset = (email: string, locale: Locale) => this.call("POST", "/v1/auth/password-reset", { email, locale });
+  confirmPasswordReset = (token: string, newPassword: string) => this.call("POST", "/v1/auth/password-reset/confirm", { token, newPassword });
   consent = (policyVersion: string) => this.call("POST", "/v1/consents", { policyVersion, accepted: true });
   profiles = () => this.call<Profile[]>("GET", "/v1/profiles");
   addProfile = (nickname: string, grade: number, picturePin: string[]) =>

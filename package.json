@@ -20,6 +20,7 @@
     "validate:content": "npm run validate -w @dunialab/content",
     "review:sheet": "npm run build -w @dunialab/content && node scripts/review-sheet.mjs",
     "sync:unity-content": "node scripts/sync-unity-content.mjs",
+    "dev": "node scripts/dev.mjs",
     "dev:api": "npm run dev -w @dunialab/api",
     "dev:web": "npm run dev -w @dunialab/web",
     "db:up": "docker compose up -d postgres",
@@ -34,6 +35,7 @@
     "typecheck:tests": "tsc -p tsconfig.tests.json"
   },
   "devDependencies": {
+    "concurrently": "^10.0.6",
     "@types/node": "^22.20.5",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1",

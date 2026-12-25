@@ -319,7 +319,7 @@ DuniaLab collects as little as possible: a parent account, a nickname and grade 
 | AI scope | The model sees only the mission, the rubric and the child's short answer. Its output is limited to a fixed set of feedback types. No free conversation | Product rule |
 | AI quality | Every rubric is tested against 50 or more real explanations written by children, marked by a teacher, before launch. Mismatches are reviewed every week during the pilot | Product rule |
 | Commercial use | No advertising, no selling of data, no use of children's data to train a model without separate, explicit consent | Product rule; supports the concerns raised by civil society about commercial use of children's data ([Amnesty Kenya](https://www.amnestykenya.org/amnesty-international-kenya-and-5rights-foundation-comments-the-draft-guidance-note-for-processing-childrens-data/)) |
-| Wellbeing | Sessions capped at about 20 minutes; reports show learning, not time spent; offline missions are encouraged | Product rule |
+| Wellbeing | A break is suggested after about 20 minutes of play, never forced, and the child can carry on later from the same question; reports show learning, not time spent; offline missions are encouraged | Product rule |
 
 **Get legal advice on:** whether data transfers outside Kenya to the cloud and AI provider need extra safeguards, and the exact registration category. Use a Kenyan data protection lawyer before the pilot; this document is not legal advice.
 

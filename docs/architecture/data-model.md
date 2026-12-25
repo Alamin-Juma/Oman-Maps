@@ -6,6 +6,8 @@ Update this diagram in the same PR as any schema change.
 ```mermaid
 erDiagram
   parents ||--o{ consents : gives
+  parents ||--o{ parent_sessions : "signed in on"
+  parents ||--o| password_resets : "open reset link"
   parents ||--o{ child_profiles : owns
   child_profiles ||--o{ learning_events : produces
 
@@ -14,6 +16,17 @@ erDiagram
     text email UK
     text password_hash "scrypt"
     timestamptz created_at
+  }
+  parent_sessions {
+    uuid id PK "ending a sign-in deletes the row"
+    uuid parent_id FK
+    timestamptz created_at
+    timestamptz last_used_at "ends after 30 days unused"
+  }
+  password_resets {
+    uuid parent_id PK "at most one per parent"
+    text token_hash UK "SHA-256, never the link"
+    timestamptz expires_at "30 minutes"
   }
   consents {
     uuid id PK
@@ -50,7 +63,7 @@ erDiagram
 | Not stored | Why |
 |---|---|
 | Child's real name, date of birth, photo | Not needed for learning; ODPC guidance asks for minimal data |
-| Location, device identifiers | Not needed |
+| Location, device identifiers | Not needed; a parent's sign-in stores no device name or address either |
 | Camera frames | Map recognition happens on the device |
 | Voice recordings | Narration is pre-recorded; children never record |
 | Mastery status | **Derived** from `learning_events` every time (event sourcing), so it can never drift |
@@ -60,5 +73,5 @@ Adding any personal-data column needs a DPIA update and an ADR.
 
 ## Retention and deletion (to implement before the pilot)
 
-- Parent deletes the account → `ON DELETE CASCADE` removes consents, profiles and events.
+- Parent deletes the account → `ON DELETE CASCADE` removes sign-ins, reset links, consents, profiles and events.
 - Fixed retention schedule for inactive accounts: open question for the Kenyan data protection lawyer.

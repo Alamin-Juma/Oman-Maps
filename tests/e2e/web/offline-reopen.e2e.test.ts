@@ -91,6 +91,7 @@ describe.skipIf(!reachable)("E2E (browser): the app reopens offline", () => {
 
     // The connection comes back: sign up, add the child, sync, report.
     await context.setOffline(false);
+    await page.getByRole("button", { name: "Create an account" }).click();
     await page.getByPlaceholder("email").fill(`e2e-offline-${randomUUID()}@example.com`);
     await page.getByPlaceholder(/password/).fill("a long enough password");
     await page.getByRole("button", { name: "Create account" }).click();

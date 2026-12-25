@@ -16,8 +16,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../apps/web", import.meta.url));
 
+/**
+ * Starts the mission from its first question. As soon as one tab has answered, the other offers "Carry on" and
+ * "Start again" instead of the plain button, so which of the two is there depends on timing.
+ */
+const fromTheStart = (page: Page) => page.getByRole("button", { name: /^(The map is broken!\s*\d+ min|Start again: The map is broken!)$/ });
+
 async function playBrokenMap(page: Page) {
-  await page.getByRole("button", { name: /The map is broken!/ }).click();
+  await fromTheStart(page).click();
   await page.getByRole("button", { name: "The title", exact: true }).click();
   await page.getByRole("button", { name: "In the key", exact: true }).click();
   await page.getByRole("button", { name: "The compass", exact: true }).click();
@@ -95,7 +101,7 @@ describe("E2E (browser): two tabs on one phone", () => {
   it("a tab closed in the middle of its saves does not stop the other tab", async () => {
     const context = await browser.newContext();
     const [one, two] = await tabsOf(context, 2);
-    await one!.getByRole("button", { name: /The map is broken!/ }).click();
+    await fromTheStart(one!).click();
     await one!.getByRole("button", { name: "The title", exact: true }).click();
     await one!.close(); // closed with its saves possibly in flight: the browser releases its lock
     await playBrokenMap(two!);

@@ -5,7 +5,7 @@
 
 ## Setup
 
-- Start: `npm run db:up`, then `npm run dev:api` and `npm run dev:web` in separate terminals.
+- Start: `npm run dev` (database, API and web together).
 - Open «URL». Use «browser»; for a second family use a second browser, not a tab.
 - Stop both servers when you finish.
 

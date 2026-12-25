@@ -3,24 +3,8 @@
  * answer checker looks for, in English and Kiswahili, with room to mark corrections. Pure: returns a printable HTML page.
  * `scripts/review-sheet.mjs` writes it to a file.
  */
+import { fingerprint } from "./fingerprint.js";
 import type { ChoiceTask, ContentPack, ExplainTask, Feature, LocalizedText, Task } from "./schema.js";
-
-/** JSON with keys in a fixed order, so the same content always gives the same text. */
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object") {
-    const entries = Object.entries(value).filter(([, v]) => v !== undefined);
-    entries.sort(([a], [b]) => (a < b ? -1 : 1));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
-
-function fnv1a(text: string, seed: number): string {
-  let hash = seed;
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
-  return hash.toString(16).padStart(8, "0");
-}
 
 /**
  * Identifies exactly what a teacher checked. Any change to the lessons changes it; recording the approval does
@@ -28,8 +12,7 @@ function fnv1a(text: string, seed: number): string {
  */
 export function contentFingerprint(pack: ContentPack): string {
   const { review: _review, ...content } = pack;
-  const text = canonical(content);
-  return `${fnv1a(text, 0x811c9dc5)}-${fnv1a(text, 0x01234567)}`;
+  return fingerprint(content);
 }
 
 const esc = (s: string) =>
@@ -81,7 +64,7 @@ function taskBlock(task: Task, number: string, features: ReadonlyMap<string, Fea
 export function reviewSheetHtml(pack: ContentPack): string {
   const features = new Map(pack.features.map((f) => [f.id, f]));
   const approved = pack.review.status === "approved";
-  const fingerprint = contentFingerprint(pack);
+  const code = contentFingerprint(pack);
   const strands = pack.subStrands.map((s) => `<h3>${esc(s.code)} ${esc(s.title.en)} <small lang="sw">${esc(s.title.sw)}</small></h3>
 ${pack.skills.filter((k) => k.subStrandId === s.id).map((k) => `<section class="task"><p><strong>Learning outcome:</strong> ${esc(k.outcome)}</p>${table(row("What parents read", k.parentLabel))}${verdict}</section>`).join("")}`).join("");
   const places = pack.features.map((f) => `<section class="task"><h3>${esc(f.name.en)}</h3>${table(row("Name", f.name) + f.facts.map((x, i) => row(`Fact ${i + 1}`, x)).join(""))}${verdict}</section>`).join("");
@@ -106,7 +89,7 @@ thead th{background:#eef4ef}th:first-child{width:22%;font-weight:600;font-size:9
 </style></head><body>
 <h1>${esc(pack.title.en)}: teacher review</h1>
 <p>Grade ${pack.grade} · ${esc(pack.subject)} · Strand ${esc(pack.strand.code)}: ${esc(pack.strand.title.en)} (<span lang="sw">${esc(pack.strand.title.sw)}</span>; <span lang="sw">${esc(pack.title.sw)}</span>)</p>
-<p>Version ${esc(pack.version)} · Content code <strong>${fingerprint}</strong></p>
+<p>Version ${esc(pack.version)} · Content code <strong>${code}</strong></p>
 ${approved ? "" : `<p class="note"><strong>These lessons are not yet approved for children.</strong> Nothing here is used with children until a teacher has checked and signed it.</p>`}
 <h2>What we are asking you</h2>
 <p>This is every word of the lessons: what children and parents read, and what the answer checker looks for. The app shows the answers to each question in a different order every time. Please read it as you would a pupil's textbook, and write on it freely. For each part, tick <strong>Good</strong>, or tick <strong>Change</strong> and write what it should say. Please look for:</p>
@@ -122,7 +105,7 @@ ${missions}
 <p>☐ Approved as it is &nbsp; ☐ Approved once my changes are made &nbsp; ☐ Not ready: please talk to me first</p>
 <p class="ask">Anything missing, or anything else we should know?</p><p class="blank"></p><p class="blank"></p><p class="blank"></p>
 <table class="sign"><tbody><tr><th>Name</th><td></td></tr><tr><th>Subject and grades taught</th><td></td></tr><tr><th>Date</th><td></td></tr><tr><th>Signature</th><td></td></tr></tbody></table>
-<p>This decision is for content code <strong>${fingerprint}</strong> only. If the lessons change, the code changes and the changed parts are checked again.</p>
+<p>This decision is for content code <strong>${code}</strong> only. If the lessons change, the code changes and the changed parts are checked again.</p>
 </body></html>
 `;
 }

@@ -12,10 +12,8 @@ Use made-up names only.
 
 ```bash
 npm install && npm run build
-npm run db:up                                   # Postgres on :5433
 npx playwright install chromium                 # only for the automated suite
-npm run dev:api                                 # terminal 1: API on http://localhost:3000
-VITE_ALLOW_DRAFT_CONTENT=true npm run dev:web   # terminal 2: web on http://localhost:5173
+npm run dev                                     # database, API and web together: http://localhost:5173
 ```
 
 The Kenya pack is still a teacher **draft**, so the web app needs `VITE_ALLOW_DRAFT_CONTENT=true` to
@@ -33,7 +31,9 @@ for teacher approval (step 9 checks it). Stop both servers and `npm run db:down`
 | 5 | Back to missions; turn the network on | The progress panel shows "Knows the parts of a map: Practising" | Progress missing after the network returns is a bug |
 | 5b | Set the computer's date to tomorrow and reload; set it back afterwards | "Quick review: 1 thing to remember today" above the missions. After it: "Review done!" and the date of the next one | No card, or a card on the same day as the mission, is a bug (P1) |
 | 5c | Tap River Tana on the map; then play "Compass quest" and find Mombasa. Best on a cheap phone | The river draws itself to the sea; the map glides to Mombasa and back by itself; nothing stutters | Stutter, a map stuck close up, or a movement you must wait for is a bug |
-| 6 | Parent area: Create account with a made-up email and a 10+ character password. Press Create account twice quickly | One account is made; the panel moves on once | Two requests, or an error from the second press, is a bug (CR6) |
+| 5d | Start a mission, answer two questions, close the tab and open the app again | The mission says "Carry on: question 3 of 4", with "Start again" below it; carrying on asks question 3 | Starting from question 1, or an answer asked twice, is a bug (R6) |
+| 6 | Parent area: Create an account, with a made-up email and a 10+ character password. Press Create account twice quickly | One account is made; the panel moves on once | Two requests, or an error from the second press, is a bug (CR6) |
+| 6b | Sign out, press "Forgot your password?", enter the email, and open the link printed in the terminal under "Email (development, not sent)" | A new password can be set once; the old one and every other phone stop working | A link that works twice, or an old password that still works, is a bug (S4) |
 | 7 | Tick consent, nickname "Amani", pick three pictures, Add child | The child selector (named "Child" for screen readers) shows Amani; "Sync now (4)" | "Add child" shown while the list is still loading, or after a failed load, is a bug (CR33) |
 | 8 | Sync now, then Weekly report | "Synced: 4 new, 0 already saved", then a report headed "Amani:" | Switching to another child must hide this report (CR34) |
 | 9 | Sign out, then sign in with a second account in the same window | Consent unticked, no children from the first family, the guest progress not offered to the new family | Any trace of the first family is a serious bug (S7, CR8) |

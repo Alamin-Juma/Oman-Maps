@@ -1,0 +1,348 @@
+{
+ "about": "Where an unfinished mission carries on (docs/briefs/break-and-resume.md). Shared by TypeScript and, later, C#: change this first. The mission has q1 (choice), q2 (explain, hint h2, follow-up q2f) and q3 (locate). `eventIds` are the answers given this time; `events` are the ones really saved.",
+ "cases": [
+  {
+   "name": "nothing answered yet: there is nothing to carry on",
+   "bookmark": {
+    "eventIds": [
+     "9"
+    ],
+    "hint": null
+   },
+   "events": [],
+   "expected": null
+  },
+  {
+   "name": "after the first answer: the second question",
+   "bookmark": {
+    "eventIds": [
+     "1"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 1,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "a wrong answer counts as answered",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": false
+    },
+    {
+     "eventId": "3",
+     "taskId": "q2f",
+     "kind": "follow-up",
+     "correct": true
+    },
+    {
+     "eventId": "4",
+     "taskId": "q3",
+     "kind": "locate",
+     "correct": false
+    }
+   ],
+   "expected": null
+  },
+  {
+   "name": "after a wrong explanation: its follow-up",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": false
+    }
+   ],
+   "expected": {
+    "index": 1,
+    "phase": "follow-up",
+    "hintId": null
+   }
+  },
+  {
+   "name": "after the follow-up: the next question",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2",
+     "3"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": false
+    },
+    {
+     "eventId": "3",
+     "taskId": "q2f",
+     "kind": "follow-up",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 2,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "an accepted explanation has no follow-up",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 2,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "while a hint is shown: the same hint",
+   "bookmark": {
+    "eventIds": [
+     "1"
+    ],
+    "hint": {
+     "taskId": "q2",
+     "hintId": "h2"
+    }
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 1,
+    "phase": "hint",
+    "hintId": "h2"
+   }
+  },
+  {
+   "name": "a hint that belongs to an earlier question is ignored",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2"
+    ],
+    "hint": {
+     "taskId": "q2",
+     "hintId": "h2"
+    }
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 2,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "a hint that no longer exists is ignored",
+   "bookmark": {
+    "eventIds": [
+     "1"
+    ],
+    "hint": {
+     "taskId": "q2",
+     "hintId": "gone"
+    }
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 1,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "an answer that was never saved is asked again",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 1,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "answers from an earlier time the mission was played do not count",
+   "bookmark": {
+    "eventIds": [
+     "1"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "old1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "old2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": true
+    },
+    {
+     "eventId": "old4",
+     "taskId": "q3",
+     "kind": "locate",
+     "correct": true
+    },
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    }
+   ],
+   "expected": {
+    "index": 1,
+    "phase": "task",
+    "hintId": null
+   }
+  },
+  {
+   "name": "everything answered: finished",
+   "bookmark": {
+    "eventIds": [
+     "1",
+     "2",
+     "4"
+    ],
+    "hint": null
+   },
+   "events": [
+    {
+     "eventId": "1",
+     "taskId": "q1",
+     "kind": "choice",
+     "correct": true
+    },
+    {
+     "eventId": "2",
+     "taskId": "q2",
+     "kind": "explain",
+     "correct": true
+    },
+    {
+     "eventId": "4",
+     "taskId": "q3",
+     "kind": "locate",
+     "correct": false
+    }
+   ],
+   "expected": null
+  }
+ ]
+}

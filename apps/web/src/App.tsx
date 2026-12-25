@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
-import { reviewTasks } from "@dunialab/mission";
+import { awayFrom, breakDue, breakSuggested, resumeAt, reviewTasks, touched } from "@dunialab/mission";
+import { readPlace, readPlay, savePlace, savePlay } from "./lib/bookmarks.js";
+import { BreakCard } from "./components/BreakCard.js";
 import { childsToday, nextReviewNote } from "./lib/review.js";
 import type { MapMoment } from "./lib/map-camera.js";
 import { newlyMastered } from "./lib/mastery-moment.js";
@@ -19,11 +21,15 @@ import { device3d } from "./lib/device3d.js";
 import { has3d, supports3d } from "./three/plan.js";
 import { ThreeBoundary } from "./components/ThreeBoundary.js";
 import { expiryApplies, SessionScope } from "./lib/session.js";
+import { resetTokenIn } from "./lib/account.js";
+import { ResetPassword } from "./components/ResetPassword.js";
 import { registerOfflineShell } from "./lib/offline.js";
 
 const Viewer3D = lazy(() => import("./three/Viewer3D.js"));
 
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000";
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ??
+  // In development the page's own server passes API calls on, so a phone on the same Wi-Fi can sign in too.
+  (import.meta.env.DEV ? "" : "http://localhost:3000");
 const storage = browserStorage();
 
 export function App() {
@@ -46,6 +52,19 @@ export function App() {
   const [cameraCheck, setCameraCheck] = useState(
     () => new URLSearchParams(window.location.search).get("check") === "camera",
   );
+  // A reset link was opened. It leaves the address bar at once, so it is not shared or kept in the history.
+  const [resetToken, setResetToken] = useState(() => resetTokenIn(window.location.hash));
+  useEffect(() => {
+    const read = () => {
+      const found = resetTokenIn(window.location.hash);
+      if (!found) return;
+      setResetToken(found);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   const tapHandler = useRef<((f: Feature) => void) | null>(null);
   // The offline shell (ADR-0011): once active, the app opens with no connection, and says so.
   const [offlineReady, setOfflineReady] = useState(false);
@@ -82,6 +101,46 @@ export function App() {
     [queue, pack],
   );
 
+  // Play time (docs/briefs/break-and-resume.md): touches outside the parent area count for the current child.
+  // Read and saved on every touch, so two tabs share one count.
+  const player = profile?.id ?? guestId;
+  const [resting, setResting] = useState(false);
+  useEffect(() => {
+    const update = (next: typeof touched) => {
+      const before = readPlay(storage, player);
+      const after = next(before, Date.now());
+      savePlay(storage, player, after);
+      if (breakDue(before) !== breakDue(after)) setVersion((v) => v + 1);
+    };
+    const onTouch = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest("[data-parent-area]")) return;
+      update(touched);
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden" && readPlay(storage, player)) update(awayFrom);
+    };
+    document.addEventListener("pointerdown", onTouch, true);
+    document.addEventListener("keydown", onTouch, true);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("pointerdown", onTouch, true);
+      document.removeEventListener("keydown", onTouch, true);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [player]);
+  const isBreakDue = () => breakDue(readPlay(storage, player));
+  const onBreak = (choice: "rest" | "continue") => {
+    const time = readPlay(storage, player);
+    if (time) savePlay(storage, player, breakSuggested(time));
+    if (choice === "rest") {
+      setPlay(null);
+      setMoment(null);
+      setMastered([]);
+      setResting(true);
+    }
+    setVersion((v) => v + 1);
+  };
+
   if (!pack) {
     // Truthful empty state: say WHY there are no lessons (findings register S1, E4).
     const waiting = PACK_SELECTION.withheld.length;
@@ -110,6 +169,7 @@ export function App() {
     setSelected(null);
     setMoment(null);
     setMastered([]);
+    setResting(false);
     setPlay(next);
   };
 
@@ -229,6 +289,9 @@ export function App() {
               locale={locale}
               {...(token ? { checker: api.checkerFor(pack.id) } : {})}
               isSignInCurrent={() => session.current === signInScope}
+              onPlace={(bookmark) => savePlace(storage, activeProfileId, pack.id, bookmark)}
+              isBreakDue={isBreakDue}
+              onBreak={onBreak}
               onEvents={onEvents}
               onExit={() => { setPlay(null); setMoment(null); setMastered([]); }}
               registerTapHandler={(fn) => (tapHandler.current = fn)}
@@ -238,6 +301,11 @@ export function App() {
               doneNote={play.kind === "review" ? nextReviewNote(pack, events, today, locale) : null}
             />
           ) : (<>
+            {resting ? (
+              <section className="panel break-card" role="status">
+                <p>{locale === "sw" ? "Pumzika vizuri! Rudi ukiwa tayari." : "Enjoy your rest! Come back when you are ready."}</p>
+              </section>
+            ) : isBreakDue() && <BreakCard locale={locale} onRest={() => onBreak("rest")} onContinue={() => onBreak("continue")} />}
             <ReviewCard due={due.length} locale={locale} onStart={() => startPlaying({ kind: "review", tasks: due })} />
             <section className="panel">
               <h2>{locale === "sw" ? "Misheni" : "Missions"}</h2>
@@ -245,18 +313,40 @@ export function App() {
               {pack.subStrands.filter((s) => s.inMvp).map((ss) => (
                 <div key={ss.id} className="substrand">
                   <h4>{ss.code} {t(ss.title, locale)}</h4>
-                  {pack.missions.filter((m) => m.subStrandId === ss.id).map((m) => (
-                    <button key={m.id} className="mission" onClick={() => startPlaying({ kind: "mission", missionId: m.id })}>
-                      <span>{t(m.title, locale)}</span>
-                      <span className="muted">{m.minutes} min</span>
-                    </button>
-                  ))}
+                  {pack.missions.filter((m) => m.subStrandId === ss.id).map((m) => {
+                    const place = readPlace(storage, activeProfileId, pack.id, m.id);
+                    const at = place && resumeAt(m, place, events);
+                    const again = () => startPlaying({ kind: "mission", missionId: m.id });
+                    if (!at) {
+                      return (
+                        <button key={m.id} className="mission" onClick={again}>
+                          <span>{t(m.title, locale)}</span>
+                          <span className="muted">{m.minutes} min</span>
+                        </button>
+                      );
+                    }
+                    const n = at.index + 1;
+                    return (
+                      <div key={m.id} className="unfinished">
+                        <button className="mission" onClick={() => startPlaying({ kind: "mission", missionId: m.id, carryOn: { at, eventIds: place.eventIds } })}>
+                          <span>{t(m.title, locale)}</span>
+                          <span className="carry-on">{locale === "sw" ? `Endelea: swali la ${n} kati ya ${m.tasks.length}` : `Carry on: question ${n} of ${m.tasks.length}`}</span>
+                        </button>
+                        <button className="link" onClick={again} aria-label={`${locale === "sw" ? "Anza tena" : "Start again"}: ${t(m.title, locale)}`}>
+                          {locale === "sw" ? "Anza tena" : "Start again"}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               ))}
             </section>
           </>)}
           <ProgressPanel pack={pack} events={events} locale={locale} />
           {sessionNotice && <p className="banner try" role="alert">{sessionNotice}</p>}
+          {resetToken && (
+            <ResetPassword key={resetToken} api={api} token={resetToken} locale={locale} onChanged={() => { if (token) signOut(); }} onClose={() => setResetToken(null)} />
+          )}
           <FamilyPanel
             key={session.current}
             api={api}
@@ -275,6 +365,7 @@ export function App() {
               if (p?.id !== profile?.id) {
                 setMoment(null);
                 setMastered([]);
+                setResting(false);
                 if (play?.kind === "review") setPlay(null);
               }
               setProfile(p);

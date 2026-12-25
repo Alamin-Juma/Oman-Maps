@@ -33,13 +33,15 @@ export async function applyInMissionScope<T>(pending: Promise<T>, isCurrent: () 
   if (isCurrent()) apply(result);
 }
 
+const SIGNED_OUT_PATHS = ["/v1/auth/login", "/v1/auth/register", "/v1/auth/password-reset", "/v1/auth/password-reset/confirm"];
+
 /**
  * True when a failed request means the sign-in itself is over (findings register S8): a 401 from
- * any protected call. A 401 from the sign-in or sign-up form is only a wrong password, and a 403 is
+ * any protected call. A 401 from a form used while signed out is only a wrong password, and a 403 is
  * a refusal by a signed-in parent; neither ends the session.
  */
 export function endsSession(status: number, path: string): boolean {
-  return status === 401 && !path.startsWith("/v1/auth/");
+  return status === 401 && !SIGNED_OUT_PATHS.includes(path);
 }
 
 /**

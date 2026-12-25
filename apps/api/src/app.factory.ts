@@ -21,7 +21,8 @@ import { FamilyController } from "./family/family.controller.js";
 import { ProgressController } from "./progress/progress.controller.js";
 import type { Store } from "./store/store.js";
 import { AttemptLimiter } from "./auth/attempt-limiter.js";
-import { AI_GRADER, ATTEMPT_LIMITER, CONFIG, CONTENT, STORE } from "./tokens.js";
+import type { Mailer } from "./auth/mailer.js";
+import { AI_GRADER, ATTEMPT_LIMITER, CLOCK, CONFIG, CONTENT, MAILER, STORE } from "./tokens.js";
 
 export interface CreateAppOptions {
   config?: Partial<AppConfig>;
@@ -30,16 +31,18 @@ export interface CreateAppOptions {
   /** Folder of content-pack JSON files. Defaults to the packs in @dunialab/content. */
   packsDir?: string;
   logger?: false | LoggerService | LogLevel[];
-  /** Clock for time windows (rate limits). Tests move it forward; defaults to Date.now. */
+  /** Sends password-reset emails; without one, a reset is refused as not available. */
+  mailer?: Mailer | null;
+  /** Clock for time windows (rate limits, sign-ins, reset links). Tests move it forward; defaults to Date.now. */
   now?: () => number;
 }
 
 @Module({})
 class AppModule {
-  static forRoot(config: AppConfig, store: Store, aiGrader: AiGrader | null, content: ContentRegistry, limiter: AttemptLimiter): DynamicModule {
+  static forRoot(config: AppConfig, store: Store, aiGrader: AiGrader | null, content: ContentRegistry, now: () => number, mailer: Mailer | null): DynamicModule {
     return {
       module: AppModule,
-      imports: [JwtModule.register({ secret: config.jwtSecret, signOptions: { expiresIn: "30d" } })],
+      imports: [JwtModule.register({ secret: config.jwtSecret })],
       controllers: [AuthController, FamilyController, ProgressController, ExplanationsController, CatalogController],
       providers: [
         ParentAuthGuard,
@@ -47,7 +50,9 @@ class AppModule {
         { provide: STORE, useValue: store },
         { provide: AI_GRADER, useValue: aiGrader },
         { provide: CONTENT, useValue: content },
-        { provide: ATTEMPT_LIMITER, useValue: limiter },
+        { provide: ATTEMPT_LIMITER, useValue: new AttemptLimiter(now) },
+        { provide: MAILER, useValue: mailer },
+        { provide: CLOCK, useValue: now },
       ],
     };
   }
@@ -68,7 +73,7 @@ export async function createApp(opts: CreateAppOptions): Promise<INestApplicatio
     warn: (m) => log.warn(m),
   });
 
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config, opts.store, opts.aiGrader, content, new AttemptLimiter(opts.now)), {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config, opts.store, opts.aiGrader, content, opts.now ?? Date.now, opts.mailer ?? null), {
     logger: opts.logger ?? ["error", "warn", "log"],
     bodyParser: true,
   });

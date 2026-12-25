@@ -4,3 +4,5 @@ export const STORE = Symbol("STORE");
 export const AI_GRADER = Symbol("AI_GRADER");
 export const CONTENT = Symbol("CONTENT");
 export const ATTEMPT_LIMITER = Symbol("ATTEMPT_LIMITER");
+export const MAILER = Symbol("MAILER");
+export const CLOCK = Symbol("CLOCK");

@@ -12,6 +12,31 @@ export const parents = pgTable("parents", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * One row per phone signed in (ADR-0012). No device name or address is stored. Ending a sign-in deletes the row.
+ */
+export const parentSessions = pgTable(
+  "parent_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    parentId: uuid("parent_id")
+      .notNull()
+      .references(() => parents.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("parent_sessions_parent_idx").on(t.parentId)],
+);
+
+/** At most one open reset link per parent. The link's token itself is never stored, only its hash. */
+export const passwordResets = pgTable("password_resets", {
+  parentId: uuid("parent_id")
+    .primaryKey()
+    .references(() => parents.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 export const consents = pgTable(
   "consents",
   {

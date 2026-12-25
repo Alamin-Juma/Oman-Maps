@@ -26,10 +26,11 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
   let browser: Browser;
   let outDir = "";
   let token = "";
+  const familyEmail = `e2e-${randomUUID()}@example.com`;
 
   beforeAll(async () => {
     api = await startApi();
-    const reg = await call<{ token: string }>(api.url, "POST", "/v1/auth/register", { email: `e2e-${randomUUID()}@example.com`, password: "a long enough password" });
+    const reg = await call<{ token: string }>(api.url, "POST", "/v1/auth/register", { email: familyEmail, password: "a long enough password" });
     token = reg.body.token;
     await call(api.url, "POST", "/v1/consents", { policyVersion: "2026-11", accepted: true }, token);
     await call(api.url, "POST", "/v1/profiles", { nickname: "Amani", grade: 5, picturePin: ["lion", "mango", "drum"] }, token);
@@ -128,14 +129,16 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     const gate = new Promise<void>((r) => (release = r));
     let familyARequests = 0;
     let familyAAnswered = 0;
-    const { page, close } = await openSignedIn(token, async (p) => {
+    // Its own sign-in: signing out ends it on the server too, and the other tests still need theirs.
+    const own = (await call<{ token: string }>(api.url, "POST", "/v1/auth/login", { email: familyEmail, password: "a long enough password" })).body.token;
+    const { page, close } = await openSignedIn(own, async (p) => {
       p.on("requestfinished", (r) => {
-        if (r.method() === "GET" && r.url().endsWith("/v1/profiles") && r.headers().authorization === `Bearer ${token}`) familyAAnswered++;
+        if (r.method() === "GET" && r.url().endsWith("/v1/profiles") && r.headers().authorization === `Bearer ${own}`) familyAAnswered++;
       });
       await p.route("**/v1/profiles", async (route) => {
         // A cross-origin preflight (OPTIONS) passes straight through.
         if (route.request().method() !== "GET") return route.continue();
-        if (route.request().headers().authorization === `Bearer ${token}`) {
+        if (route.request().headers().authorization === `Bearer ${own}`) {
           familyARequests++;
           await gate; // family A's answer: held until after sign-out
           return route.continue();
@@ -390,6 +393,26 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await finishMission();
     expect(await moment.count()).toBe(0);
     expect(await page.locator(".side .skills li", { hasText: "Knows the parts of a map" }).first().innerText()).toContain("Practising");
+    await close();
+  });
+
+  it("an unfinished mission belongs to one child (findings register R6)", async () => {
+    const { page, close } = await openSignedIn(token);
+    const child = page.getByRole("combobox", { name: "Child" });
+    await expect.poll(() => childOption(page).count(), { timeout: 10_000 }).toBe(1);
+    const amani = (await child.locator("option", { hasText: "Amani" }).getAttribute("value"))!;
+    const baraka = (await child.locator("option", { hasText: "Baraka" }).getAttribute("value"))!;
+    await child.selectOption(amani);
+    await page.getByRole("button", { name: /Compass quest/ }).click();
+    await page.locator(".choices button").first().click();
+    await page.getByRole("button", { name: /Exit/ }).click();
+    const place = page.getByText("Carry on: question 2 of 4");
+    await place.waitFor(); // positive control
+
+    await child.selectOption(baraka);
+    await expect.poll(() => place.count()).toBe(0);
+    await child.selectOption(amani);
+    await place.waitFor();
     await close();
   });
 });

@@ -1,0 +1,54 @@
+/**
+ * Two small records that stay on this phone (docs/briefs/break-and-resume.md): each child's place in unfinished
+ * missions, and how long each child has just been playing. Never synced and never shown to a parent.
+ * A record that cannot be read or saved is simply absent: the app then behaves as if there were none.
+ */
+import { PLAY_RULES, type Bookmark, type PlayTime } from "@dunialab/mission";
+import type { KeyValueStorage } from "./queue.js";
+
+const PLACES = "dunialab.places.v1";
+const PLAY = "dunialab.play.v1";
+
+type Place = Bookmark & { profileId: string; packId: string };
+type Play = PlayTime & { profileId: string };
+
+const record = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null;
+const isPlace = (x: unknown): x is Place =>
+  record(x) && [x.profileId, x.packId, x.missionId, x.missionCode].every((v) => typeof v === "string") &&
+  Array.isArray(x.eventIds) && x.eventIds.every((v) => typeof v === "string") &&
+  (x.hint === null || (record(x.hint) && typeof x.hint.taskId === "string" && typeof x.hint.hintId === "string"));
+const isPlay = (x: unknown): x is Play =>
+  record(x) && typeof x.profileId === "string" && typeof x.away === "boolean" && [x.activeMs, x.lastAt, x.nextBreakMs].every((v) => Number.isFinite(v));
+
+function readList<T>(storage: KeyValueStorage, key: string, valid: (x: unknown) => x is T): T[] {
+  try {
+    const list: unknown = JSON.parse(storage.getItem(key) ?? "[]");
+    return Array.isArray(list) ? list.filter(valid) : [];
+  } catch {
+    return [];
+  }
+}
+function save(storage: KeyValueStorage, key: string, list: unknown[]): void {
+  try {
+    storage.setItem(key, JSON.stringify(list));
+  } catch {
+    /* full or blocked: the app already says that progress is not saved */
+  }
+}
+
+export function readPlace(storage: KeyValueStorage, profileId: string, packId: string, missionId: string): Bookmark | null {
+  return readList(storage, PLACES, isPlace).find((p) => p.profileId === profileId && p.packId === packId && p.missionId === missionId) ?? null;
+}
+export function savePlace(storage: KeyValueStorage, profileId: string, packId: string, bookmark: Bookmark): void {
+  const others = readList(storage, PLACES, isPlace).filter((p) => !(p.profileId === profileId && p.packId === packId && p.missionId === bookmark.missionId));
+  save(storage, PLACES, [...others, { ...bookmark, profileId, packId }]);
+}
+
+export function readPlay(storage: KeyValueStorage, profileId: string): PlayTime | null {
+  return readList(storage, PLAY, isPlay).find((p) => p.profileId === profileId) ?? null;
+}
+/** Anything older than a rest no longer matters, so it is not kept. */
+export function savePlay(storage: KeyValueStorage, profileId: string, time: PlayTime): void {
+  const others = readList(storage, PLAY, isPlay).filter((p) => p.profileId !== profileId && Math.abs(time.lastAt - p.lastAt) < PLAY_RULES.restMs);
+  save(storage, PLAY, [...others, { ...time, profileId }]);
+}
