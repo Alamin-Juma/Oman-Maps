@@ -100,7 +100,8 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
         if (r.method() === "GET" && r.url().endsWith("/v1/profiles")) childListRequests++;
       });
     });
-    await expect.poll(() => childOption(page).count()).toBe(1);
+    // The first page of a cold browser; this is not a test of speed (ledger TC14).
+    await expect.poll(() => childOption(page).count(), { timeout: 10_000 }).toBe(1);
     expect(await page.getByText(/sign-in has ended/).count()).toBe(0);
     // Ledger TC6, re-audited: on paid mobile data the app must not fetch the same list twice.
     await page.waitForTimeout(1000);
@@ -356,6 +357,39 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await child.selectOption(amani); // still due for Amani, from the start
     await expect.poll(() => card.count()).toBe(1);
     expect(await page.locator(".mission-head").count()).toBe(0);
+    await close();
+  });
+
+  it("a mastery celebration belongs to one child: switching child ends it (docs/briefs/motion.md)", async () => {
+    const { page, close } = await openSignedIn(token);
+    const child = page.getByRole("combobox", { name: "Child" });
+    await expect.poll(() => childOption(page).count()).toBe(1);
+    const amani = (await child.locator("option", { hasText: "Amani" }).getAttribute("value"))!;
+    const baraka = (await child.locator("option", { hasText: "Baraka" }).getAttribute("value"))!;
+    // Amani explained the skill two days ago, so one right answer today masters it.
+    await page.evaluate((profileId) => {
+      const occurredAt = new Date(Date.now() - 2 * 86_400_000).toISOString();
+      const event = (taskId: string, kind: string) => ({ packId: "ke.g5.sst.kenya-explorer", synced: true, event: { eventId: crypto.randomUUID(), profileId, skillId: "map.elements", taskId, kind, correct: true, occurredAt, context: "mission" } });
+      localStorage.setItem("dunialab.events.v1", JSON.stringify([event("m1-t1-title", "choice"), event("m1-t4-explain", "explain")]));
+    }, amani);
+    await child.selectOption(amani);
+    const finishMission = async () => {
+      for (const a of ["The title", "In the key", "The compass"]) await page.locator(".choices").getByRole("button", { name: a, exact: true }).click();
+      await page.getByPlaceholder("Write your explanation...").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
+      await page.getByRole("button", { name: "Check my answer" }).click();
+      await page.getByRole("heading", { name: /Mission complete/ }).waitFor();
+    };
+    await page.getByRole("button", { name: /The map is broken!/ }).click();
+    await finishMission();
+    const moment = page.getByRole("region", { name: "Mastered!" });
+    await moment.waitFor(); // positive control: Amani earned it
+
+    // The mission starts again for Baraka, who finishes it for the first time: practising, not mastered.
+    await child.selectOption(baraka);
+    await expect.poll(() => moment.count()).toBe(0);
+    await finishMission();
+    expect(await moment.count()).toBe(0);
+    expect(await page.locator(".side .skills li", { hasText: "Knows the parts of a map" }).first().innerText()).toContain("Practising");
     await close();
   });
 });

@@ -54,8 +54,46 @@ describe.skipIf(pointers)("E2E: See in 3D (requires real LFS images)", () => {
   async function phoneContext(options: Parameters<Browser["newContext"]>[0] = {}) {
     const context = await browser.newContext(options);
     await context.addInitScript(() => Object.defineProperty(navigator, "deviceMemory", { value: 4, configurable: true }));
+    await context.addInitScript(holdableFrames);
     return context;
   }
+
+  /**
+   * Runs in the page (findings register T9). Lets a test hold the page's animation frames, so a picture shows one
+   * known moment however slowly it is taken, and records every height the mountain is drawn at. With
+   * `holdAtFirstScene` set, frames stop by themselves on the first frame the scene is ready.
+   */
+  function holdableFrames() {
+    const page = window as unknown as { frames3d: { held: boolean; holdAtFirstScene: boolean; heights: number[]; release(): void } };
+    const real = window.requestAnimationFrame.bind(window);
+    let waiting: FrameRequestCallback[] = [];
+    page.frames3d = {
+      held: false,
+      holdAtFirstScene: false,
+      heights: [],
+      release() {
+        this.held = false;
+        const callbacks = waiting;
+        waiting = [];
+        for (const callback of callbacks) window.requestAnimationFrame(callback);
+      },
+    };
+    window.requestAnimationFrame = (callback) => real((time) => { if (page.frames3d.held) waiting.push(callback); else callback(time); });
+    new MutationObserver(() => {
+      const viewer = document.querySelector<HTMLElement>(".viewer3d");
+      const height = Number(viewer?.dataset.exaggeration);
+      if (viewer && height > 0 && page.frames3d.heights.at(-1) !== height) page.frames3d.heights.push(height);
+      if (viewer?.dataset.sceneReady === "true" && page.frames3d.holdAtFirstScene) {
+        page.frames3d.holdAtFirstScene = false;
+        page.frames3d.held = true;
+      }
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-exaggeration", "data-scene-ready"] });
+  }
+  type Frames3d = { frames3d: { held: boolean; holdAtFirstScene: boolean; heights: number[]; release(): void } };
+  const hold = (page: Page) => page.evaluate(() => { (window as unknown as Frames3d).frames3d.held = true; });
+  const release = (page: Page) => page.evaluate(() => { (window as unknown as Frames3d).frames3d.release(); });
+  /** Wait until the page has drawn what the last input changed. */
+  const drawn = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))));
 
   async function ready(page: Page) {
     const start = Date.now();
@@ -67,8 +105,12 @@ describe.skipIf(pointers)("E2E: See in 3D (requires real LFS images)", () => {
   async function terrainOnly(page: Page) {
     const overlays = page.locator(".viewer3d-labels, .viewer3d-actions");
     await overlays.evaluateAll((elements) => elements.forEach((element) => { (element as HTMLElement).style.visibility = "hidden"; }));
+    await hold(page);
     try { return await screenshotPixels(page, page.locator(".viewer3d canvas")); }
-    finally { await overlays.evaluateAll((elements) => elements.forEach((element) => { (element as HTMLElement).style.visibility = ""; })); }
+    finally {
+      await release(page);
+      await overlays.evaluateAll((elements) => elements.forEach((element) => { (element as HTMLElement).style.visibility = ""; }));
+    }
   }
   async function pixels(page: Page) {
     // Text overlays must not make an otherwise blank terrain pass the colour threshold.
@@ -88,6 +130,7 @@ describe.skipIf(pointers)("E2E: See in 3D (requires real LFS images)", () => {
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     page.on("request", (r) => requests.push(r.url()));
     await page.goto(origin);
+    await page.evaluate(() => { (window as unknown as Frames3d).frames3d.holdAtFirstScene = true; });
     await page.getByRole("button", { name: "Mount Kenya", exact: true }).click();
     await page.getByRole("button", { name: "See in 3D", exact: true }).click();
     await ready(page);
@@ -97,18 +140,26 @@ describe.skipIf(pointers)("E2E: See in 3D (requires real LFS images)", () => {
     await expect.poll(() => page.locator(".viewer3d").getAttribute("data-exaggeration"), { timeout: 30_000 }).toBe("1.50");
     const after = await pixels(page);
     expect(Number(early)).toBeLessThan(1.5);
+    const heights = await page.evaluate(() => (window as unknown as Frames3d).frames3d.heights);
+    expect(heights).toEqual([...heights].sort((a, b) => a - b)); // it only ever rises
+    expect(heights.at(-1)).toBe(1.5);
+    // How many steps is not checked: holding frames makes the app's clock jump when they are released.
     expect(Buffer.compare(Buffer.from(before.rgba), Buffer.from(after.rgba))).not.toBe(0);
     expect(await page.locator(".viewer3d").innerText()).toContain("5,199");
     expect(await page.getByText(/Heights shown/).isVisible()).toBe(true);
     await page.getByRole("button", { name: "Map data", exact: true }).click();
     expect(await page.locator(".viewer3d").innerText()).toContain("Copernicus");
+    // Taken with "Map data" already open, so only the drag can change the picture.
+    await drawn(page);
+    const still = await pixels(page);
     const canvas = await page.locator(".viewer3d canvas").boundingBox();
     await page.mouse.move(canvas!.x + 80, canvas!.y + 130);
     await page.mouse.down();
     await page.mouse.move(canvas!.x + 200, canvas!.y + 160, { steps: 12 });
     await page.mouse.up();
+    await drawn(page);
     const rotated = await pixels(page);
-    expect(Buffer.compare(Buffer.from(after.rgba), Buffer.from(rotated.rgba))).not.toBe(0);
+    expect(Buffer.compare(Buffer.from(still.rgba), Buffer.from(rotated.rgba))).not.toBe(0);
     await page.getByRole("button", { name: "Back to map", exact: true }).click();
     expect(await page.locator("svg.map").isVisible()).toBe(true);
     expect(requests.every((url) => new URL(url).origin === new URL(origin).origin)).toBe(true);

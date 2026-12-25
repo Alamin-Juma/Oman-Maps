@@ -3,6 +3,8 @@ import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { reviewTasks } from "@dunialab/mission";
 import { childsToday, nextReviewNote } from "./lib/review.js";
+import type { MapMoment } from "./lib/map-camera.js";
+import { newlyMastered } from "./lib/mastery-moment.js";
 import { KenyaMap } from "./components/KenyaMap.js";
 import { MissionPlayer, type Play } from "./components/MissionPlayer.js";
 import { ReviewCard } from "./components/ReviewCard.js";
@@ -35,7 +37,10 @@ export function App() {
   const [selected, setSelected] = useState<Feature | null>(null);
   const [view3d, setView3d] = useState<{ featureId: string | null } | null>(null);
   const [device] = useState(device3d);
-  const [reveal, setReveal] = useState<string | null>(null);
+  /** The last answer on the map, while a mission is open. */
+  const [moment, setMoment] = useState<MapMoment | null>(null);
+  /** Skills mastered by the answers of the mission being played: celebrated once, when it is finished. */
+  const [mastered, setMastered] = useState<string[]>([]);
   const [version, setVersion] = useState(0);
   const [guestId, setGuestId] = useState(() => readGuestId(storage));
   const [cameraCheck, setCameraCheck] = useState(
@@ -67,8 +72,11 @@ export function App() {
   );
   const onEvents = useCallback(
     (events: AttemptEvent[]) => {
-      if (!pack) return;
+      if (!pack || events.length === 0) return;
+      const before = queue.all(pack.id, events[0]!.profileId);
       queue.add(pack.id, events);
+      const gained = newlyMastered(before, [...before, ...events], pack.skills.map((s) => s.id));
+      if (gained.length > 0) setMastered((m) => [...new Set([...m, ...gained])]);
       setVersion((v) => v + 1);
     },
     [queue, pack],
@@ -100,7 +108,8 @@ export function App() {
   const startPlaying = (next: Play) => {
     setView3d(null); // questions on the map need the 2D map
     setSelected(null);
-    setReveal(null);
+    setMoment(null);
+    setMastered([]);
     setPlay(next);
   };
 
@@ -109,6 +118,8 @@ export function App() {
     setToken(null);
     setProfile(null);
     setPlay(null);
+    setMoment(null);
+    setMastered([]);
     setGuestId(rotateGuestId(storage));
   };
   const signOut = () => {
@@ -146,7 +157,7 @@ export function App() {
         </div>
         <div className="row">
           {PACKS.length > 1 && (
-            <select aria-label={locale === "sw" ? "Kifurushi cha masomo" : "Lesson pack"} value={pack.id} onChange={(e) => { setPackId(e.target.value); setPlay(null); setSelected(null); setView3d(null); }}>
+            <select aria-label={locale === "sw" ? "Kifurushi cha masomo" : "Lesson pack"} value={pack.id} onChange={(e) => { setPackId(e.target.value); setPlay(null); setMoment(null); setMastered([]); setSelected(null); setView3d(null); }}>
               {PACKS.map((p) => <option key={p.id} value={p.id}>{t(p.title, locale)} · Grade {p.grade}</option>)}
             </select>
           )}
@@ -193,7 +204,7 @@ export function App() {
                 onSelect={(featureId) => setView3d({ featureId })} />
             </Suspense>
           </ThreeBoundary> : <>
-          <KenyaMap pack={pack} locale={locale} revealId={reveal} onFeatureTap={onTap} />
+          <KenyaMap pack={pack} locale={locale} moment={moment} selectedId={play ? null : (selected?.id ?? null)} onFeatureTap={onTap} />
           {selected && !play && (
             <div className="fact">
               <strong>{t(selected.name, locale)}</strong>
@@ -219,9 +230,11 @@ export function App() {
               {...(token ? { checker: api.checkerFor(pack.id) } : {})}
               isSignInCurrent={() => session.current === signInScope}
               onEvents={onEvents}
-              onExit={() => { setPlay(null); setReveal(null); }}
+              onExit={() => { setPlay(null); setMoment(null); setMastered([]); }}
               registerTapHandler={(fn) => (tapHandler.current = fn)}
-              setReveal={setReveal}
+              showOnMap={setMoment}
+              showWholeMap={() => setMoment((m) => (m?.glide ? { ...m, glide: false } : m))}
+              mastered={mastered}
               doneNote={play.kind === "review" ? nextReviewNote(pack, events, today, locale) : null}
             />
           ) : (<>
@@ -258,7 +271,12 @@ export function App() {
             profile={profile}
             setProfile={session.guard((p: Profile | null) => {
               // A review's questions were chosen for one child: it closes when the child changes.
-              if (p?.id !== profile?.id && play?.kind === "review") { setPlay(null); setReveal(null); }
+              // So does anything on screen that one child earned or answered.
+              if (p?.id !== profile?.id) {
+                setMoment(null);
+                setMastered([]);
+                if (play?.kind === "review") setPlay(null);
+              }
               setProfile(p);
               setVersion((v) => v + 1);
             })}

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuniaLab motion demo</title>
+<style>
+:root{--bg:#f6f3ec;--panel:#fff;--ink:#1f2a1f;--muted:#5e6b5e;--line:#e2ddd0;--accent:#1f7a4d;--sea:#cfe6f2;--land:#ece6d6;--home:#d9e8c4;--border:#b9b19a;--water:#3b8fc4;--mountain:#8a5a2b;--good-bg:#e2f4e8;--good-ink:#155a36;--info-bg:#eaf1fb;--info-ink:#1d4b80;--practising:#b07a00;--gold:#e9a90c;
+  /* The motion tokens the app will use. */
+  --quick:140ms;--normal:260ms;--slow:700ms;--out:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--glide:cubic-bezier(.45,0,.15,1);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink)}
+@media(prefers-color-scheme:dark){:root{--bg:#141814;--panel:#1e241e;--ink:#e8efe8;--muted:#9fae9f;--line:#2f382f;--accent:#2f9a66;--sea:#17303f;--land:#2a2f26;--home:#34442a;--border:#5b6450;--good-bg:#173726;--good-ink:#a8e6c0;--info-bg:#182a40;--info-ink:#b5d3f5;--practising:#d99a1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);line-height:1.45}
+.app{max-width:1080px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:1.3rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,1fr);gap:16px;align-items:start}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.map-wrap{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--sea)}
+.map{display:block;width:100%;height:auto;transform-origin:0 0;transition:transform 900ms var(--glide)}
+.land{fill:var(--land);stroke:var(--border);stroke-width:.6}.land.home{fill:var(--home);stroke-width:1.2}
+.label{font-size:12px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
+.river{fill:none;stroke:var(--water);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+.river.flow{opacity:1;stroke-width:4.5;stroke-dasharray:1;stroke-dashoffset:1}
+.drop{fill:#fff;stroke:var(--water);stroke-width:3;opacity:0}
+.feature{cursor:pointer;outline:none}.feature .hit{fill:transparent}.feature:focus-visible .hit{stroke:var(--accent);stroke-width:2}
+.glyph{transform-box:fill-box;transform-origin:50% 100%}
+.ring{fill:none;stroke:var(--accent);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.g-mountain{fill:var(--mountain)}.g-lake{fill:var(--water)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:1.05rem;margin:0 0 6px}.muted{color:var(--muted);font-size:.92rem;margin:6px 0}
+.prompt{font-size:1.15rem;font-weight:600;margin:4px 0 10px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;min-height:44px;transition:transform var(--quick) var(--out),background-color var(--quick)}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.banner{border-radius:10px;padding:10px 12px;margin:0;display:flex;gap:10px;align-items:center;min-height:46px}
+.banner.good{background:var(--good-bg);color:var(--good-ink)}.banner.info{background:var(--info-bg);color:var(--info-ink)}.banner.idle{border:1px dashed var(--line);color:var(--muted)}
+.tick{flex:none;width:24px;height:24px}.tick path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.skill{display:flex;align-items:center;gap:14px}
+.badge{flex:none;width:64px;height:64px;overflow:visible}.badge .track{fill:none;stroke:var(--line);stroke-width:6}.badge .fill{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:.5;transform:rotate(-90deg);transform-origin:32px 32px}
+.badge .star{fill:var(--line);transform-origin:32px 32px}.badge .spark{fill:var(--gold);opacity:0;transform-origin:32px 32px}
+.status{font-weight:700;color:var(--practising)}.status.mastered{color:var(--accent)}
+label.toggle{display:flex;gap:8px;align-items:center;font-size:.95rem;min-height:44px;cursor:pointer}
+label.toggle input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>How DuniaLab could move</h1>
+  <p class="lead">A demo on the real map, not the app itself. Try each part, as often as you like.</p>
+  <div class="layout">
+    <div class="map-wrap">
+      <svg class="map" id="map" viewBox="0 0 640 720" role="group" aria-label="Map of Kenya">
+        <path class="land" d="M-20,137.7L-13.3,136.2L-4.3,135.4L-0.4,134.7L6.1,133.1L16.2,127.8L26.3,134.6L37.1,136L47.7,135.8L50.9,133.8L52.8,132.3L63.8,121.2L78.7,106L88.9,127.3L92.1,128.5L91.7,130.4L90.9,132.2L97.4,137.3L105.5,140L108.2,142.6L108.7,145.4L105.9,157.9L106.3,161.3L108.9,173.7L113.8,176.5L118.1,189.1L126.6,194.3L127.8,195.9L129.9,202L132.4,208.5L134.5,210.1L135.6,210.5L138.1,217.5L136.8,221.5L138.8,233.5L142,244.2L142.7,257L143,262.7L142.7,266.2L142,271L140.4,273.8L137.7,276.6L134.7,280.9L132.2,285.5L130.5,287.8L131.7,294.7L131.5,296.5L130.8,297.4L126.9,298.5L121.8,300.3L118.8,302.1L114.7,305.7L111.2,309.4L106.6,320.6L99,329.3L97.8,332.2L90.8,337.4L87.5,343.7L85.5,351.6L82.7,357.3L76.7,364.9L75.3,377.1L75.5,401.5L73.9,429.2L74.1,440.1L74.1,440.1L67.2,440.1L55.7,440.1L44.5,440.1L33.2,440.1L21.7,440.1L10.4,440.1L-1.1,440.1L-12.3,440.1L-20,440.1L-20,137.7Z"/>
+        <path class="land" d="M455.2,689.9L455.6,693.2L454.5,696.3L454.7,705.9L454.5,712.4L450.8,721.3L447.8,724.4L445.1,723.6L443,722.1L441.1,719.7L444.6,703.3L443,691.4L449.9,692.5ZM-20,440.1L-12.3,440.1L-1.1,440.1L10.4,440.1L21.7,440.1L33.2,440.1L44.5,440.1L55.7,440.1L67.2,440.1L74.1,440.1L79,440.1L83.6,442.5L88.6,445.3L102.5,453L116.1,460.5L129.6,468.2L143.2,475.8L156.8,483.4L170.6,491L184.1,498.6L197.7,506.3L211.3,513.8L224.8,521.5L238.6,529L252.3,536.7L265.8,544.3L279.4,551.9L293.2,559.5L306.8,567.2L313.2,570.8L314.1,572.3L315.3,579.3L316,583.6L315.7,587.4L312.1,593.9L310.9,597.4L310.9,599.7L311.8,600.6L314.8,601L317.6,602.5L318.5,603.7L320.6,608.6L323.1,611L328.9,615.2L338.5,622.3L348.4,629.4L358.3,636.4L368,643.5L377.8,650.7L387.7,657.7L397.4,664.8L407.3,671.9L412.2,675.3L414,676.2L412.9,681.7L407.7,694.7L407.6,700.2L405.4,706.7L403.7,710.9L398.5,729.2L394.2,736.2L392.8,740L-20,740Z"/>
+        <path class="land" d="M137,-20L137.7,-18.4L141.6,-11L143.2,1L146.2,6.3L149.4,12.8L154.7,18.7L160.4,23.3L161.4,24.5L149.6,36.1L136.5,49L121.3,64.1L104.6,80.5L91.7,93.3L78.7,106L78.7,106L63.8,121.2L52.8,132.3L50.9,133.8L47.7,135.8L37.1,136L26.3,134.6L16.2,127.8L6.1,133.1L-0.4,134.7L-4.3,135.4L-13.3,136.2L-20,137.7L-20,-20Z"/>
+        <path class="land" d="M660,363.2L637.2,387.3L632.1,392.1L627.5,396.6L621.3,405.2L617.1,408.6L605.6,423.1L598.5,430.8L590.2,438.2L587,443.5L584.5,449.5L581.7,453L574.6,467.4L568.2,477L561.7,484.4L561.7,484.4L562.2,479.2L561,476.5L555,468.7L543.7,454L535,443L526.2,431.7L526.2,422.6L526.2,395.7L526,341.9L525.8,287.9L525.6,234.1L525.6,207.1L525.3,196.1L526.2,194.3L536.4,184.4L549.5,171.3L567,146.4L576.4,132.9L584.3,121.6L586.3,118.1L593.2,111.4L606.1,107.3L614.4,106.6L642.2,101.5L646.4,99.4L648.9,97.1L651.2,91.7L656.5,84.1L660,81.6L660,363.2Z"/>
+        <path class="land home" d="M527.4,514.1L524.9,514.6L526.2,510.9L533.1,506.2L536.1,507.3L536.6,508.4L536.4,509.3L535.2,510.3ZM74.1,440.1L73.9,429.2L75.5,401.5L75.3,377.1L76.7,364.9L82.7,357.3L85.5,351.6L87.5,343.7L90.8,337.4L97.8,332.2L99,329.3L106.6,320.6L111.2,309.4L114.7,305.7L118.8,302.1L121.8,300.3L126.9,298.5L130.8,297.4L131.5,296.5L131.7,294.7L130.5,287.8L132.2,285.5L134.7,280.9L137.7,276.6L140.4,273.8L142,271L142.7,266.2L143,262.7L142.7,257L142,244.2L138.8,233.5L136.8,221.5L138.1,217.5L135.6,210.5L134.5,210.1L132.4,208.5L129.9,202L127.8,195.9L126.6,194.3L118.1,189.1L113.8,176.5L108.9,173.7L106.3,161.3L105.9,157.9L108.7,145.4L108.2,142.6L105.5,140L97.4,137.3L90.9,132.2L91.7,130.4L92.1,128.5L88.9,127.3L78.7,106L91.7,93.3L104.6,80.5L121.3,64.1L136.5,49L149.6,36.1L161.4,24.5L161.1,26.6L161.1,29.6L162.7,31.4L165,32.7L168.5,31.3L171.3,29.6L174.2,29.2L192,34L194.7,38.3L194.7,42.7L195.4,46L194,49.3L192.6,59.3L193.1,68.4L198.4,75.1L203,80.5L206.7,87.9L209.7,90.3L213.3,91.4L225.5,91.7L243.5,92.1L260.8,92.6L262.4,92.8L266.1,93.8L281.9,103.9L296.4,113.1L308.8,121.1L320.8,128.8L332.5,136.4L341.5,142.7L350.5,144.7L364.7,145.5L374.9,145.9L384.1,148.4L397.9,150.9L408,152.2L414.2,153.5L431.5,155.1L434.2,154.2L441.8,147.2L450.3,136L453.8,129.7L464.6,123.5L483.9,114.9L497.5,108.9L512.7,102.7L519.6,108L529,116.5L533.1,120.7L536.6,122.6L541.9,123.8L548.1,123.8L551.5,123.6L558.4,122.5L574.8,121.5L584.3,121.6L576.4,132.9L567,146.4L549.5,171.3L536.4,184.4L526.2,194.3L525.3,196.1L525.6,207.1L525.6,234.1L525.8,287.9L526,341.9L526.2,395.7L526.2,422.6L526.2,431.7L535,443L543.7,454L555,468.7L561,476.5L562.2,479.2L561.7,484.4L552.5,495.4L544.9,500.4L534.5,502.7L531.5,502.3L527.4,500.8L525.8,503.4L524.6,507.5L522.3,506.6L520.7,505.4L521.6,512.7L522.8,516.3L521.2,521.2L516.1,525.4L515.7,529L504.9,538.4L489.7,539.5L481.6,544.1L477.9,547.9L475.2,556.3L476.3,569.1L472,578.9L471.3,583.9L463.2,590.3L459.8,596.2L457.2,602.2L454.9,604.8L452.2,618.2L448.5,626.3L447.6,629.1L446.7,631.5L443.9,636.3L442.1,639.5L440.7,641.8L431.3,662.5L423.9,672L418.4,670.9L414.5,674.6L414,676.2L412.2,675.3L407.3,671.9L397.4,664.8L387.7,657.7L377.8,650.7L368,643.5L358.3,636.4L348.4,629.4L338.5,622.3L328.9,615.2L323.1,611L320.6,608.6L318.5,603.7L317.6,602.5L314.8,601L311.8,600.6L310.9,599.7L310.9,597.4L312.1,593.9L315.7,587.4L316,583.6L315.3,579.3L314.1,572.3L313.2,570.8L306.8,567.2L293.2,559.5L279.4,551.9L265.8,544.3L252.3,536.7L238.6,529L224.8,521.5L211.3,513.8L197.7,506.3L184.1,498.6L170.6,491L156.8,483.4L143.2,475.8L129.6,468.2L116.1,460.5L102.5,453L88.6,445.3L83.6,442.5L79,440.1Z"/>
+        <path class="land" d="M660,81.6L656.5,84.1L651.2,91.7L648.9,97.1L646.4,99.4L642.2,101.5L614.4,106.6L606.1,107.3L593.2,111.4L586.3,118.1L584.3,121.6L574.8,121.5L558.4,122.5L551.5,123.6L548.1,123.8L541.9,123.8L536.6,122.6L533.1,120.7L529,116.5L519.6,108L512.7,102.7L497.5,108.9L483.9,114.9L464.6,123.5L453.8,129.7L450.3,136L441.8,147.2L434.2,154.2L431.5,155.1L414.2,153.5L408,152.2L397.9,150.9L384.1,148.4L374.9,145.9L364.7,145.5L350.5,144.7L341.5,142.7L332.5,136.4L320.8,128.8L308.8,121.1L296.4,113.1L281.9,103.9L266.1,93.8L262.4,92.8L260.8,92.6L243.5,92.1L225.5,91.7L213.3,91.4L209.7,90.3L206.7,87.9L203,80.5L198.4,75.1L193.1,68.4L192.6,59.3L194,49.3L195.4,46L194.7,42.7L194.7,38.3L192,34L174.2,29.2L171.3,29.6L168.5,31.3L165,32.7L162.7,31.4L161.1,29.6L161.1,26.6L161.4,24.5L161.4,24.5L160.4,23.3L154.7,18.7L149.4,12.8L146.2,6.3L143.2,1L141.6,-11L137.7,-18.4L137,-20L660,-20Z"/>
+        <path class="river" d="M275.7,423.4L277.3,423.3L278.8,423.4L280.3,424.0L281.6,424.0L283.6,424.1L284.6,424.9L286.1,425.1L287.9,426.0L289.3,426.3L291.8,427.7L292.5,429.3L296.0,430.4L297.4,431.1L299.0,431.6L301.4,431.4L303.6,433.6L305.6,433.6L306.5,432.4L308.4,432.0L309.6,431.5L310.9,430.9L312.5,429.8L314.0,430.3L315.0,429.6L315.8,427.1L317.6,426.1L319.0,425.8L320.0,426.7L320.5,428.4L321.9,428.9L323.4,427.9L324.6,427.7L326.0,428.0L327.7,428.0L328.5,426.9L329.2,425.8L329.8,424.7L330.6,422.9L329.9,421.0L329.7,419.2L329.5,418.0L330.9,416.4L330.0,414.9L329.1,413.9L328.9,411.7L328.6,410.2L330.5,406.2L331.7,404.5L333.0,403.3L333.8,402.4L334.1,400.8L334.1,399.5L334.4,398.0L335.2,396.8L335.2,395.1L335.7,393.6L337.7,393.3L339.1,393.9L341.7,393.8L343.2,393.9L344.8,392.5L345.9,391.5L346.6,390.4L347.7,388.3L347.9,386.1L349.2,385.4L349.6,384.2L350.1,383.0L352.0,381.8L353.5,382.1L355.1,380.8L355.8,379.7L357.1,380.6L359.5,381.2L360.5,381.8L362.1,381.0L363.5,381.1L364.9,381.6L366.9,381.1L368.1,380.3L369.5,380.1L370.6,379.0L371.1,377.6L372.4,377.5L373.6,377.9L375.1,378.2L376.6,379.5L378.0,379.2L379.3,379.7L380.9,379.7L382.5,380.3L383.6,380.7L385.2,380.7L387.8,381.7L389.0,382.2L390.5,382.4L391.8,382.4L393.2,382.3L394.6,381.7L395.7,382.4L397.5,381.2L399.2,381.6L400.5,382.1L402.9,381.8L403.9,381.0L405.8,381.4L407.0,382.7L408.0,383.9L409.3,383.9L410.7,384.4L412.0,385.1L413.5,385.0L415.5,385.3L417.1,385.4L418.3,384.9L419.9,385.0L421.1,385.9L422.9,386.6L423.9,387.5L424.9,388.4L426.2,388.6L428.5,389.7L429.6,390.4L430.5,391.7L432.1,392.2L432.8,393.8L434.0,394.7L435.3,395.8L436.0,397.5L437.4,397.6L437.7,398.8L437.7,400.5L438.9,401.9L439.0,403.2L438.9,404.5L440.2,405.3L439.7,406.6L440.3,407.8L440.8,409.1L441.9,409.7L443.3,409.4L444.5,411.2L445.8,412.7L446.9,413.8L448.3,414.3L449.8,415.4L449.2,416.6L450.4,418.0L450.6,419.2L451.1,420.5L452.0,421.4L451.9,422.6L452.8,423.7L451.9,424.8L452.4,425.9L453.0,427.0L453.3,428.3L453.4,429.6L453.5,430.8L454.1,432.1L454.7,433.4L455.2,435.5L456.3,436.4L455.5,437.8L456.1,440.5L456.5,442.4L457.1,443.4L457.8,445.4L458.4,447.1L458.8,449.8L460.2,451.7L461.3,452.9L461.7,454.2L462.1,455.5L462.6,456.6L463.5,457.7L463.7,459.4L464.4,460.5L464.2,462.6L464.7,464.0L465.1,466.1L466.2,467.0L466.0,468.2L466.1,469.8L466.2,471.3L467.2,472.3L466.8,474.3L468.2,475.7L469.7,476.8L470.6,478.4L471.1,479.9L470.2,482.2L470.1,483.9L470.4,486.6L471.5,487.4L470.9,488.6L470.8,490.1L471.1,491.5L470.7,493.0L471.7,494.1L472.3,495.4L471.9,497.1L471.8,498.5L471.7,500.5L471.0,502.5L472.1,503.9L473.1,504.6L473.8,507.0L473.4,509.6L473.4,511.4L474.1,512.9L474.1,514.5L474.1,515.8L473.8,517.4L473.5,519.3L471.8,520.4L472.2,521.6L473.3,523.0L474.2,524.1L474.0,525.6L472.6,526.3L473.7,527.3L474.9,527.9L475.7,529.0L475.9,530.6L475.1,531.6L475.1,532.8L476.4,533.8L476.6,535.4L478.0,535.5L479.0,534.3L480.9,534.9L482.9,536.0L484.1,536.4L485.6,536.3L487.3,536.5L489.1,536.9L490.6,536.2L492.0,535.8L493.2,534.6L495.3,535.4L497.0,536.4L495.9,536.9L497.5,537.9"/>
+        <path class="river flow" id="flow" pathLength="1" d="M275.7,423.4L277.3,423.3L278.8,423.4L280.3,424.0L281.6,424.0L283.6,424.1L284.6,424.9L286.1,425.1L287.9,426.0L289.3,426.3L291.8,427.7L292.5,429.3L296.0,430.4L297.4,431.1L299.0,431.6L301.4,431.4L303.6,433.6L305.6,433.6L306.5,432.4L308.4,432.0L309.6,431.5L310.9,430.9L312.5,429.8L314.0,430.3L315.0,429.6L315.8,427.1L317.6,426.1L319.0,425.8L320.0,426.7L320.5,428.4L321.9,428.9L323.4,427.9L324.6,427.7L326.0,428.0L327.7,428.0L328.5,426.9L329.2,425.8L329.8,424.7L330.6,422.9L329.9,421.0L329.7,419.2L329.5,418.0L330.9,416.4L330.0,414.9L329.1,413.9L328.9,411.7L328.6,410.2L330.5,406.2L331.7,404.5L333.0,403.3L333.8,402.4L334.1,400.8L334.1,399.5L334.4,398.0L335.2,396.8L335.2,395.1L335.7,393.6L337.7,393.3L339.1,393.9L341.7,393.8L343.2,393.9L344.8,392.5L345.9,391.5L346.6,390.4L347.7,388.3L347.9,386.1L349.2,385.4L349.6,384.2L350.1,383.0L352.0,381.8L353.5,382.1L355.1,380.8L355.8,379.7L357.1,380.6L359.5,381.2L360.5,381.8L362.1,381.0L363.5,381.1L364.9,381.6L366.9,381.1L368.1,380.3L369.5,380.1L370.6,379.0L371.1,377.6L372.4,377.5L373.6,377.9L375.1,378.2L376.6,379.5L378.0,379.2L379.3,379.7L380.9,379.7L382.5,380.3L383.6,380.7L385.2,380.7L387.8,381.7L389.0,382.2L390.5,382.4L391.8,382.4L393.2,382.3L394.6,381.7L395.7,382.4L397.5,381.2L399.2,381.6L400.5,382.1L402.9,381.8L403.9,381.0L405.8,381.4L407.0,382.7L408.0,383.9L409.3,383.9L410.7,384.4L412.0,385.1L413.5,385.0L415.5,385.3L417.1,385.4L418.3,384.9L419.9,385.0L421.1,385.9L422.9,386.6L423.9,387.5L424.9,388.4L426.2,388.6L428.5,389.7L429.6,390.4L430.5,391.7L432.1,392.2L432.8,393.8L434.0,394.7L435.3,395.8L436.0,397.5L437.4,397.6L437.7,398.8L437.7,400.5L438.9,401.9L439.0,403.2L438.9,404.5L440.2,405.3L439.7,406.6L440.3,407.8L440.8,409.1L441.9,409.7L443.3,409.4L444.5,411.2L445.8,412.7L446.9,413.8L448.3,414.3L449.8,415.4L449.2,416.6L450.4,418.0L450.6,419.2L451.1,420.5L452.0,421.4L451.9,422.6L452.8,423.7L451.9,424.8L452.4,425.9L453.0,427.0L453.3,428.3L453.4,429.6L453.5,430.8L454.1,432.1L454.7,433.4L455.2,435.5L456.3,436.4L455.5,437.8L456.1,440.5L456.5,442.4L457.1,443.4L457.8,445.4L458.4,447.1L458.8,449.8L460.2,451.7L461.3,452.9L461.7,454.2L462.1,455.5L462.6,456.6L463.5,457.7L463.7,459.4L464.4,460.5L464.2,462.6L464.7,464.0L465.1,466.1L466.2,467.0L466.0,468.2L466.1,469.8L466.2,471.3L467.2,472.3L466.8,474.3L468.2,475.7L469.7,476.8L470.6,478.4L471.1,479.9L470.2,482.2L470.1,483.9L470.4,486.6L471.5,487.4L470.9,488.6L470.8,490.1L471.1,491.5L470.7,493.0L471.7,494.1L472.3,495.4L471.9,497.1L471.8,498.5L471.7,500.5L471.0,502.5L472.1,503.9L473.1,504.6L473.8,507.0L473.4,509.6L473.4,511.4L474.1,512.9L474.1,514.5L474.1,515.8L473.8,517.4L473.5,519.3L471.8,520.4L472.2,521.6L473.3,523.0L474.2,524.1L474.0,525.6L472.6,526.3L473.7,527.3L474.9,527.9L475.7,529.0L475.9,530.6L475.1,531.6L475.1,532.8L476.4,533.8L476.6,535.4L478.0,535.5L479.0,534.3L480.9,534.9L482.9,536.0L484.1,536.4L485.6,536.3L487.3,536.5L489.1,536.9L490.6,536.2L492.0,535.8L493.2,534.6L495.3,535.4L497.0,536.4L495.9,536.9L497.5,537.9"/>
+        <circle class="drop" id="drop" r="6"/>
+        <text class="label" x="483" y="387" text-anchor="middle">Tana River</text>
+        <g class="feature" data-id="mount-kenya" data-x="291.8" data-y="385.8" transform="translate(291.8,385.8)" role="button" tabindex="0" aria-label="Mount Kenya"><circle class="hit" r="24"/><circle class="ring" r="24"/><g class="glyph"><path d="M-11,8 L0,-11 L11,8 Z" class="g-mountain"/></g><text class="label" y="32" text-anchor="middle">Mount Kenya</text></g>
+        <g class="feature" data-id="mount-elgon" data-x="115.5" data-y="303.8" transform="translate(115.5,303.8)" role="button" tabindex="0" aria-label="Mount Elgon"><circle class="hit" r="24"/><circle class="ring" r="24"/><g class="glyph"><path d="M-11,8 L0,-11 L11,8 Z" class="g-mountain"/></g><text class="label" y="32" text-anchor="middle">Mount Elgon</text></g>
+        <g class="feature" data-id="kilimanjaro" data-x="294.8" data-y="572.1" transform="translate(294.8,572.1)" role="button" tabindex="0" aria-label="Mount Kilimanjaro (Tanzania)"><circle class="hit" r="24"/><circle class="ring" r="24"/><g class="glyph"><path d="M-11,8 L0,-11 L11,8 Z" class="g-mountain"/></g><text class="label" y="32" text-anchor="middle">Mount Kilimanjaro (Tanzania)</text></g>
+        <g class="feature" data-id="lake-victoria" data-x="73.9" data-y="414.4" transform="translate(73.9,414.4)" role="button" tabindex="0" aria-label="Lake Victoria"><circle class="hit" r="24"/><circle class="ring" r="24"/><g class="glyph"><ellipse rx="11" ry="8" class="g-lake"/></g><text class="label" y="32" text-anchor="middle">Lake Victoria</text></g>
+        <g class="feature" data-id="lake-turkana" data-x="214.5" data-y="145.8" transform="translate(214.5,145.8)" role="button" tabindex="0" aria-label="Lake Turkana"><circle class="hit" r="24"/><circle class="ring" r="24"/><g class="glyph"><ellipse rx="11" ry="8" class="g-lake"/></g><text class="label" y="32" text-anchor="middle">Lake Turkana</text></g>
+      </svg>
+    </div>
+    <div>
+      <section class="panel">
+        <h2>1. Every touch feels alive</h2>
+        <p class="prompt">Find and tap Mount Kenya.</p>
+        <p class="banner idle" id="answer" role="status">Tap a place on the map</p>
+        <p class="muted">Try a wrong place too. It is a gentle nudge, then the map shows the right one.</p>
+      </section>
+      <section class="panel">
+        <h2>2. The map tells the story</h2>
+        <p class="muted">The Tana draws itself along its real path, from its source to the Indian Ocean.</p>
+        <div class="row"><button class="primary" id="tana">Follow the Tana</button></div>
+      </section>
+      <section class="panel">
+        <h2>3. Real learning is the biggest moment</h2>
+        <div class="skill">
+          <svg class="badge" id="badge" viewBox="0 0 64 64" aria-hidden="true">
+            <g id="sparks"></g>
+            <circle class="track" cx="32" cy="32" r="27"/><circle class="fill" id="fill" pathLength="1" cx="32" cy="32" r="27"/>
+            <path class="star" id="star" d="M32 16l4.7 10.2 11.1 1.3-8.2 7.6 2.2 11-9.8-5.5-9.8 5.5 2.2-11-8.2-7.6 11.1-1.3z"/>
+          </svg>
+          <div><strong>Knows the mountains of Kenya</strong><br><span class="status" id="status" role="status">Practising</span></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="primary" id="master">Master this skill</button><button id="again">Start over</button></div>
+      </section>
+      <section class="panel">
+        <label class="toggle"><input type="checkbox" id="calm"> Calm mode: what children see if their phone is set to reduce motion</label>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const SPRING = "cubic-bezier(.34,1.56,.64,1)", OUT = "cubic-bezier(.2,.8,.2,1)", GLIDE = "cubic-bezier(.45,0,.15,1)";
+const calmBox = $("calm");
+calmBox.checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const calm = () => calmBox.checked;
+/** Play a movement; in calm mode jump straight to its end, so nothing is ever missing. */
+const play = (el, frames, options) => { const a = el.animate(frames, { fill: "forwards", ...options, ...(calm() ? { duration: 0, delay: 0 } : {}) }); return a; };
+const map = $("map"), W = 640, H = 720;
+let homeTimer;
+
+function glideTo(x, y, zoom, stay) {
+  clearTimeout(homeTimer);
+  if (calm()) { map.style.transform = ""; return; }
+  const k = map.clientWidth / W;
+  const clamp = (v, size) => Math.min(0, Math.max(size - size * zoom, v));
+  const tx = clamp((W / 2 - x * zoom) * k, W * k), ty = clamp((H / 2 - y * zoom) * k, H * k);
+  map.style.transform = `translate(${tx}px,${ty}px) scale(${zoom})`;
+  if (stay) homeTimer = setTimeout(goHome, stay);
+}
+const goHome = () => { clearTimeout(homeTimer); map.style.transform = ""; };
+
+function pulse(g, times = 1) {
+  if (calm()) { g.querySelector(".ring").style.opacity = 1; return; }
+  g.querySelector(".ring").animate([{ opacity: .9, transform: "scale(.4)" }, { opacity: 0, transform: "scale(1.7)" }], { duration: 700, iterations: times, easing: OUT });
+}
+const clearRings = () => document.querySelectorAll(".ring").forEach((r) => { r.style.opacity = ""; });
+const hop = (g) => { if (!calm()) g.querySelector(".glyph").animate([{ transform: "none" }, { transform: "translateY(-12px) scale(1.25,1.3)", offset: .45 }, { transform: "scale(1.2,.85)", offset: .75 }, { transform: "none" }], { duration: 620, easing: OUT }); };
+const wobble = (g) => { if (!calm()) g.querySelector(".glyph").animate([0, -3, 3, -2, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 340 }); };
+
+function say(tone, text) {
+  const b = $("answer");
+  b.className = `banner ${tone}`;
+  b.innerHTML = tone === "good" ? '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 13l5 5L20 6"/></svg>' : "";
+  const s = document.createElement("span"); s.textContent = text; b.append(s);
+  if (!calm()) b.animate([{ opacity: 0, transform: "translateY(8px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: SPRING });
+  const tick = b.querySelector("path");
+  if (tick) play(tick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 320, delay: 160, easing: OUT, fill: "both" });
+}
+
+const kenya = document.querySelector('[data-id="mount-kenya"]');
+const at = (g) => [Number(g.dataset.x), Number(g.dataset.y)];
+document.querySelectorAll(".feature").forEach((g) => {
+  const tap = () => {
+    clearRings();
+    if (g === kenya) { pulse(g); hop(g); say("good", "Yes! Mount Kenya is in the central highlands."); glideTo(...at(g), 2, 2300); }
+    else { goHome(); wobble(g); say("info", `That is ${g.getAttribute("aria-label")}. Mount Kenya is here, in the central highlands.`); setTimeout(() => { pulse(kenya, 2); glideTo(...at(kenya), 2, 2500); }, calm() ? 0 : 420); }
+  };
+  g.addEventListener("click", tap);
+  g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
+});
+
+let run = 0;
+$("tana").addEventListener("click", () => {
+  const mine = ++run, flow = $("flow"), drop = $("drop"), length = flow.getTotalLength();
+  goHome(); clearRings();
+  if (calm()) { flow.style.strokeDashoffset = 0; drop.style.opacity = 0; return; }
+  const start = performance.now(), ms = 4200;
+  const frame = (now) => {
+    if (mine !== run) return;
+    const p = Math.min(1, Math.max(0, now - start) / ms), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+    flow.style.strokeDashoffset = 1 - e;
+    const pt = flow.getPointAtLength(e * length);
+    drop.setAttribute("cx", pt.x); drop.setAttribute("cy", pt.y); drop.style.opacity = p < 1 ? 1 : 0;
+    if (p < 1) requestAnimationFrame(frame);
+    else drop.animate([{ opacity: 1, r: "6px" }, { opacity: 0, r: "26px" }], { duration: 700, easing: OUT });
+  };
+  requestAnimationFrame(frame);
+});
+
+const sparks = $("sparks");
+for (let i = 0; i < 10; i++) { const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"); c.setAttribute("class", "spark"); c.setAttribute("cx", 32); c.setAttribute("cy", 32); c.setAttribute("r", i % 2 ? 2.4 : 3.4); sparks.append(c); }
+let badge = [];
+const reset = () => { badge.forEach((a) => a.cancel()); badge = []; $("status").textContent = "Practising"; $("status").className = "status"; $("star").style.fill = ""; };
+$("again").addEventListener("click", reset);
+$("master").addEventListener("click", () => {
+  reset();
+  badge.push(play($("fill"), [{ strokeDashoffset: .5 }, { strokeDashoffset: 0 }], { duration: 800, easing: GLIDE }));
+  const finish = () => { $("star").style.fill = "var(--gold)"; $("status").textContent = "Mastered"; $("status").className = "status mastered"; };
+  if (calm()) return finish();
+  badge.push($("badge").animate([{ transform: "scale(1)" }, { transform: "scale(1.22)", offset: .5 }, { transform: "scale(1)" }], { duration: 520, delay: 760, easing: SPRING }));
+  const star = $("star").animate([{ transform: "scale(.4) rotate(-40deg)" }, { transform: "none" }], { duration: 520, delay: 760, easing: SPRING });
+  star.ready.then(() => setTimeout(() => { if (star.playState !== "idle") finish(); }, 760));
+  badge.push(star);
+  [...sparks.children].forEach((c, i) => { const a = i / 10 * 2 * Math.PI, x = Math.cos(a) * 46, y = Math.sin(a) * 46;
+    badge.push(c.animate([{ opacity: 1, transform: "translate(0,0) scale(1)" }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `translate(${x}px,${y}px) scale(.3)` }], { duration: 850, delay: 800, easing: OUT })); });
+});
+calmBox.addEventListener("change", () => { run++; goHome(); clearRings(); $("flow").style.strokeDashoffset = ""; $("drop").style.opacity = 0; reset(); });
+</script>
+</body>
+</html>

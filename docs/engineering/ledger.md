@@ -40,6 +40,10 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC10 | 2026-11-22 | `apps/web/test/three.test.ts` ("fetches nothing extra for a mountain patch") | Not a run failure: a review finding (CR94) | The test was written in the first review round (CR39) and asserted that a patch view needs no water outlines. `planScene` does use outlines in patch mode (it keeps water whose outline is in view), so the test encoded the bug. Evidence: `apps/web/src/three/plan.ts`, the lake and river filters apply to every non-overview mode | Replaced by the correct requirement: a patch view fetches both outline files; the code was fixed to match |
 | TC11 | 2026-11-22 | `tests/e2e/web/see-in-3d.e2e.test.ts` ("reports missing assets") | Timed out after the offline shell (ADR-0011) was added | The test simulates a missing 3D manifest with `page.route`. Since the service worker controls the page, 3D files are fetched by the worker, and Playwright's `page.route` does not see a worker's requests (Playwright documents this; `context.route` does in Chromium). The product behaviour under test (an alert and a way back to the map) was unchanged | Moved the interception to `context.route`; same 404, same assertions. Recorded in CLAUDE.md conventions |
 | TC12 | 2026-12-25 | `vitest.config.ts` (time limits of the `features` project) | Time-outs at Vitest's 5 s default on cold full runs, in DIFFERENT tests each time (21 and 22 Nov; 25 Dec: six files on one run, five other tests on the next) | Not the code: starting the API takes 0.4 s when measured alone, no assertion ever failed, and the following run passed 154/154 with nothing changed. The time goes on loading modules in 22 workers at once from a cold disk (71% of the slow run was imports) | The `features` project gets the limits the `e2e` project already had (30 s a test, 60 s a hook). No assertion changed; scenarios about speed (CR27, CR91) still assert their own times |
+| TC13 | 2026-12-25 | `tests/e2e/web/motion.e2e.test.ts` (river draws itself; new the same day) | 2 of about 10 runs: `expected 0.905879 to be less than 0.9` | The river is drawn over 4.2 s with a gentle start, so about 10% is drawn after 1 s, and `expect.poll` gives up after 1 s by default: the limit sat exactly on the value. The movement is as the brief's demo | The wait is 4 s. The condition is unchanged, and the next lines still require the river to be on its way and then whole |
+| TC14 | 2026-12-25 | `tests/e2e/web/session-boundary.e2e.test.ts` (positive control: a valid sign-in loads the child) | Once, not found within `expect.poll`'s default 1 s; passed in the runs before it | It is the first page of a cold browser and API, and the test is about what loads, not how fast. No product rule sets 1 s | The wait is 10 s. The assertions, including exactly one list request, are unchanged |
+| TC15 | 2026-12-25 | `tests/e2e/web/see-in-3d.e2e.test.ts` ("raises the mountain"; T9) | Timed out in the full run; alone, the "before" and "after" pictures were identical | Not the product, nor the motion work: the last commit, built and run through the same steps, gave identical pictures 2 times in 2. The rise (seconds) can finish while a software-rendered picture is being taken | Nothing loosened. The test holds the page's animation frames while it takes a picture, stops at the first ready frame, and now also requires the recorded heights only ever to rise, ending at full height. Sabotage then showed that a dead drag was never caught, because the "Map data" panel opened between the pictures: the comparison now starts after it opens |
+| TC16 | 2026-12-25 | `tools/geo` unit tests (time limit; seen in CR78's test) | One time-out at Vitest's 5 s default, with eight suites running at once | It copies a folder of generated files; 1.2 s alone, and the suite passed 101/101 alone with nothing changed. Same cause as TC12 | 30 s for this workspace, as the feature and E2E projects have. No assertion changed |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -64,6 +68,24 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2026-12-25 · Motion that teaches
+- **What and why:** Nothing in the 2D app moved. The founder approved `docs/briefs/motion.md` after trying
+  `docs/briefs/motion-demo.html`. Now touches respond, the map glides to an answer, rivers draw themselves along
+  their real path, and mastering a skill is celebrated once, when it is earned.
+- **Different from the brief:** the river line is written into the app by the BUILD, not fetched. It is always there
+  offline, playing still makes no request (an existing E2E demands that), and no validation code reaches the phone.
+- **Found by looking at the app, then tested first and fixed:** the map moved in on Mount Kenya while the next
+  question was "Which is the highest mountain in Kenya?"; the river's marker stood beside the real river; the
+  mastered colour was too dark in dark mode.
+- **Proven by:** feature `tests/features/web/motion-that-teaches.feature.test.ts`; unit `apps/web/test/motion.test.ts`;
+  E2E `tests/e2e/web/motion.e2e.test.ts` and `session-boundary.e2e.test.ts` (one child's celebration). Sabotaged and
+  caught: reduced motion ignored, map not returning when the child answers, real river unused, old mastery
+  celebrated again, a celebration carried to another child (first missed; the test was made stronger).
+- **Files:** `apps/web/src/{App.tsx,styles.css,virtual-packs.d.ts}`, `lib/{map-camera,mastery-moment,river-lines}.ts`,
+  `components/{KenyaMap,MissionPlayer,ProgressPanel,MasteryMoment,SkillBadge}.tsx`, `apps/web/vite.config.ts`.
+- **Tests changed after a failure:** TC13, TC14, TC15, TC16. **Findings closed:** T9.
+- **Open:** smoothness on a real budget phone is **not proven**; the language reviewer checks "Umebobea!".
 
 ### 2026-12-25 · Quick review: what a child learned comes back (P1)
 - **What and why:** The approved brief `docs/briefs/spaced-review.md`. Scheduling existed but no child saw it. A card

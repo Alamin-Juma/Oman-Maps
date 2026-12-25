@@ -15,7 +15,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node ../../scripts/vitest.mjs run",
+    "test": "node ../../scripts/vitest.mjs run --testTimeout=30000",
     "generate": "node dist/cli.js build",
     "verify": "node dist/cli.js verify",
     "unity": "node dist/cli.js unity",

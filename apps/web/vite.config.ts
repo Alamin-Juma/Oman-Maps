@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Assets3dManifest, validatePack, type ContentPack } from "@dunialab/content";
 import { selectPacks } from "./src/lib/pack-selection.js";
+import { riverLines, type RiverLines } from "./src/lib/river-lines.js";
 import { serviceWorkerSource, shellFiles, shellVersion } from "./src/lib/offline-shell.js";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
@@ -20,6 +21,7 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 /** The content packs to build with. DUNIALAB_PACKS_DIR overrides it, for tests only. */
 const PACKS_DIR = process.env.DUNIALAB_PACKS_DIR ?? join(repoRoot, "packages", "content", "packs");
 const VIRTUAL_PACKS = "virtual:dunialab-packs";
+const VIRTUAL_RIVERS = "virtual:dunialab-river-lines";
 /** Generated 3D assets. DUNIALAB_ASSETS_DIR overrides it, for tests only. */
 const ASSETS_DIR = process.env.DUNIALAB_ASSETS_DIR ?? join(repoRoot, "content-assets");
 
@@ -68,6 +70,33 @@ function validatedPacks(): Plugin {
       if (id !== resolved) return undefined;
       for (const file of await readdir(PACKS_DIR)) if (file.endsWith(".json")) this.addWatchFile(join(PACKS_DIR, file));
       return `export default ${JSON.stringify(selectPacks(await loadValidatedPacks(), { production, allowDraft }))};`;
+    },
+  };
+}
+
+/**
+ * The real river lines for the 2D map, a few kB per pack, for the offered packs only. A pack without a valid
+ * river file has none, and the map draws the pack's own simple path.
+ */
+function realRiverLines(): Plugin {
+  const resolved = `\0${VIRTUAL_RIVERS}`;
+  let production = false;
+  let allowDraft = false;
+  return {
+    name: "dunialab-river-lines",
+    configResolved(config) {
+      production = config.isProduction;
+      allowDraft = draftOptIn(config);
+    },
+    resolveId: (id) => (id === VIRTUAL_RIVERS ? resolved : undefined),
+    async load(id) {
+      if (id !== resolved) return undefined;
+      const lines: Record<string, RiverLines> = {};
+      for (const pack of selectPacks(await loadValidatedPacks(), { production, allowDraft }).packs) {
+        const file = await readFile(join(ASSETS_DIR, pack.id, "3d", "rivers.json"), "utf8").then(JSON.parse).catch(() => null);
+        lines[pack.id] = riverLines(file, pack);
+      }
+      return `export default ${JSON.stringify(lines)};`;
     },
   };
 }
@@ -167,7 +196,7 @@ function offlineShell(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), validatedPacks(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
+  plugins: [react(), validatedPacks(), realRiverLines(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
   server: { port: 5173, ...(phone ? { host: true } : {}) },
   build: { target: "es2022", sourcemap: true },
   test: { include: ["test/**/*.test.ts"] },

@@ -7,3 +7,9 @@ declare module "virtual:dunialab-packs" {
   const selection: PackSelection;
   export default selection;
 }
+
+/** Real river lines per offered pack id, decided by the build (vite.config.ts, lib/river-lines.ts). */
+declare module "virtual:dunialab-river-lines" {
+  const lines: Record<string, import("./lib/river-lines.js").RiverLines>;
+  export default lines;
+}

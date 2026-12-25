@@ -251,6 +251,8 @@ and the remaining external work has dates/owners. A holiday-delayed signature is
 
 **Lower-capacity week; spill into W8 if recordings or implementation are not ready.**
 - ~~Expose the existing spaced-review queue in the learner flow~~ **Done 25 December** (quick review card).
+- **Added and done 25 December:** motion that teaches on the 2D map ([brief](../briefs/motion.md)); still to be tried
+  on a real budget phone.
 - Add prerecorded EN/SW narration for approved explore facts and mission content, with replay,
   language switching, readable text and missing-audio states. Include audio in offline budgets.
 - Deliver the two take-home challenges and teacher-approved activity content for weekly reports.

@@ -274,6 +274,16 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   `TRUST_PROXY` (for example `1`) so the limits see each visitor's address, not the proxy's.
 - **An expired sign-in** signs the parent out with a message; a 401 at the sign-in form is just a wrong password.
 
+**Motion (25 Dec 2026; `docs/briefs/motion.md`)**
+- Every movement teaches or rewards, and nothing waits for one. All of it is CSS at the end of `styles.css`: rules
+  describe the end state and keyframes only lead up to it, so "reduce motion" switches movement off safely.
+- After an answer on the map, `KenyaMap` moves in on the place for 2.5 s, unless the next question is on the map or
+  its answer is that place (`glidesTo` in `lib/map-camera.ts`). Answering or tapping brings the whole map back.
+- Rivers follow the real traced line. The build thins `rivers.json` to a few kB per pack
+  (`virtual:dunialab-river-lines`); without a valid file the pack's own `path` is drawn.
+- "Mastered!" shows on the finished screen only for skills the answers just given have mastered (`newlyMastered`),
+  so recovery, a reload or another child never triggers it.
+
 **Quick review (25 Dec 2026; `docs/briefs/spaced-review.md`)**
 - When a skill is due, a "Quick review" card appears above the missions. It asks at most five questions, one per
   due skill, with topics mixed. Missions stay available. Everything works offline.

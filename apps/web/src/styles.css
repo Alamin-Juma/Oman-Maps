@@ -20,6 +20,14 @@
   --try-ink: #6b4a00;
   --mastered: #1f7a4d;
   --practising: #b07a00;
+  --gold: #e9a90c;
+  /* Motion (docs/briefs/motion.md) */
+  --quick: 140ms;
+  --normal: 260ms;
+  --slow: 700ms;
+  --out: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --glide: cubic-bezier(.45, 0, .15, 1);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   color: var(--ink);
 }
@@ -41,6 +49,8 @@
     --info-ink: #b5d3f5;
     --try-bg: #3a3014;
     --try-ink: #f3dc9a;
+    --mastered: #6fd39d;
+    --practising: #e0a52e;
   }
 }
 
@@ -141,3 +151,56 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .camera-view video[hidden] { display: none; }
 .camera-placeholder { font-size: 2.5rem; opacity: 0.45; }
 .ok { color: var(--accent); font-size: 0.9rem; margin: 4px 0 8px; font-weight: 600; }
+
+/*
+ * Motion that teaches (docs/briefs/motion.md). Every rule here describes the END state; movement only
+ * leads up to it ("from" keyframes). So the last block can switch all movement off and nothing is missing.
+ */
+button { transition: transform var(--quick) var(--out), background-color var(--quick); }
+button:active:not(:disabled) { transform: scale(.96); }
+
+.banner { display: flex; gap: 10px; align-items: center; animation: arrive var(--normal) var(--spring) backwards; }
+.tick { flex: none; width: 24px; height: 24px; }
+.tick path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 320ms var(--out) 160ms backwards; }
+
+.map { transform-origin: 0 0; transition: transform 900ms var(--glide); }
+.glyph { transform-box: fill-box; transform-origin: 50% 100%; }
+.ring { fill: none; stroke: var(--accent); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.feature.reveal .ring, .feature.picked .ring { animation: pulse var(--slow) var(--out); }
+.feature.hop .glyph { animation: hop 620ms var(--out); }
+.feature.wobble .glyph { animation: wobble 340ms; }
+.river-flow { fill: none; stroke: var(--water); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; pointer-events: none; animation: draw 4200ms ease-in-out backwards; }
+.river-drop { fill: #fff; stroke: var(--water); stroke-width: 3; opacity: 0; pointer-events: none; animation: travel 4200ms ease-in-out, stay 4200ms; }
+
+.badge { flex: none; width: 24px; height: 24px; overflow: visible; vertical-align: middle; }
+.badge .track, .badge .fill { fill: none; stroke: var(--line); stroke-width: 6; }
+.badge .fill { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: .5; }
+.badge .star { fill: var(--line); transform-origin: 32px 32px; }
+.badge .spark { fill: var(--gold); opacity: 0; }
+.badge.mastered .fill { stroke-dashoffset: 0; }
+.badge.mastered .star { fill: var(--gold); }
+.badge.earned { width: 64px; height: 64px; animation: swell 520ms var(--spring) 760ms; }
+.badge.earned .fill { animation: complete 800ms var(--glide) backwards; }
+.badge.earned .star { animation: star 520ms var(--spring) 760ms backwards; }
+.badge.earned .spark { animation: spark 850ms var(--out) 800ms; }
+.skill-name { display: flex; gap: 8px; align-items: center; }
+.mastery { margin: 16px 0; }
+.mastery h3 { color: var(--mastered); font-size: 1.3rem; }
+.mastery p { display: flex; gap: 24px; align-items: center; margin: 24px 12px 12px; }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes pulse { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes hop { 45% { transform: translateY(-12px) scale(1.25, 1.3); } 75% { transform: scale(1.2, .85); } }
+@keyframes wobble { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes stay { from, 92% { opacity: 1; } to { opacity: 0; } }
+@keyframes complete { from { stroke-dashoffset: .5; } }
+@keyframes swell { 50% { transform: scale(1.22); } }
+@keyframes star { from { fill: var(--line); transform: scale(.4) rotate(-40deg); } }
+@keyframes spark { from { opacity: 1; transform: translateY(26px); } 60% { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  button:active:not(:disabled) { transform: none; }
+}
