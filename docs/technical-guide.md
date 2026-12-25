@@ -274,6 +274,12 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   `TRUST_PROXY` (for example `1`) so the limits see each visitor's address, not the proxy's.
 - **An expired sign-in** signs the parent out with a message; a 401 at the sign-in form is just a wrong password.
 
+**Teacher review (25 Dec 2026)**
+- `npm run review:sheet` writes `review-packs/<pack>-<version>.html` and `.pdf` (generated, not committed).
+- After sign-off: make the corrections in the pack, run it again so the teacher confirms the new content code, then
+  set `review.status` to `"approved"` and `reviewedBy`. The code ignores `review`, so approving does not change it.
+- Answers are shuffled by the mission session each time a question is asked, so the order in a pack does not matter.
+
 **Motion (25 Dec 2026; `docs/briefs/motion.md`)**
 - Every movement teaches or rewards, and nothing waits for one. All of it is CSS at the end of `styles.css`: rules
   describe the end state and keyframes only lead up to it, so "reduce motion" switches movement off safely.

@@ -69,6 +69,20 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2026-12-25 · The teacher's review pack, and answers in a new order each time (P10)
+- **What and why:** No pack may reach children before a teacher approves it, and a teacher had nothing to read.
+  `npm run review:sheet` makes a printable page and PDF of a pack: every word in both languages, right answers
+  marked, room for corrections, a sign-off. A content code ties the signature to the exact lessons.
+  Reading it showed that the right answer was usually the first one (P10), so the session now shuffles answers.
+- **Proven by:** feature `tests/features/content/teacher-review-pack.feature.test.ts` (walks the pack, so nothing can be
+  missing) and `tests/features/mission/answers-are-shuffled.feature.test.ts` (tapping first scored twice as well as
+  guessing before the fix); unit `packages/content/test/review-sheet.test.ts`, `packages/mission/test/shuffle.test.ts`;
+  E2E `tests/e2e/tooling/review-sheet.e2e.test.ts`.
+- **Files:** `packages/content/src/{review-sheet,index}.ts`, `scripts/review-sheet.mjs`, `package.json`, `.gitignore`,
+  `packages/mission/src/session.ts`.
+- **Findings closed:** P10. **Tests changed after a failure:** none.
+- **Open:** a real teacher's review. Words that are part of the app itself, not of a lesson, are not on the sheet.
+
 ### 2026-12-25 · Motion that teaches
 - **What and why:** Nothing in the 2D app moved. The founder approved `docs/briefs/motion.md` after trying
   `docs/briefs/motion-demo.html`. Now touches respond, the map glides to an answer, rivers draw themselves along

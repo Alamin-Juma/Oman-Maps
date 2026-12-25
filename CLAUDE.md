@@ -120,6 +120,7 @@ npm run db:up                 # Postgres on :5433 (docker compose)
 npm run test:e2e              # E2E (spawns built API against Postgres); E2E_REQUIRE_DB=1 fails instead of skipping
 npm run typecheck             # all workspaces + the root tests (typecheck:tests)
 npm run validate:content      # validate content packs (scripts/validate-content.mjs)
+npm run review:sheet          # printable teacher review of every pack, in review-packs/ (not committed)
 npm run sync:unity-content    # copy APPROVED packs into Unity (--allow-drafts: local development only)
 npm run dev:api               # API on :3000
 npm run dev:web               # web on :5173

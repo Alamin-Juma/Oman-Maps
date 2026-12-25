@@ -8,6 +8,7 @@
  * Rules encoded here:
  *  - Tasks are played in order, one attempt each (the teacher's explanation is shown on a miss).
  *  - Explanation: at most ONE hint, then the multiple-choice follow-up.
+ *  - The answers to a choice are in a new order each time it is asked, so position never gives it away (P10).
  *  - Exactly one AttemptEvent per task resolution (+1 for a follow-up), queued locally.
  */
 import {
@@ -40,6 +41,8 @@ interface PlayOptions {
   now?: () => string;
   /** UUID generator. Injected for determinism in tests. */
   newId?: () => string;
+  /** Random number in [0, 1), for the order of the answers. Injected for determinism in tests. */
+  random?: () => number;
   /**
    * Longest wait for an online checker before the on-device rubric answers (findings register
    * CR27). A verdict that arrives later is ignored. Default {@link DEFAULT_CHECKER_TIMEOUT_MS}.
@@ -84,6 +87,8 @@ export class MissionSession {
   private phase: Phase = "task";
   private hint: Hint | null = null;
   private readonly queue: AttemptEvent[] = [];
+  /** Choices as shown in this session: the order is drawn once, so a redraw never moves an answer. */
+  private readonly shown = new Map<ChoiceTask, ChoiceTask>();
   /** The explanation check in progress, if any: one attempt at a time (findings register CR26). */
   private inFlight: Promise<{ feedback: ExplanationFeedback; hint: Hint | null }> | null = null;
 
@@ -98,14 +103,24 @@ export class MissionSession {
 
   state(): SessionState {
     const t = this.mission.tasks[this.index] ?? null;
+    const task = this.phase === "done" ? null : this.phase === "follow-up" && t?.type === "explain" ? t.followUp : t;
     return {
       mission: this.mission,
       phase: this.phase,
       index: this.index,
       total: this.mission.tasks.length,
-      task: this.phase === "done" ? null : this.phase === "follow-up" && t?.type === "explain" ? t.followUp : t,
+      task: task?.type === "choice" ? this.asShown(task) : task,
       hint: this.hint,
     };
+  }
+
+  private asShown(task: ChoiceTask): ChoiceTask {
+    let shown = this.shown.get(task);
+    if (!shown) {
+      shown = { ...task, options: shuffled(task.options, this.opts.random) };
+      this.shown.set(task, shown);
+    }
+    return shown;
   }
 
   /** Events recorded so far (copy). Persist these in the device's offline queue. */
@@ -213,6 +228,16 @@ export class MissionSession {
   }
 }
 
+/** A fair shuffle (Fisher-Yates) of a copy. */
+function shuffled<T>(items: readonly T[], random: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
 function sameSet(a: string[], b: string[]): boolean {
   const sa = new Set(a);
   return sa.size === new Set(b).size && b.every((x) => sa.has(x));
@@ -237,6 +262,7 @@ const withDefaults = (opts: PlayOptions): Required<PlayOptions> => ({
   profileId: opts.profileId,
   now: opts.now ?? (() => new Date().toISOString()),
   newId: opts.newId ?? uuid,
+  random: opts.random ?? Math.random,
   checkerTimeoutMs: opts.checkerTimeoutMs ?? DEFAULT_CHECKER_TIMEOUT_MS,
 });
 

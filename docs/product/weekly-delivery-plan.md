@@ -239,6 +239,7 @@ server history still needs connectivity; the UI must say so.
 
 **Lower-capacity week; final sign-off depends on reviewer availability.**
 - Review all six mission scripts, rubrics, translations and narration scripts against the curriculum.
+  **25 December:** the paper review pack is ready (`npm run review:sheet`); a teacher still has to do the review.
 - Prepare the two teacher-approved take-home Explorer challenges, including safe instructions and
   a modest completion/reflection flow. Do not add photos, location or free AI conversation.
 - Finalise A2 artwork, QR destination and map/scale consistency; obtain print proofs and quotations.
