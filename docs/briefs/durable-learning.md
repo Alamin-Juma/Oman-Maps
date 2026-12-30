@@ -1,5 +1,6 @@
 # Brief: durable learning on the web (two tabs, a new phone, offline reopening)
 
+**Test it by hand:** [09-progress-is-never-lost](../manual-tests/09-progress-is-never-lost.md).
 **For:** an agent or engineer building in this repo.
 **Status:** **approved by the founder, 22 November 2026** ("do the complete durable-learning"), with the
 recommended answers to the three questions below: A uses Web Locks; B recovers automatically with a visible

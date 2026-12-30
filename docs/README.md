@@ -8,7 +8,7 @@
 | [engineering/testing-workflow.md](engineering/testing-workflow.md) | The Feature → Unit → E2E rule |
 | [engineering/ledger.md](engineering/ledger.md) | Every change: what, why, the test files that prove it, and every test changed after a failure (with evidence) |
 | [engineering/findings-register.md](engineering/findings-register.md) | Every review finding with its status (fixed, declined, deferred), and the decisions waiting on the founder |
-| [manual-tests/](manual-tests/README.md) | Manual test guides, written after code review, and how to tell the kinds of "nothing on screen" apart |
+| [manual-tests/](manual-tests/README.md) | **Test the app by hand:** one step-by-step guide per feature, and how to tell the kinds of "nothing on screen" apart |
 | [product/product-definition.md](product/product-definition.md) | Product Definition & Validation: **the source of truth**, kept current (the `.docx` is the original, reference only) |
 | [product/DuniaLab — Feature Build List.md](product/DuniaLab%20—%20Feature%20Build%20List.md) | Founder's build list (22 Nov 2026): what the pilot needs now, what waits, what is never built |
 | [product/DuniaLab — AI Implementation Plan.md](product/DuniaLab%20—%20AI%20Implementation%20Plan.md) | How AI is built in: bounded explanation checking, contract, evaluation gates, cost, safety, roadmap |

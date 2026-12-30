@@ -82,6 +82,22 @@ describe.skipIf(!reachable || !!process.env.E2E_API_URL)("E2E (browser): a paren
     await opened.getByText(/expired or was already used/).waitFor();
   }, 90_000);
 
+  it("a link opened in the tab that asked for it leads back to signing in", async () => {
+    const email = await account();
+    const page = await phone();
+    await page.getByRole("button", { name: "Forgot your password?" }).click();
+    await page.getByLabel("Email").fill(email);
+    const from = api.output!().length;
+    await page.getByRole("button", { name: "Send me a link" }).click();
+    await expect.poll(() => /#reset=[\w-]+/.exec(api.output!().slice(from))?.[0], { timeout: 10_000 }).toBeTruthy();
+    await page.goto(`${web.url}${/#reset=[\w-]+/.exec(api.output!().slice(from))![0]}`); // same page: only the "#" part changes
+    await page.getByLabel("New password").fill(NEW);
+    await page.getByRole("button", { name: "Save password" }).click();
+    await page.getByRole("button", { name: "OK", exact: true }).click();
+    await signIn(page, email, NEW);
+    await inside(page);
+  }, 60_000);
+
   it("changing the password keeps this phone and ends the others; a wrong one changes nothing", async () => {
     const email = await account();
     const [here, other] = [await phone(email), await phone(email)];

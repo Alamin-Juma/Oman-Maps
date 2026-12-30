@@ -125,15 +125,24 @@ export function KenyaMap({ pack, locale, moment, selectedId, onFeatureTap }: Pro
               <circle r="24" className="ring" />
               <g className="glyph"><Glyph kind={f.kind} /></g>
             </g>
-            <text
-              x={f.kind === "coast" ? 16 : 0}
-              y={f.kind === "city" ? -10 : f.kind === "coast" ? 4 : 30}
-              textAnchor={f.kind === "coast" ? "start" : "middle"}
-              className="label"
-            >
-              {t(f.name, locale)}
-            </text>
           </g>
+        );
+      })}
+      {/* Names can be tapped too. They lie on top: a name the child can see wins over a neighbour's unseen touch circle. */}
+      {pack.features.map((f) => {
+        const [x, y] = places.get(f.id)!;
+        return (
+          <text
+            key={`${f.id}-name`}
+            x={x + (f.kind === "coast" ? 16 : 0)}
+            y={y + (f.kind === "city" ? -10 : f.kind === "coast" ? 4 : 30)}
+            textAnchor={f.kind === "coast" ? "start" : "middle"}
+            className="label"
+            aria-hidden="true"
+            onClick={() => onFeatureTap?.(f)}
+          >
+            {t(f.name, locale)}
+          </text>
         );
       })}
 

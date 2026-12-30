@@ -77,7 +77,7 @@ npm run test:e2e                  # API + Postgres + Chromium end-to-end
 
 # Run it
 npm run dev                       # everything: database (if Docker runs), API and web; -- --phone adds a phone
-npm run dev:api                   # API alone, on http://localhost:3000 (in-memory store unless DATABASE_URL is set)
+npm run dev:api                   # API alone, restarts when its code changes (`npm run dev` does not), on http://localhost:3000 (in-memory store unless DATABASE_URL is set)
 npm run dev:web                   # Web alone (no sign-in without the API), on http://localhost:5173
 ```
 

@@ -4,6 +4,9 @@
  *   npm run dev              on this computer
  *   npm run dev -- --phone   also for a phone on the same Wi-Fi (HTTPS)
  *
+ * The API does not restart when code changes: someone may be testing by hand. To work on API code, use
+ * `npm run dev:api` and `npm run dev:web` instead.
+ *
  * Ctrl+C stops the API and the web app. The database keeps running: `npm run db:down` stops it.
  */
 import { spawnSync } from "node:child_process";
@@ -24,7 +27,7 @@ console.log(`\n  ${plan.note}\n`);
 
 const { result } = concurrently(
   [
-    { name: "api", command: "npm run dev -w @dunialab/api", env: plan.env },
+    { name: "api", command: "npm run serve -w @dunialab/api", env: plan.env },
     { name: "web", command: `npm run ${phone ? "dev:phone" : "dev"} -w @dunialab/web`, env: { DUNIALAB_API_URL: apiUrl } },
   ],
   { cwd: root, killOthersOn: ["failure", "success"], prefixColors: ["blue", "green"] },

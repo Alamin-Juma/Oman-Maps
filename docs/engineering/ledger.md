@@ -73,6 +73,32 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2026-12-30 · Place names on the map can be tapped (A9)
+- **What and why:** only a place's symbol answered a tap; a child who tapped its name got nothing, or a neighbour. Names
+  now open their place, and are drawn last so an unseen touch circle cannot cover a name the child can see.
+- **Proven by:** feature `tests/features/web/tap-a-place-by-name.feature.test.ts` · unit: none, there is no new logic ·
+  E2E `tests/e2e/web/motion.e2e.test.ts` (start, middle and end of every name and every symbol, English and Kiswahili).
+  Both seen failing on the old code
+- **Files:** `apps/web/src/components/KenyaMap.tsx`, `apps/web/src/styles.css`, manual guides 01 and 02
+- **Findings closed:** A9
+- **Tests changed after a failure:** none that existed. While being written, the new feature test's stacking order was
+  reversed: names under symbols let the coast's touch circle take the end of "Mombasa"
+- **Docs updated:** register, manual guides
+- **Commit:** uncommitted
+
+### 2026-12-30 · A manual test guide for every feature, and two bugs found writing them (A7, A8)
+- **What and why:** the founder asked for step-by-step guides to test each feature by hand, and for this to be the
+  rule. Eleven guides in `docs/manual-tests/`, written from a scripted walk through the running app. The walk found
+  that `npm run dev` restarted the API under the tester (A7), and that a reset in the same tab did not lead back to
+  signing in (A8).
+- **Proven by:** feature `tests/features/tooling/manual-guides.feature.test.ts` (seen failing first) · unit: none, both
+  fixes are wiring · E2E `tests/e2e/tooling/one-command-dev`, `tests/e2e/web/parent-account` (both seen failing first)
+- **Files:** `docs/manual-tests/`, `scripts/dev.mjs`, `apps/api/package.json`, `apps/web/src/App.tsx`, briefs (links)
+- **Findings closed:** A7, A8. Opened: A9 (fixed the same day, above)
+- **Tests changed after a failure:** none
+- **Docs updated:** CLAUDE.md rule 5, testing workflow, technical guide, docs index, brief template, register
+- **Commit:** uncommitted
+
 ### 2026-12-25 · Parents can end sign-ins and replace a forgotten password (S4, D4, A2, A3, A5)
 - **What and why:** `docs/briefs/parent-accounts.md`, approved by the founder. A lost phone stayed signed in for 30 days
   and a forgotten password locked a parent out for good. Now: sign out on all phones, change password (ends the other

@@ -1,5 +1,6 @@
 # Brief: a gentle break, and carrying on from the same question
 
+**Test it by hand:** [05-breaks-and-carrying-on](../manual-tests/05-breaks-and-carrying-on.md).
 **For:** an agent or engineer building in this repo.
 **Status:** **approved by the founder, 25 December 2026**, with both recommended answers.
 **Branch:** `feat/3d-explorer`, already checked out. Do not create another, do not push.

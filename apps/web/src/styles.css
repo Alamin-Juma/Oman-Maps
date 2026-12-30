@@ -73,7 +73,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .land { fill: var(--land); stroke: var(--border); stroke-width: 0.6; }
 .land.home { fill: var(--home); stroke-width: 1.2; }
 .map-title { font-size: 20px; font-weight: 700; fill: var(--ink); }
-.label { font-size: 11px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; pointer-events: none; }
+.label { font-size: 11px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; cursor: pointer; }
 .feature { cursor: pointer; outline: none; }
 .feature .hit { fill: transparent; }
 .feature:hover .hit, .feature:focus .hit { fill: rgba(31, 122, 77, 0.15); }

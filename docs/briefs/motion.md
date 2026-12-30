@@ -1,5 +1,6 @@
 # Brief: motion that teaches
 
+**Test it by hand:** [04-motion](../manual-tests/04-motion.md).
 **For:** an engineer or agent building the web app (Tier C).
 **Status:** **approved by the founder, 25 December 2026**; built the same day (ledger).
 **Demo:** open [`motion-demo.html`](motion-demo.html) in a browser. It shows the feel, not the final code.

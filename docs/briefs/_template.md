@@ -60,6 +60,7 @@ Checkable items, including:
 - [ ] Positive controls on every "hidden from" or "refused" test
 - [ ] Database E2E run with `E2E_REQUIRE_DB=1`, not skipped
 - [ ] `npm run build`, `npm run typecheck` (includes the tests), `npm test`, `npm run test:e2e` all pass
+- [ ] Manual guide in `docs/manual-tests/`, every step walked in the running app, linked from this brief as `../manual-tests/NN-feature.md`
 - [ ] Every screen state renders truthfully (loading, failed, refused, empty, partial, truncated, not saved)
 - [ ] Architecture docs, `docs/technical-guide.md` and `docs/product/product-definition.md` updated if affected
 - [ ] Rollback: how to undo this safely (a flag, a revert, a data migration back)

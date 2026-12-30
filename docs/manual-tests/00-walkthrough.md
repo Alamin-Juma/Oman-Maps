@@ -16,9 +16,8 @@ npx playwright install chromium                 # only for the automated suite
 npm run dev                                     # database, API and web together: http://localhost:5173
 ```
 
-The Kenya pack is still a teacher **draft**, so the web app needs `VITE_ALLOW_DRAFT_CONTENT=true` to
-offer it. A **production** build without that setting must offer no lessons and say they are waiting
-for teacher approval (step 9 checks it). Stop both servers and `npm run db:down` when you finish.
+The Kenya pack is still a teacher **draft**. `npm run dev` offers it; a built app needs `VITE_ALLOW_DRAFT_CONTENT=true`. A **production** build without that setting must offer no lessons and say they are waiting
+for teacher approval (step 12 checks it). Stop both servers and `npm run db:down` when you finish.
 
 ## Steps
 

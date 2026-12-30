@@ -156,8 +156,9 @@ user-visible text. Check failed **before** empty: `items.length === 0` after a f
 
 ## Manual guides and the walkthrough
 
-Automated tests prove the pieces; a person proves the product. After code review (not before), each
-feature gets a guide in `docs/manual-tests/` from the template there. One standing walkthrough
+Automated tests prove the pieces; a person proves the product. Each feature ships with a guide in
+[`docs/manual-tests/`](../manual-tests/README.md), in the same change, written by walking every step in the
+running app. If review changes a screen, the guide changes with it. One standing walkthrough
 ([`docs/manual-tests/00-walkthrough.md`](../manual-tests/00-walkthrough.md)) carries one child from guest play to the parent's report and
 the 3D view; run it before every release and every demo.
 

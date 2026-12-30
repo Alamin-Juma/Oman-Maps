@@ -77,7 +77,9 @@ Schema changes always update `docs/architecture/data-model.md`.
   wrong, say so and stop on that part.
 - **Leave no server running**, and stop only the processes your task started. A stale server can imitate
   a permission or data bug; check for one before changing code.
-- **Manual guides are written after code review** (`docs/manual-tests/`), from what shipped, not from the brief.
+- **Every feature ships with a manual test guide in the same change** (`docs/manual-tests/NN-feature.md`): after
+  `npm run dev`, which screen to open, what to press, what should appear, in plain English. Walk every step in the
+  running app before writing it, link it from the feature's brief, and update it when a screen changes. Not done without it.
 
 ### 6. Every change is recorded, and the docs move with it
 Each piece of work, in the same change, before it is called done:
@@ -123,7 +125,7 @@ npm run validate:content      # validate content packs (scripts/validate-content
 npm run review:sheet          # printable teacher review of every pack, in review-packs/ (not committed)
 npm run sync:unity-content    # copy APPROVED packs into Unity (--allow-drafts: local development only)
 npm run dev                   # database (if Docker runs), API and web together; `-- --phone` for a phone on the Wi-Fi
-npm run dev:api               # API on :3000
+npm run dev:api               # API on :3000, restarts when API code changes (`npm run dev` does not)
 npm run dev:web               # web on :5173 (sign-in needs the API too)
 npm run dev:phone             # web over HTTPS on the LAN (real-phone camera testing)
 npm run geo:build              # generate 3D assets for every pack (first run downloads open geodata into .cache/geo)

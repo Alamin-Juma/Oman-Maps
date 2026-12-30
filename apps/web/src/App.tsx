@@ -52,6 +52,8 @@ export function App() {
   const [cameraCheck, setCameraCheck] = useState(
     () => new URLSearchParams(window.location.search).get("check") === "camera",
   );
+  /** Counts finished resets: each opens a fresh sign-in form. */
+  const [passwordResets, setPasswordResets] = useState(0);
   // A reset link was opened. It leaves the address bar at once, so it is not shared or kept in the history.
   const [resetToken, setResetToken] = useState(() => resetTokenIn(window.location.hash));
   useEffect(() => {
@@ -345,10 +347,10 @@ export function App() {
           <ProgressPanel pack={pack} events={events} locale={locale} />
           {sessionNotice && <p className="banner try" role="alert">{sessionNotice}</p>}
           {resetToken && (
-            <ResetPassword key={resetToken} api={api} token={resetToken} locale={locale} onChanged={() => { if (token) signOut(); }} onClose={() => setResetToken(null)} />
+            <ResetPassword key={resetToken} api={api} token={resetToken} locale={locale} onChanged={() => { if (token) signOut(); else setPasswordResets((n) => n + 1); }} onClose={() => setResetToken(null)} />
           )}
           <FamilyPanel
-            key={session.current}
+            key={`${session.current}:${passwordResets}`}
             api={api}
             queue={queue}
             pack={pack}

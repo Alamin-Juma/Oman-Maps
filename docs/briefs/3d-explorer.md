@@ -1,5 +1,6 @@
 # Brief: 3D Explorer — the map comes alive
 
+**Test it by hand:** [02-map-and-3d](../manual-tests/02-map-and-3d.md).
 **For:** an AI coding agent (Fable) working autonomously in this repo.
 **From:** the founder (product) and the previous engineering session.
 **Status:** Phases 0-2 implemented; Phase 3 is next. Review the viewer on a real phone before

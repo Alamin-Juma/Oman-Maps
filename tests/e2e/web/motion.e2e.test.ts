@@ -57,6 +57,32 @@ describe("E2E (browser): motion that teaches", () => {
     return { page, close: async () => { expect(errors).toEqual([]); await context.close(); } };
   }
 
+  it.each(["en", "sw"])("tapping any part of a place's name, or its symbol, opens that place (%s)", async (locale) => {
+    const { page, close } = await open({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 1400 }); // everything in view: closing a card must not scroll the map away
+    if (locale === "sw") await page.getByRole("button", { name: "language" }).click();
+    const names = await page.locator("svg.map .label").allTextContents();
+    expect(names.length).toBeGreaterThan(5);
+    const wrong: string[] = [];
+    const tap = async (x: number, y: number, name: string, part: string) => {
+      await page.mouse.click(x, y);
+      const got = await page.locator(".fact strong").innerText({ timeout: 1_000 }).catch(() => "nothing");
+      if (got !== name) wrong.push(`${name} (${part}) opened ${got}`);
+      if (got !== "nothing") await page.locator(".fact").getByRole("button", { name: "×" }).click();
+    };
+    for (const name of names) {
+      const words = (await page.locator("svg.map .label").nth(names.indexOf(name)).boundingBox())!;
+      const middle = words.y + words.height / 2;
+      await tap(words.x + 4, middle, name, "start of the name");
+      await tap(words.x + words.width / 2, middle, name, "middle of the name");
+      await tap(words.x + words.width - 4, middle, name, "end of the name");
+      const symbol = (await onMap(page, name).locator(".hit").boundingBox())!;
+      await tap(symbol.x + symbol.width / 2, symbol.y + symbol.height / 2, name, "symbol");
+    }
+    expect(wrong).toEqual([]);
+    await close();
+  }, 60_000);
+
   it("glides to the answer, comes back by itself, and never makes a quick child wait", async () => {
     const { page, close } = await open();
     const toMombasa = async (button: RegExp) => {

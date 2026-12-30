@@ -1,7 +1,9 @@
 /** E2E: `npm run dev` alone gives an app whose page can create an account (findings register A1). */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { utimesSync } from "node:fs";
 import { createServer } from "node:net";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { databaseReachable } from "../support/server.js";
@@ -34,5 +36,13 @@ describe.skipIf(!reachable)("E2E: one command starts the whole app", () => {
     };
     await expect.poll(register, { timeout: 90_000, interval: 1_000, message: "sign-up through the page" }).toBe(201);
     expect(output).toMatch(/kept in the local database/);
+
+    // Someone is testing by hand: the server must not restart under them, not even when a file is touched.
+    const now = new Date();
+    utimesSync(join(ROOT, "apps/api/dist/main.js"), now, now);
+    await new Promise((r) => setTimeout(r, 5_000));
+    expect(output).not.toMatch(/Restarting/);
+    expect(output.match(/DuniaLab API on/g)).toHaveLength(1);
+    expect(await register()).toBe(201);
   }, 120_000);
 });

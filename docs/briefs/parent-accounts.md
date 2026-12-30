@@ -1,5 +1,6 @@
 # Brief: parent accounts that can be recovered and switched off
 
+**Test it by hand:** [06-sign-up-and-sign-in](../manual-tests/06-sign-up-and-sign-in.md), [07-passwords-and-phones](../manual-tests/07-passwords-and-phones.md).
 **For:** the engineer or agent who builds it.
 **Status:** **approved by the founder, 25 December 2026**; steps 1 to 3 built the same day.
 

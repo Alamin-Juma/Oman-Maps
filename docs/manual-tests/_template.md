@@ -1,35 +1,34 @@
-# «NN» · «feature name» — manual test
+# «Feature»: how to test it by hand
 
-**What this proves, in one sentence:** «…»
-**Timebox:** «15» minutes. **Written after review of:** «commit or PR».
+**What this proves:** «one sentence, in words a parent would use».
+**Takes:** about «10» minutes. **Checked against the running app:** «date».
 
-## Setup
+## Start
 
-- Start: `npm run dev` (database, API and web together).
-- Open «URL». Use «browser»; for a second family use a second browser, not a tab.
-- Stop both servers when you finish.
+In a terminal in the project folder:
+
+```powershell
+npm run dev
+```
+
+Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new private window**. Docker Desktop must be open.
 
 ## Steps
 
-Each step says exactly where to click, what you should see (concretely enough to be wrong), and which
-bug it would catch.
+Say which screen, what to press, and the exact words that appear.
 
-| # | Do | You should see | Catches |
+| # | Do this | You should see | OK? |
 |---|---|---|---|
-| 1 | «Missions → "The map is broken!" → …» | «…» | «…» |
+| 1 | «Press **The map is broken!**» | «"1 / 4" and the first question» | ☐ |
 
-## Must NOT work
+Include at least one step with the server stopped or the internet off, if the feature uses them.
 
-What must be refused or must not happen matters more than the happy path.
+## Must not happen
 
-| # | Try | Expected refusal |
-|---|---|---|
+- «What must be refused, lost or leaked never»
 
-## Break it on purpose
+## Known, not a bug
 
-Stop the API (or switch the browser offline) and repeat the key steps. Every panel must still say
-something true: an error, an offline notice, or "not saved", never a misleading empty state.
+- «Deliberate behaviour, so nobody reports it»
 
-## Known and accepted (not bugs)
-
-Deliberate behaviours, so nobody files them as defects. Link the findings-register row for each.
+Something different? Note the step number, what you saw, and take a screenshot ([how to report](README.md#what-to-report)).

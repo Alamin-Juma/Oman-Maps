@@ -1,5 +1,6 @@
 # Brief: spaced review in the child's flow
 
+**Test it by hand:** [03-quick-review](../manual-tests/03-quick-review.md).
 **For:** an agent or engineer building in this repo.
 **Status:** **approved by the founder, 25 December 2026**, with the recommended answers to all three questions;
 built the same day (ledger).
