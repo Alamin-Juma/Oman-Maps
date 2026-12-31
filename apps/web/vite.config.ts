@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Assets3dManifest, validatePack, type ContentPack } from "@dunialab/content";
-import { selectPacks } from "./src/lib/pack-selection.js";
+import { deploymentProblem, selectPacks } from "./src/lib/pack-selection.js";
 import { riverLines, type RiverLines } from "./src/lib/river-lines.js";
 import { serviceWorkerSource, shellFiles, shellVersion } from "./src/lib/offline-shell.js";
 import react from "@vitejs/plugin-react";
@@ -64,6 +64,9 @@ function validatedPacks(): Plugin {
     configResolved(config) {
       production = config.isProduction;
       allowDraft = draftOptIn(config);
+      const env = { ...loadEnv(config.mode, config.envDir || config.root, "VITE_"), ...process.env };
+      const problem = config.command === "build" ? deploymentProblem({ servingChildren: env.VITE_SERVING_CHILDREN === "true", allowDraft, apiUrl: env.VITE_API_URL }) : null;
+      if (problem) throw new Error(problem);
     },
     resolveId: (id) => (id === VIRTUAL_PACKS ? resolved : undefined),
     async load(id) {

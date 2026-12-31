@@ -17,5 +17,6 @@ accepted ADR's decision. Supersede it with a new one and link both ways.
 | [0010](0010-web-terrain-rendering.md) | Phase 2 terrain: strided grids (replacing adaptive RTIN) and logarithmic depth | Accepted |
 | [0011](0011-web-offline-shell.md) | Web app reopens offline: a hand-written service worker; app shell precached, 3D cached on first view | Accepted |
 | [0012](0012-parent-sign-ins.md) | A server record for every parent sign-in; password reset links | Accepted |
+| [0013](0013-pictures-checked-on-the-phone.md) | A child's secret pictures are checked on the phone | Accepted |
 
 Template: copy [`_template.md`](_template.md).

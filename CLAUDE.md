@@ -142,6 +142,9 @@ docker compose --profile app up -d --build   # API image + Postgres; then E2E_AP
 - Production web builds offer approved packs only, and draft content is not even bundled; `VITE_ALLOW_DRAFT_CONTENT=true`
   is for rehearsals and tests. Test-only overrides: `DUNIALAB_PACKS_DIR`, `DUNIALAB_ASSETS_DIR`, `DUNIALAB_UNITY_PACKS_DIR`.
   Browser E2E builds set `NODE_ENV=production` (under Vitest it is `test`, which bundles React's dev mode).
+- A deployment for real children sets `SERVING_CHILDREN=true` (API) and `VITE_SERVING_CHILDREN=true` (web build): both then
+  refuse drafts and non-https addresses. See `docs/engineering/runbook.md` (also: restoring a backup without bringing deleted children back).
+- Destructive parent actions ask for the password through `PasswordConfirmation.require`; log ids, never names.
 - The sync batch limit is `SYNC_MAX_EVENTS` (`@dunialab/mastery`); never hard-code 500 anywhere.
 - Paid AI checks are rationed by `DEFAULT_RATE_LIMITS` (`aiChecksPerParent`, `aiConcurrentPerParent`,
   `aiChecksPerDeployment`); over any limit the child gets the local rubric, never an error.

@@ -28,6 +28,8 @@ export interface Profile {
   id: string;
   nickname: string;
   grade: number;
+  /** Changes when the child's secret pictures change. */
+  picturesTag: string;
 }
 
 export class ApiError extends Error {
@@ -39,13 +41,16 @@ export class ApiError extends Error {
   }
 }
 
+/** How long a child waits for an online check before the phone checks by itself (decision D9). */
+export const CHECK_WAIT_MS = 3_000;
+
 export class DuniaApi {
   constructor(
     private readonly baseUrl: string,
     private readonly getToken: () => string | null,
     private readonly fetchImpl: typeof fetch = (...a) => fetch(...a),
     /** A mission never waits on the network: a stalled check must fail fast to the local checker. */
-    private readonly checkTimeoutMs = 6000,
+    private readonly checkTimeoutMs = CHECK_WAIT_MS,
     /**
      * Called when the server says a sign-in is over (a 401 on a protected call), with the token the
      * failed request was sent with, so the app ends only that sign-in (lib/session.ts, CR10).
@@ -93,6 +98,12 @@ export class DuniaApi {
   changePassword = (currentPassword: string, newPassword: string) => this.call("POST", "/v1/auth/change-password", { currentPassword, newPassword });
   requestPasswordReset = (email: string, locale: Locale) => this.call("POST", "/v1/auth/password-reset", { email, locale });
   confirmPasswordReset = (token: string, newPassword: string) => this.call("POST", "/v1/auth/password-reset/confirm", { token, newPassword });
+  /** The password is typed again: a child holding the phone must not be able to do these. */
+  deleteAccount = (password: string) => this.call("POST", "/v1/auth/delete-account", { password });
+  deleteProfile = (profileId: string, password: string) => this.call("POST", `/v1/profiles/${encodeURIComponent(profileId)}/delete`, { password });
+  setPictures = (profileId: string, password: string, picturePin: string[]) => this.call<Profile>("POST", `/v1/profiles/${encodeURIComponent(profileId)}/pictures`, { password, picturePin });
+  checkPictures = (profileId: string, picturePin: string[]) => this.call<{ right: boolean }>("POST", `/v1/profiles/${encodeURIComponent(profileId)}/pictures/check`, { picturePin });
+  currentConsent = () => this.call<{ policyVersion: string; givenAt: string | null }>("GET", "/v1/consents/current");
   consent = (policyVersion: string) => this.call("POST", "/v1/consents", { policyVersion, accepted: true });
   profiles = () => this.call<Profile[]>("GET", "/v1/profiles");
   addProfile = (nickname: string, grade: number, picturePin: string[]) =>

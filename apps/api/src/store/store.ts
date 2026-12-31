@@ -40,6 +40,13 @@ export class EmailTakenError extends Error {
   }
 }
 
+/** The child was deleted, perhaps while the request was under way. */
+export class ProfileGoneError extends Error {
+  constructor() {
+    super("profile no longer exists");
+  }
+}
+
 export interface Store {
   readonly kind: "memory" | "postgres";
   createParent(email: string, passwordHash: string): Promise<Parent>;
@@ -66,11 +73,19 @@ export interface Store {
   usePasswordReset(tokenHash: string, newHash: string, now: Date): Promise<Parent | null>;
   addConsent(parentId: string, policyVersion: string, method: string): Promise<Consent>;
   hasConsent(parentId: string, policyVersion: string): Promise<boolean>;
+  /** When this version was first agreed to, or null. */
+  consentGivenAt(parentId: string, policyVersion: string): Promise<Date | null>;
   createProfile(parentId: string, p: { nickname: string; grade: number; pinHash: string }): Promise<ChildProfile>;
   listProfiles(parentId: string): Promise<ChildProfile[]>;
   /** Returns null when the profile does not exist OR belongs to another parent. */
   getProfile(parentId: string, profileId: string): Promise<ChildProfile | null>;
-  /** Idempotent by eventId. Returns how many were newly inserted. */
+  /** Sets new secret pictures. False when the child is not this parent's. */
+  setPictures(parentId: string, profileId: string, pinHash: string): Promise<boolean>;
+  /** Deletes the child and every answer. False when the child is not this parent's. */
+  deleteProfile(parentId: string, profileId: string): Promise<boolean>;
+  /** Deletes the account and everything that belongs to it. */
+  deleteParent(parentId: string): Promise<void>;
+  /** Idempotent by eventId. Returns how many were newly inserted. Throws ProfileGoneError when a child was deleted. */
   insertEvents(packId: string, events: AttemptEvent[]): Promise<number>;
   listEvents(profileId: string, packId: string): Promise<AttemptEvent[]>;
   close(): Promise<void>;

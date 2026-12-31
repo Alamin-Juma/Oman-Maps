@@ -7,7 +7,7 @@
 import type { Locale } from "@dunialab/content";
 import { ApiError } from "./api.js";
 
-export type AccountAction = "sign-in" | "create" | "change-password" | "ask-reset" | "use-reset" | "other";
+export type AccountAction = "sign-in" | "create" | "change-password" | "ask-reset" | "use-reset" | "confirm" | "other";
 
 /** The API's rule (`auth.controller.ts`); the API stays the authority. */
 export const MIN_PASSWORD_LENGTH = 10;
@@ -54,6 +54,8 @@ export function problemText(e: unknown, action: AccountAction, locale: Locale): 
       : `Check the email, and use a password of at least ${MIN_PASSWORD_LENGTH} characters.`;
   if (action === "change-password" && status === 403)
     return sw ? "Nenosiri la sasa si sahihi. Halijabadilishwa." : "The current password is not right. Nothing was changed.";
+  if (action === "confirm" && status === 403)
+    return sw ? "Nenosiri si sahihi. Hakuna kilichobadilishwa." : "That password is not right. Nothing was changed.";
   if (action === "ask-reset" && status === 501)
     return sw ? "Kuweka nenosiri jipya kwa barua pepe bado hakupatikani." : "Resetting a password by email is not available yet.";
   if (action === "use-reset" && (status === 410 || status === 400))

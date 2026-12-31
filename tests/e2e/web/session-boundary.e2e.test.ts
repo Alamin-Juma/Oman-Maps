@@ -15,10 +15,13 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { openChild } from "../support/children.js";
 import { call, databaseReachable, startApi, type RunningApi } from "../support/server.js";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../apps/web", import.meta.url));
 const reachable = await databaseReachable();
+const AMANI = ["lion", "mango", "drum"];
+const BARAKA = ["sun", "fish", "ball"];
 
 describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a shared phone", () => {
   let api: RunningApi;
@@ -33,8 +36,8 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     const reg = await call<{ token: string }>(api.url, "POST", "/v1/auth/register", { email: familyEmail, password: "a long enough password" });
     token = reg.body.token;
     await call(api.url, "POST", "/v1/consents", { policyVersion: "2026-11", accepted: true }, token);
-    await call(api.url, "POST", "/v1/profiles", { nickname: "Amani", grade: 5, picturePin: ["lion", "mango", "drum"] }, token);
-    await call(api.url, "POST", "/v1/profiles", { nickname: "Baraka", grade: 5, picturePin: ["sun", "fish", "ball"] }, token);
+    await call(api.url, "POST", "/v1/profiles", { nickname: "Amani", grade: 5, picturePin: AMANI }, token);
+    await call(api.url, "POST", "/v1/profiles", { nickname: "Baraka", grade: 5, picturePin: BARAKA }, token);
 
     outDir = mkdtempSync(join(tmpdir(), "dunialab-session-"));
     process.env.VITE_API_URL = api.url;
@@ -230,21 +233,21 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     expect(options.length).toBe(3);
 
     // Positive control: Amani's report shows for Amani.
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
     await page.getByRole("button", { name: "Weekly report" }).click();
     await expect.poll(() => page.locator(".report h4").textContent()).toMatch(/^Amani:/);
 
     // Switching child hides it.
-    await child.selectOption(baraka);
+    await openChild(page, baraka, BARAKA);
     await expect.poll(() => page.locator(".report").count()).toBe(0);
 
     // A late answer for Amani, arriving after the switch to Baraka, is not shown. Each step waits for
     // its condition, not a time (findings register CR98).
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
     holdNext = true;
     await page.getByRole("button", { name: "Weekly report" }).click();
     await expect.poll(() => holding).toBe(true); // Amani's report request is being held
-    await child.selectOption(baraka);
+    await openChild(page, baraka, BARAKA);
     await page.evaluate(observeResponseBody, `/profiles/${amani}/report`);
     const amaniAnswer = page.waitForResponse((r) => r.url().includes(`/profiles/${amani}/report`));
     release();
@@ -303,7 +306,7 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await expect.poll(() => childOption(page).count()).toBe(1);
     const amani = (await child.locator("option", { hasText: "Amani" }).getAttribute("value"))!;
     const baraka = (await child.locator("option", { hasText: "Baraka" }).getAttribute("value"))!;
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
 
     await page.getByRole("button", { name: /The map is broken!/ }).click();
     await page.getByRole("button", { name: "The title", exact: true }).click();
@@ -314,7 +317,7 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await expect.poll(() => checks).toBe(1);
 
     if (boundary === "child changed") {
-      await child.selectOption(baraka);
+      await openChild(page, baraka, BARAKA);
       await page.getByRole("button", { name: "The title", exact: true }).waitFor();
     }
     const lateAnswer = page.waitForResponse((r) => r.url().endsWith("/v1/explanations/check") && r.request().method() === "POST");
@@ -348,16 +351,16 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
       localStorage.setItem("dunialab.events.v1", JSON.stringify([{ packId: "ke.g5.sst.kenya-explorer", synced: true, event: { eventId: crypto.randomUUID(), profileId, skillId: "map.elements", taskId: "m1-t1-title", kind: "choice", correct: true, occurredAt, context: "mission" } }]));
     }, amani);
     const card = page.getByRole("region", { name: "Quick review" });
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
     await card.getByRole("button", { name: "Start review" }).click();
     await expect.poll(() => page.locator(".mission-head .progress").innerText()).toBe("1 / 1"); // positive control: it opened
 
-    await child.selectOption(baraka);
+    await openChild(page, baraka, BARAKA);
     await page.getByRole("heading", { name: "Missions" }).waitFor();
     expect(await page.locator(".mission-head").count()).toBe(0);
     expect(await card.count()).toBe(0);
 
-    await child.selectOption(amani); // still due for Amani, from the start
+    await openChild(page, amani, AMANI); // still due for Amani, from the start
     await expect.poll(() => card.count()).toBe(1);
     expect(await page.locator(".mission-head").count()).toBe(0);
     await close();
@@ -375,7 +378,7 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
       const event = (taskId: string, kind: string) => ({ packId: "ke.g5.sst.kenya-explorer", synced: true, event: { eventId: crypto.randomUUID(), profileId, skillId: "map.elements", taskId, kind, correct: true, occurredAt, context: "mission" } });
       localStorage.setItem("dunialab.events.v1", JSON.stringify([event("m1-t1-title", "choice"), event("m1-t4-explain", "explain")]));
     }, amani);
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
     const finishMission = async () => {
       for (const a of ["The title", "In the key", "The compass"]) await page.locator(".choices").getByRole("button", { name: a, exact: true }).click();
       await page.getByPlaceholder("Write your explanation...").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
@@ -388,7 +391,7 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await moment.waitFor(); // positive control: Amani earned it
 
     // The mission starts again for Baraka, who finishes it for the first time: practising, not mastered.
-    await child.selectOption(baraka);
+    await openChild(page, baraka, BARAKA);
     await expect.poll(() => moment.count()).toBe(0);
     await finishMission();
     expect(await moment.count()).toBe(0);
@@ -402,16 +405,16 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await expect.poll(() => childOption(page).count(), { timeout: 10_000 }).toBe(1);
     const amani = (await child.locator("option", { hasText: "Amani" }).getAttribute("value"))!;
     const baraka = (await child.locator("option", { hasText: "Baraka" }).getAttribute("value"))!;
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
     await page.getByRole("button", { name: /Compass quest/ }).click();
     await page.locator(".choices button").first().click();
     await page.getByRole("button", { name: /Exit/ }).click();
     const place = page.getByText("Carry on: question 2 of 4");
     await place.waitFor(); // positive control
 
-    await child.selectOption(baraka);
+    await openChild(page, baraka, BARAKA);
     await expect.poll(() => place.count()).toBe(0);
-    await child.selectOption(amani);
+    await openChild(page, amani, AMANI);
     await place.waitFor();
     await close();
   });

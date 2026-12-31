@@ -27,6 +27,8 @@ export default defineConfig({
           testTimeout: 30_000,
           hookTimeout: 60_000,
           fileParallelism: false,
+          // What appears is tested, not how fast: 1 s, the default, fails on a busy computer (ledger TC24).
+          expect: { poll: { timeout: 10_000 } },
         },
       },
     ],

@@ -1,0 +1,34 @@
+# Runbook: putting DuniaLab in front of children, and keeping it safe there
+
+For whoever deploys the API and the web app. Hosting is not chosen yet; these steps do not depend on it.
+
+## Settings for a deployment that serves children
+
+| Where | Setting | What it does |
+|---|---|---|
+| API | `NODE_ENV=production`, `SERVING_CHILDREN=true` | The API refuses to start if drafts are allowed (`ALLOW_DRAFT_CONTENT=true`) or `APP_URL` is not `https://` |
+| Web build | `VITE_SERVING_CHILDREN=true`, `VITE_API_URL=https://...` | The build stops if drafts are allowed or the API's address is missing or not `https://` |
+| API | `AI_TIMEOUT_MS` (default 2,500) | How long the server waits for the AI. The app waits 3 seconds, then uses the rubric on the phone |
+
+Rehearsals and demos leave both `SERVING_CHILDREN` settings out, and may then show drafts, clearly labelled.
+
+Several copies of the API can start together: the first one updates the database while the others wait.
+
+## Restoring a backup
+
+A backup still holds children who were deleted after it was made. **They must be deleted again before anyone can connect.**
+
+1. Keep the API stopped. Restore the backup.
+2. Collect the ids deleted since the backup's date from the API's log. Each deletion writes one line, with no names:
+   `deleted on request: child <id>` or `deleted on request: account <id>`.
+3. Delete them again. Everything a child or account owns goes with it:
+
+   ```sql
+   DELETE FROM child_profiles WHERE id IN ('<child id>', '...');
+   DELETE FROM parents WHERE id IN ('<account id>', '...');
+   ```
+
+4. Check that none is left (`SELECT count(*) ...` with the same lists must give 0). Then start the API.
+
+So the log must be kept at least as long as the oldest backup, and stored apart from the database. **Not rehearsed yet:** the
+rehearsal is in week 11 of the plan. How long backups are kept waits for hosting and counsel (D1).

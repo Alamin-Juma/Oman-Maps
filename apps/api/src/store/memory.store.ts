@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { AttemptEvent } from "@dunialab/mastery";
-import { EmailTakenError, type ChildProfile, type Consent, type Parent, type ParentSession, type Store } from "./store.js";
+import { EmailTakenError, ProfileGoneError, type ChildProfile, type Consent, type Parent, type ParentSession, type Store } from "./store.js";
 
 /** In-memory adapter for tests and local demos. Not for production. */
 export class InMemoryStore implements Store {
@@ -95,6 +95,31 @@ export class InMemoryStore implements Store {
     return this.consents.some((c) => c.parentId === parentId && c.policyVersion === policyVersion);
   }
 
+  async consentGivenAt(parentId: string, policyVersion: string) {
+    return this.consents.find((c) => c.parentId === parentId && c.policyVersion === policyVersion)?.givenAt ?? null;
+  }
+
+  async setPictures(parentId: string, profileId: string, pinHash: string) {
+    const p = await this.getProfile(parentId, profileId);
+    if (p) this.profiles.set(profileId, { ...p, pinHash });
+    return p !== null;
+  }
+
+  async deleteProfile(parentId: string, profileId: string) {
+    if (!(await this.getProfile(parentId, profileId))) return false;
+    this.profiles.delete(profileId);
+    for (const [id, e] of this.events) if (e.profileId === profileId) this.events.delete(id);
+    return true;
+  }
+
+  async deleteParent(parentId: string) {
+    for (const p of await this.listProfiles(parentId)) await this.deleteProfile(parentId, p.id);
+    this.consents = this.consents.filter((c) => c.parentId !== parentId);
+    this.endSessionsExcept(parentId, null);
+    this.cancelResets(parentId);
+    this.parents.delete(parentId);
+  }
+
   async createProfile(parentId: string, p: { nickname: string; grade: number; pinHash: string }) {
     const profile: ChildProfile = { id: randomUUID(), parentId, ...p, createdAt: new Date() };
     this.profiles.set(profile.id, profile);
@@ -112,6 +137,7 @@ export class InMemoryStore implements Store {
 
   async insertEvents(packId: string, events: AttemptEvent[]) {
     let inserted = 0;
+    if (events.some((e) => !this.profiles.has(e.profileId))) throw new ProfileGoneError();
     for (const e of events) {
       if (this.events.has(e.eventId)) continue;
       this.events.set(e.eventId, { ...e, packId });

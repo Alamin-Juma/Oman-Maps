@@ -156,6 +156,17 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .camera-placeholder { font-size: 2.5rem; opacity: 0.45; }
 .ok { color: var(--accent); font-size: 0.9rem; margin: 4px 0 8px; font-weight: 600; }
 
+/* Who is playing (docs/briefs/shared-phone.md) */
+.who { border-color: var(--accent); }
+.names { display: flex; flex-wrap: wrap; gap: 8px; }
+.names button { font-size: 1.1rem; flex: 1 1 120px; }
+.picture-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.picture { font-size: 2rem; line-height: 1; min-height: 64px; padding: 8px 0; }
+.picture.on { border-color: var(--accent); background: var(--good-bg); box-shadow: 0 0 0 2px var(--accent); }
+.who .link, .now-playing .link { min-height: 44px; padding: 4px 14px; }
+.now-playing { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 0 4px; }
+button.danger { background: #b3261e; color: #fff; border-color: #b3261e; font-weight: 600; }
+
 .break-card { border-color: var(--accent); }
 .break-card h2:focus { outline: none; }
 .unfinished { margin-bottom: 8px; }

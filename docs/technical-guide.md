@@ -29,7 +29,7 @@ with the child **explaining** what they learned, and a **mastery report** a pare
 - **Origin:** Oman Maps (2019, Unity + Vuforia) proved the moment of delight. It did not prove learning,
   return use or payment. Those three are what DuniaLab must prove in the pilot.
 - **Pilot gates** (from the product definition): ≥ 80% of phones run Tier B or better; ≥ 70% complete 3+ missions;
-  ≥ 50% return in week 3; ≥ +10 pts on a delayed test; ≥ 85% AI-teacher agreement; parents and schools pay.
+  ≥ 50% return in week 3; ≥ +10 pts on a delayed test; the AI's five gates (product definition); parents and schools pay.
 - **Source of truth:** [`docs/product/product-definition.md`](product/product-definition.md). Update it whenever a product decision changes; the `.docx` is the original, kept for reference only.
 
 **The session loop:** scan → explore → mission (3-5 tasks) → explain → feedback → spaced review → report.
@@ -144,7 +144,7 @@ then a physical-feature skill, and so on), which feels harder but improves long-
 ### The explanation step and the AI guardrails
 The explanation is what separates DuniaLab from AR toys, and it matches the competency-based assessment.
 1. The child writes 1-2 sentences (or taps words from a **word bank**).
-2. **Online** (only for parents who consented to the current policy; the client gives up after 6 s): the API redacts phone numbers, emails and links, then sends the **task, rubric, approved hints, exemplar, locale and answer** (never who the child is)
+2. **Online** (only for parents who consented to the current policy; the client gives up after 3 s and says "Checking..." meanwhile, D9): the API redacts phone numbers, emails and links, then sends the **task, rubric, approved hints, exemplar, locale and answer** (never who the child is)
    to Claude, constrained by **structured outputs** to `{verdict, criteriaMet, hintId, confidence, unsafe}`.
 3. `decideFeedback` turns that into exactly one of **accepted / one hint / multiple-choice follow-up**:
    low confidence, off-topic or unsafe never gets "accepted"; unknown ids are discarded; unsafe raises a teacher flag.
@@ -156,6 +156,13 @@ A pack is a JSON file: country, grade, subject, strand, sub-strands, skills (wit
 map features (coordinates, facts, narration keys), missions and tasks (choice, locate, explain), rubrics, hints,
 follow-ups, print target and **review status**. `npm run validate:content` checks the schema and cross-references,
 for example that every mission ends in an explanation and every skill can be mastered.
+
+### Several children on one phone (ADR-0013)
+`apps/web/src/lib/family.ts` keeps the children's names and a salted hash of each child's three pictures, so "Who is playing?"
+works offline. `App.tsx` decides who is playing; `FamilyPanel` only asks. Answers given with no name belong to the guest id:
+they become an only child's by themselves, and with two or more children the parent says whose they are.
+Deleting (`DeleteData.tsx`) always asks for the password, waits for the server, then removes this phone's copy
+(`EventQueue.removeLearner`, `removeRecords`, `Family.forget`). A sync that meets a deletion gets 404, never a crash.
 
 ### Data protection (Kenya)
 We store only: parent email + password hash, consent records, child **nickname + grade + picture-PIN hash**, and learning events.
@@ -334,7 +341,7 @@ CI: every run verifies sizes, fingerprints and budgets from the Git LFS pointers
   per parent, 1,000 per deployment per hour. Over any of them, and whenever the consent lookup fails, the
   child gets the device rubric's answer: never an error. A check the server stops waiting for is cancelled
   (`AiGrader.grade(input, { signal })`).
-- **A mission bounds its own wait** (`checkerTimeoutMs`, default 6 s, in `@dunialab/mission`), and a second
+- **A mission bounds its own wait** (`checkerTimeoutMs`; the web app sets `CHECK_WAIT_MS`, 3 s; the server stops first, `AI_TIMEOUT_MS`, 2.5 s), and a second
   press of "Check my answer" gets the first press's result.
 - **Sessions:** a late 401 for an older sign-in no longer signs out the newer one; a plain-text 401 still
   ends the session; Sign in and Create account send one request at a time.
@@ -404,7 +411,7 @@ Next, mapped to the product definition's 11-week build (mid-Nov 2026 to end of J
 1. **Week 1:** Test the 20 most common pilot-family phones (ARCore support, Tier B performance) and use the results to set the tier split.
 2. **Week 1-2:** Tier B spike: on-device recognition of the A2 map (OpenCV-based vs licensed SDK). This is the pitch demo.
 3. Unity: mission runner (port of `@dunialab/mission`), offline queue + sync client, 3D Kenya terrain, Addressables pack.
-4. **AI eval harness:** 50+ real, teacher-marked explanations per rubric; measure AI-teacher agreement (≥ 85%) and cost per check.
+4. **AI eval harness:** 50+ real, teacher-marked explanations per rubric; measure the five AI gates (product definition) and cost per check.
 5. Recorded English/Kiswahili narration; Localization tables.
 6. Teacher class view (basic class mastery table); parent report link by SMS/WhatsApp.
 7. Before any child uses it: DPIA, ODPC registration, lawyer review, account deletion + retention job, rate limiting.
@@ -416,7 +423,7 @@ Next, mapped to the product definition's 11-week build (mid-Nov 2026 to end of J
 - Hosting region and cross-border transfer safeguards for children's data (lawyer).
 - Confirmed Term 1 2027 dates.
 - Tier B recognition approach and its licence cost.
-- Real AI cost per explanation check; whether a smaller model holds ≥ 85% agreement (founder's decision, with eval data).
+- Real AI cost per explanation check; whether a smaller model passes the five gates (founder's decision, with eval data).
 
 ## 10. Glossary
 

@@ -214,7 +214,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
             </div>
           )}
           <button className="primary" disabled={busy || answer.trim().length === 0} onClick={explain}>
-            {busy ? "…" : locale === "sw" ? "Tuma" : "Check my answer"}
+            {busy ? (locale === "sw" ? "Inaangalia..." : "Checking...") : locale === "sw" ? "Tuma" : "Check my answer"}
           </button>
         </div>
       )}

@@ -52,3 +52,9 @@ export function savePlay(storage: KeyValueStorage, profileId: string, time: Play
   const others = readList(storage, PLAY, isPlay).filter((p) => p.profileId !== profileId && Math.abs(time.lastAt - p.lastAt) < PLAY_RULES.restMs);
   save(storage, PLAY, [...others, { ...time, profileId }]);
 }
+
+/** A learner's data is being deleted from this phone (decision D1). */
+export function removeRecords(storage: KeyValueStorage, profileId: string): void {
+  save(storage, PLACES, readList(storage, PLACES, isPlace).filter((p) => p.profileId !== profileId));
+  save(storage, PLAY, readList(storage, PLAY, isPlay).filter((p) => p.profileId !== profileId));
+}

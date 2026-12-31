@@ -9,17 +9,14 @@ import { ATTEMPT_LIMITER, CLOCK, CONFIG, MAILER, STORE } from "../tokens.js";
 import { Parent, ParentAuthGuard, type AuthedParent, type TokenPayload } from "./auth.guard.js";
 import type { Mailer } from "./mailer.js";
 import type { AttemptLimiter, LimitRule } from "./attempt-limiter.js";
+import { PasswordConfirmation, refuseIfLimited, type HeaderSink } from "./confirm-password.js";
 import { hashSecret, verifySecret } from "./password.js";
-
-/** The one thing used from the HTTP response: setting Retry-After. */
-interface HeaderSink {
-  setHeader(name: string, value: string): unknown;
-}
 
 const Email = z.string().email().max(254).transform((e) => e.trim().toLowerCase());
 const Password = z.string().min(10).max(200);
 const Credentials = z.object({ email: Email, password: Password }).strict();
 const PasswordChange = z.object({ currentPassword: z.string().min(1).max(200), newPassword: Password }).strict();
+const PasswordOnly = z.object({ password: z.string().min(1).max(200) }).strict();
 const ResetRequest = z.object({ email: Email, locale: z.enum(["en", "sw"]).default("en") }).strict();
 const ResetConfirm = z.object({ token: z.string().min(1).max(200), newPassword: Password }).strict();
 
@@ -37,6 +34,7 @@ export class AuthController {
     @Inject(ATTEMPT_LIMITER) private readonly limiter: AttemptLimiter,
     @Inject(MAILER) private readonly mailer: Mailer | null,
     @Inject(CLOCK) private readonly now: () => number,
+    @Inject(PasswordConfirmation) private readonly passwords: PasswordConfirmation,
   ) {}
 
   /** The only place a sign-in starts. Refused when the password changed while it was being checked. */
@@ -46,16 +44,8 @@ export class AuthController {
     return { token: await this.jwt.signAsync({ sub: parent.id, typ: "parent", sid: session.id } satisfies TokenPayload) };
   }
 
-  /**
-   * Refuse with 429 and a Retry-After header when any of the given limits is reached
-   * (findings register S9). Checked BEFORE any password work, so refusals stay cheap.
-   */
   private refuseIfLimited(res: HeaderSink, checks: [string, LimitRule][]) {
-    const wait = Math.max(0, ...checks.map(([key, rule]) => this.limiter.retryAfterSeconds(key, rule)));
-    if (wait > 0) {
-      res.setHeader("Retry-After", String(wait));
-      throw new HttpException("too many attempts; try again later", HttpStatus.TOO_MANY_REQUESTS);
-    }
+    refuseIfLimited(this.limiter, res, checks);
   }
 
   @Post("register")
@@ -116,18 +106,21 @@ export class AuthController {
   @UseGuards(ParentAuthGuard)
   async changePassword(@Body() body: unknown, @Parent() { parentId, sessionId }: AuthedParent, @Res({ passthrough: true }) res: HeaderSink) {
     const { currentPassword, newPassword } = parse(PasswordChange, body);
-    const limit = this.config.rateLimits.loginFailuresPerAccount;
-    const key = `change-password:${parentId}`;
-    this.refuseIfLimited(res, [[key, limit]]);
-    const parent = await this.store.findParentById(parentId);
-    // 403, not 401: the parent is signed in; only the password typed is wrong.
-    if (!parent || !(await verifySecret(currentPassword, parent.passwordHash))) {
-      this.limiter.record(key, limit);
-      throw new ForbiddenException();
-    }
+    const parent = await this.passwords.require(parentId, currentPassword, res);
     if (!(await this.store.changePassword(parentId, parent.passwordHash, await hashSecret(newPassword), sessionId))) throw new ForbiddenException();
-    this.limiter.clear(key);
     return { changed: true };
+  }
+
+  /** Everything the family owns goes with the account (decision D1). It cannot be undone. */
+  @Post("delete-account")
+  @HttpCode(200)
+  @UseGuards(ParentAuthGuard)
+  async deleteAccount(@Body() body: unknown, @Parent() { parentId }: AuthedParent, @Res({ passthrough: true }) res: HeaderSink) {
+    await this.passwords.require(parentId, parse(PasswordOnly, body).password, res);
+    await this.store.deleteParent(parentId);
+    // The id only, so a restored backup can be cleaned again (docs/engineering/runbook.md).
+    this.log.log(`deleted on request: account ${parentId}`);
+    return { deleted: true };
   }
 
   /** The answer never depends on whether the email has an account, and never waits for the email. */

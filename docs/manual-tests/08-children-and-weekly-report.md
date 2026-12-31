@@ -22,7 +22,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | 1 | As a guest, play **The map is broken!** to the end ([answers](01-missions.md)) | "Mission complete! 🎉" | ☐ |
 | 2 | In **Parent area** create an account with a new made-up email | The consent sentence, a nickname box and 12 pictures | ☐ |
 | 3 | Try to press **Add child** before filling anything in | The button does nothing | ☐ |
-| 4 | Tick the consent box, type `Amani`, choose three pictures and press **Add child** | "Amani (Grade 5)" is chosen, and **Sync now** shows a number: the guest's work now belongs to Amani | ☐ |
+| 4 | Tick the consent box, type `Amani`, choose three pictures and press **Add child** | "Playing: Amani" at the top, "Amani (Grade 5)" is chosen, and **Sync now** shows a number: the guest's work now belongs to Amani | ☐ |
 | 5 | Press **Sync now** | "Synced: ... new, 0 already saved", and the number becomes 0 | ☐ |
 | 6 | Press **Weekly report** | "Amani:" with this week's dates, "Active days: 1" and the skill as practising | ☐ |
 
@@ -33,7 +33,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | 7 | Press **Sign out** | My progress says "Not started" everywhere | ☐ |
 | 8 | Create a second account with another made-up email | An empty consent box and no children | ☐ |
 | 9 | Look for Amani anywhere on the page | Nothing: no name, no progress, no half-finished missions | ☐ |
-| 10 | Sign out, sign in to the first account and choose Amani | Amani's progress is back | ☐ |
+| 10 | Sign out, sign in to the first account, choose Amani and tap Amani's three pictures | Amani's progress is back | ☐ |
 
 ## Must not happen
 

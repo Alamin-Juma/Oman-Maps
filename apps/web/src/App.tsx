@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { awayFrom, breakDue, breakSuggested, resumeAt, reviewTasks, touched } from "@dunialab/mission";
-import { readPlace, readPlay, savePlace, savePlay } from "./lib/bookmarks.js";
+import { readPlace, readPlay, removeRecords, savePlace, savePlay } from "./lib/bookmarks.js";
 import { BreakCard } from "./components/BreakCard.js";
 import { childsToday, nextReviewNote } from "./lib/review.js";
 import type { MapMoment } from "./lib/map-camera.js";
@@ -14,6 +14,8 @@ import { ProgressPanel } from "./components/ProgressPanel.js";
 import { FamilyPanel } from "./components/FamilyPanel.js";
 import { CameraCheck } from "./components/CameraCheck.js";
 import { DuniaApi, type Profile } from "./lib/api.js";
+import { erasePhone, Family, shouldLock } from "./lib/family.js";
+import { WhoIsPlaying } from "./components/WhoIsPlaying.js";
 import { PACK_SELECTION, PACKS, t } from "./lib/packs.js";
 import { browserLocks, browserStorage, EventQueue } from "./lib/queue.js";
 import { readGuestId, rotateGuestId } from "./lib/guest.js";
@@ -40,6 +42,9 @@ export function App() {
   const [play, setPlay] = useState<Play | null>(null);
   const [token, setTokenState] = useState<string | null>(() => storage.getItem("dunialab.token"));
   const [profile, setProfile] = useState<Profile | null>(null);
+  /** The family's children on this phone, and the one whose pictures are being asked for. */
+  const family = useMemo(() => new Family(storage), []);
+  const [asking, setAsking] = useState<string | null>(null);
   const [selected, setSelected] = useState<Feature | null>(null);
   const [view3d, setView3d] = useState<{ featureId: string | null } | null>(null);
   const [device] = useState(device3d);
@@ -81,6 +86,8 @@ export function App() {
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const tokenRef = useRef(token);
   tokenRef.current = token;
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
   const expireSession = useRef<(failedToken: string | null) => void>(() => {});
   const setToken = (tk: string | null) => {
     setTokenState(tk);
@@ -130,6 +137,22 @@ export function App() {
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [player]);
+  const chooseChild = useRef<(child: Profile | null) => void>(() => {});
+  // After ten minutes out of sight, someone else may be holding the phone: ask again who is playing.
+  useEffect(() => {
+    if (!profile) return;
+    let hiddenAt: number | null = null;
+    const onSight = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        return;
+      }
+      if (shouldLock(hiddenAt, Date.now())) chooseChild.current(null);
+      hiddenAt = null;
+    };
+    document.addEventListener("visibilitychange", onSight);
+    return () => document.removeEventListener("visibilitychange", onSight);
+  }, [profile]);
   const isBreakDue = () => breakDue(readPlay(storage, player));
   const onBreak = (choice: "rest" | "continue") => {
     const time = readPlay(storage, player);
@@ -175,8 +198,38 @@ export function App() {
     setPlay(next);
   };
 
+  /** Everything on screen that one child earned or answered closes when the child changes. */
+  const showChild = (child: Profile | null) => {
+    setAsking(null);
+    if (child?.id !== profile?.id) {
+      setMoment(null);
+      setMastered([]);
+      setResting(false);
+      // A review's questions were chosen for one child. An open mission starts again for the next child, whose
+      // place is their own; with nobody chosen it closes, and the unfinished one is offered again later.
+      if (play?.kind === "review" || child === null) setPlay(null);
+    }
+    setProfile(child);
+    setVersion((v) => v + 1);
+  };
+  chooseChild.current = showChild; // for answers that arrive later: always the screen as it is now
+  const openChild = session.guard((child: Profile) => {
+    // Answers given before a name was chosen are this child's only when there is nobody else they could belong to.
+    if (family.children.length === 1) queue.adoptGuestEvents(guestId, child.id);
+    chooseChild.current(child);
+  });
+  const removeLearner = (id: string) => {
+    queue.removeLearner(id);
+    removeRecords(storage, id);
+    family.forget(id);
+    if (profileRef.current?.id === id) chooseChild.current(null);
+    setVersion((v) => v + 1);
+  };
+
   const endSession = () => {
     session.end();
+    family.clear();
+    setAsking(null);
     setToken(null);
     setProfile(null);
     setPlay(null);
@@ -281,6 +334,14 @@ export function App() {
         </div>
 
         <aside className="side">
+          {family.children.length > 0 && (asking !== null || (!profile && !play)) ? (
+            <WhoIsPlaying family={family} api={api} locale={locale} asking={asking} onAsk={setAsking} onOpened={openChild} />
+          ) : profile && !play && (
+            <p className="now-playing">
+              <span>{locale === "sw" ? "Anacheza" : "Playing"}: <strong>{profile.nickname}</strong></span>
+              <button className="link" onClick={() => showChild(null)}>{locale === "sw" ? "Badilisha mtoto" : "Switch child"}</button>
+            </p>
+          )}
           {cameraCheck && <CameraCheck locale={locale} onClose={() => setCameraCheck(false)} />}
           {play ? (
             <MissionPlayer
@@ -359,20 +420,25 @@ export function App() {
             setToken={session.guard((tk: string | null) => { setSessionNotice(null); setToken(tk); })}
             onSignOut={signOut}
             onProgressChanged={() => setVersion((v) => v + 1)}
+            family={family}
             guestId={guestId}
             profile={profile}
-            setProfile={session.guard((p: Profile | null) => {
-              // A review's questions were chosen for one child: it closes when the child changes.
-              // So does anything on screen that one child earned or answered.
-              if (p?.id !== profile?.id) {
-                setMoment(null);
-                setMastered([]);
-                setResting(false);
-                if (play?.kind === "review") setPlay(null);
-              }
-              setProfile(p);
+            asking={asking}
+            onAsk={(id) => (id === null ? showChild(null) : setAsking(id === profile?.id ? null : id))}
+            onChildren={session.guard((list: Profile[]) => {
+              family.update(list);
+              const now = list.find((p) => p.id === profileRef.current?.id);
+              if (profileRef.current && !now) chooseChild.current(null);
               setVersion((v) => v + 1);
             })}
+            onChildAdded={session.guard((child: Profile, pictures: string[]) => void family.remember(child.id, pictures).then(() => openChild(child)))}
+            onRemoveLearner={removeLearner}
+            onErasePhone={() => {
+              void queue.settled().then(() => {
+                erasePhone(window.localStorage);
+                window.location.reload();
+              });
+            }}
           />
         </aside>
       </main>

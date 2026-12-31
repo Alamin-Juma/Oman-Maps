@@ -264,6 +264,11 @@ export class EventQueue {
       .map((i) => i.event);
   }
 
+  /** How many answers are not on the server yet, in every pack: one learner's, or everyone's. */
+  waiting(profileId?: string): number {
+    return this.view().filter((i) => !i.synced && (profileId === undefined || i.event.profileId === profileId)).length;
+  }
+
   markSynced(eventIds: string[]) {
     const ids = new Set(eventIds);
     if (this.options.locks) return this.change((items) => items.map((i) => (ids.has(i.event.eventId) ? { ...i, synced: true } : i)));
@@ -271,6 +276,18 @@ export class EventQueue {
       this.read().map((i) => (ids.has(i.event.eventId) ? { ...i, synced: true } : i)),
       ids,
     );
+  }
+
+  /** Removes every answer of one learner from this phone, and any set-aside copy that may hold them (decision D1). */
+  removeLearner(profileId: string) {
+    const without: Change = (items) => items.filter((i) => i.event.profileId !== profileId);
+    if (this.options.locks) this.change(without);
+    else this.write(without(this.read()));
+    try {
+      this.storage.removeItem?.(DAMAGED_KEY);
+    } catch {
+      /* blocked storage: nothing was kept there either */
+    }
   }
 
   /**

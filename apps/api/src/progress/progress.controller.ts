@@ -14,7 +14,7 @@ import type { AppConfig } from "../config.js";
 import { parse } from "../common/zod.js";
 import { Parent, ParentAuthGuard, type AuthedParent } from "../auth/auth.guard.js";
 import type { ContentRegistry } from "../content/content-registry.js";
-import type { Store } from "../store/store.js";
+import { ProfileGoneError, type Store } from "../store/store.js";
 import { CONFIG, CONTENT, STORE } from "../tokens.js";
 import { pageOfEvents } from "./event-pages.js";
 
@@ -99,7 +99,9 @@ export class ProgressController {
       });
     }
 
-    const accepted = await this.store.insertEvents(input.packId, input.events);
+    const accepted = await this.store.insertEvents(input.packId, input.events).catch((err: unknown) => {
+      throw err instanceof ProfileGoneError ? new NotFoundException("profile not found") : err;
+    });
     const all = await this.store.listEvents(input.profileId, input.packId);
     const states = computeSkillStates(all, this.rules, loaded.skillIds);
     return {

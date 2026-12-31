@@ -37,3 +37,11 @@ export function selectPacks(all: readonly ContentPack[], options: PackSelectionO
   packs.sort((a, b) => a.grade - b.grade || a.id.localeCompare(b.id, "en"));
   return { packs, withheld, showingDrafts: packs.some((p) => p.review.status !== "approved") };
 }
+
+/** Why a web build marked `VITE_SERVING_CHILDREN=true` must stop, or null (decision D8, finding A4). */
+export function deploymentProblem(build: { servingChildren: boolean; allowDraft: boolean; apiUrl: string | undefined }): string | null {
+  if (!build.servingChildren) return null;
+  if (build.allowDraft) return "VITE_ALLOW_DRAFT_CONTENT=true is refused with VITE_SERVING_CHILDREN=true: children only get teacher-approved lessons.";
+  if (!build.apiUrl?.startsWith("https://")) return "VITE_SERVING_CHILDREN=true needs VITE_API_URL to be the API's https address.";
+  return null;
+}

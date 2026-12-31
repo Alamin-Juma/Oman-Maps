@@ -8,7 +8,7 @@
 - *"AI service: a hosted LLM behind our own API, given only the approved rubric and the mission. Output limited to one of a fixed set of feedback types. No free conversation."*
 - *"Below the threshold the child gets a multiple-choice follow-up instead."*
 - *"A single privacy incident with children would end the company."*
-- Pilot gate: ≥ 85% AI-teacher agreement on explanations.
+- Pilot gate: ≥ 85% AI-teacher agreement on explanations. **Replaced on 1 January 2027 (D12)** by the five gates in the product definition.
 
 ## Decision
 

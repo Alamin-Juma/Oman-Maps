@@ -9,7 +9,7 @@ Nov 7, 2026 · last updated 19 November 2026
 > **Companion documents (22 November 2026):** [Feature Build List](DuniaLab%20—%20Feature%20Build%20List.md) and
 > [AI Implementation Plan](DuniaLab%20—%20AI%20Implementation%20Plan.md). Where they differ from this document, this
 > document still holds until the founder decides: the build list moves the Journey of the Tana and Slice the land
-> into the pilot MVP (decision D11), and the AI plan replaces the single 85% AI gate with five gates (D12). See the
+> into the pilot MVP (decision D11, still open). The AI plan's five gates (D12) were accepted on 1 January 2027 and are in the metrics table below. See the
 > weekly plan, section 4a.
 
 ## Executive summary
@@ -300,7 +300,7 @@ All three tiers share one mission and mastery layer, so learning results are com
 
 - **Fixed rules decide mastery.** The AI result is one input, with a confidence threshold. Below the threshold the child gets a multiple-choice follow-up instead.
 - **Progress is recorded offline first.** Events queue on the device and sync when a connection appears; nothing in a mission waits on the network.
-- **The app is built for a shared phone.** Several child profiles live on the parent's phone, each opened with a simple picture PIN, never with the child's personal details.
+- **The app is built for a shared phone.** Several child profiles live on the parent's phone, each opened with three secret pictures, checked on the phone so it works offline, never with the child's personal details. The pictures keep siblings apart; they are not protection against someone who controls the phone.
 - **The app is kept small.** Target under 60 MB for the base app, plus one content pack.
 - **No camera images leave the phone.** Map recognition runs on the device.
 
@@ -315,7 +315,7 @@ DuniaLab collects as little as possible: a parent account, a nickname and grade 
 | Minimum data | Nickname, grade, school (optional) and learning events only. No photos, no location, no stored voice recordings | Data minimisation |
 | Registration | Register with the Office of the Data Protection Commissioner as a data controller before the pilot | The guidance has a section on registering with the Commissioner |
 | Impact assessment | A written data protection impact assessment before any child uses the product | High-risk processing of children's data |
-| Security | Encryption in transit and at rest, role-based access, audit logs, deletion when a parent asks and on a fixed retention schedule | Data Protection Act 2019 |
+| Security | Encryption in transit and at rest, role-based access, audit logs. A parent deletes one child or the whole account in the app, at once, with their password. Deletion after a period without use is still to come: the period needs a lawyer, the reminder an email service | Data Protection Act 2019 |
 | AI scope | The model sees only the mission, the rubric and the child's short answer. Its output is limited to a fixed set of feedback types. No free conversation | Product rule |
 | AI quality | Every rubric is tested against 50 or more real explanations written by children, marked by a teacher, before launch. Mismatches are reviewed every week during the pilot | Product rule |
 | Commercial use | No advertising, no selling of data, no use of children's data to train a model without separate, explicit consent | Product rule; supports the concerns raised by civil society about commercial use of children's data ([Amnesty Kenya](https://www.amnestykenya.org/amnesty-international-kenya-and-5rights-foundation-comments-the-draft-guidance-note-for-processing-childrens-data/)) |
@@ -378,8 +378,12 @@ The pilot ends with one decision: scale, fix, or stop. Each metric has a target 
 | Does it run? | Share of pilot phones able to run Tier B or better | ≥ 80% | 60–79% | < 60% |
 | Do children engage? | Learners completing 3 or more missions | ≥ 70% | 40–69% | < 40% |
 | Does it survive the novelty? | Learners active again in week 3 without being pushed | ≥ 50% | 25–49% | < 25% |
-| Do children learn? | Delayed-test gain compared with comparison classes | ≥ +10 percentage points | +3 to +9 points | No difference |
-| Does the AI mark fairly? | Agreement between the AI and a teacher on explanations | ≥ 85% | 70–84% | < 70% |
+| Do children learn? | Delayed-test gain compared with comparison classes | ≥ +10 percentage points | +3 to under +10 points | Under +3 points, including no difference or a loss |
+| Does the AI mark fairly? | Agreement between the AI and the teachers' agreed mark (kappa), as a share of the agreement between two teachers | ≥ 90% | 75–89% | < 75% |
+| | The AI says "understood" when the teachers say not | ≤ 5% | 6–10% | > 10% |
+| | Language gap: Kiswahili or mixed answers compared with English | Within 5 points | 6–10 points | > 10 points |
+| | The AI names the same misconception as the teachers | ≥ 75% | 60–74% | < 60% |
+| | Answers the AI is unsure about | ≤ 20% | 21–35% | > 35% |
 | Do teachers want it? | Pilot teachers asking for the next module | ≥ 3 of 4 | 2 of 4 | ≤ 1 of 4 |
 | Will parents pay? | Treatment-group parents who pay KES 249 for month 2 | ≥ 20% | 8–19% | < 8% |
 | Will schools pay? | Pilot or nearby schools signing a paid Term 2 licence | ≥ 2 | 1 | 0 |
@@ -415,7 +419,7 @@ The biggest risk is not technical. It is that children love the first session an
 2. The mission loop beats normal teaching on a delayed test.
 3. A private school pays per seat.
 4. Most pilot phones run Tier B.
-5. The AI agrees with teachers on 85% or more of explanations.
+5. The AI agrees with teachers almost as well as teachers agree with each other (90% or more of it).
 6. Parents pay KES 249 a month.
 
 ## Next 30 days and open questions

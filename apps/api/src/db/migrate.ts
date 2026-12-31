@@ -6,9 +6,15 @@ import pg from "pg";
 
 export const MIGRATIONS_DIR = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
+/** Any fixed number, the same in every process. */
+const MIGRATION_LOCK = 70_427_001;
+
 export async function runMigrations(databaseUrl: string): Promise<void> {
+  // One connection: the lock belongs to it, and is released with it even if this process stops half-way.
   const pool = new pg.Pool({ connectionString: databaseUrl, max: 1 });
   try {
+    // Processes starting together take turns; the later ones find nothing left to do (finding A6).
+    await pool.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
     await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS_DIR });
   } finally {
     await pool.end();

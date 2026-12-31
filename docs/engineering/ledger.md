@@ -48,6 +48,10 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC18 | 2026-12-25 | `tests/e2e/web/two-tabs.e2e.test.ts` (a tab closed in the middle of its saves) | "The map is broken!" matched two buttons | The first tab answers one question and closes, so the second tab rightly offers "Carry on" and "Start again" (approved brief, as TC17) | Both tests start the mission from its first question with whichever button is there. The checks on saved answers are unchanged |
 | TC19 | 2026-12-25 | `new-phone`, `offline-reopen`, `tier-c-two-day-mastery` E2E tests (creating an account) | "Create account" is no longer on the sign-in form | The founder asked for sign-up like AfyaCare's, where it is its own form (A1) | They press "Create an account" first. Every check is unchanged |
 | TC20 | 2026-12-25 | `tests/e2e/web/session-boundary.e2e.test.ts` (eight tests after the sign-out test) | Their shared sign-in was refused | An earlier test signs out with the sign-in they share. Signing out now ends it on the server, as D4 requires (ADR-0012); before, the token went on working, which was finding S4 | The sign-out test signs in for itself. No check changed |
+| TC21 | 2027-01-01 | `tests/features/api/consent-and-profiles.feature.test.ts` (the exact fields of a child) | The profile answer now also has `picturesTag` | The test guards against storing personal data. The approved brief (`shared-phone.md` §5) adds this field; it is a hash that changes with the pictures and says nothing about the child | The field is added to the list, which stays exact |
+| TC22 | 2027-01-01 | `session-boundary`, `new-phone` E2E tests (choosing a child) | Choosing a child in the list no longer opens them | Decision D5: a child is opened with their pictures | A helper chooses the child and taps the pictures. Every check is unchanged |
+| TC23 | 2027-01-01 | `who-is-playing`, `who-is-playing-card` feature tests (new the same day, before their first pass) | One compared a saved place without its owner field; one used a pretend storage that forgot what it was given | Mistakes in the new tests' own setup; the app's own reading and saving was right | The place is compared on the fields it was given; the storage remembers |
+| TC24 | 2027-01-01 | `vitest.config.ts` (how long E2E tests wait for a screen) | `session-boundary`: a message, and in another run the signed-in screen, did not appear within `expect.poll`'s default 1 s, with other suites running at once | Each passed in every other run, also under load (5 of 5). They test what appears, not how fast, and no product rule says 1 s; TC13 and TC14 were the same limit | E2E tests wait up to 10 s for a condition. No condition changed |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -73,6 +77,37 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2027-01-01 · Several children on one phone, and deleting data (D1, D5; S2, S5, S6)
+- **What and why:** the founder accepted the recommendations of 1 January. A family can add several children; each is opened
+  with three secret pictures, also offline. A parent can delete a child or the whole account with their password, sees when
+  they agreed to our promise, and agrees again if it changes. Briefs: `shared-phone.md`, `delete-my-data.md`.
+- **Proven by:** features `api/family-on-one-phone`, `web/who-is-playing`, `web/who-is-playing-card` (seen failing first) · unit
+  `apps/api/test/pictures.test.ts` · E2E `web/family-on-one-phone`, `api/deleting-while-syncing` · sabotage check: yes, six guards
+  (sharing guest answers silently, no lock, answers left behind, a wait that a reload skips, a clock moved back, a sync meeting a
+  deletion). The last one first stayed green, so the test was rewritten until it met that moment: red 3 times in 3
+- **Found by looking at the screen, then tested:** a parent who had just agreed was told "our promise has changed"; a picture
+  tapped before "Forgot the pictures?" stayed chosen
+- **Files:** `apps/api/src/family/`, `apps/api/src/auth/`, `apps/api/src/store/`, `apps/web/src/lib/family.ts`, `apps/web/src/components/`
+- **Findings closed:** S5, S6; S2 in part (no automatic deletion yet)
+- **Seen once, not explained:** in one full run beside other suites, the browser did not finish a tap on "Amani" for 30 s after
+  an offline reload. The same test passed in the 7 runs that followed, 4 of them under load. If it returns, start there
+- **Tests changed after a failure:** TC21, TC22, TC23, TC24
+- **Docs updated:** ADR-0013, flows 12 and 13, technical guide, register, product definition, weekly plan, runbook, CLAUDE.md,
+  manual guides 08, 12 and 13
+- **Commit:** with this entry
+
+### 2027-01-01 · Safety settings for real children (D8, D9, A4, A6)
+- **What and why:** a deployment marked `SERVING_CHILDREN` cannot show drafts or use an unsafe address, whatever else is set. A child
+  waits at most 3 seconds for an online check and sees "Checking...". Two copies of the API can start together.
+  D10 and D12 (the pilot's result bands and the AI's five gates) are now in the product definition.
+- **Proven by:** features `tooling/serving-children`, `web/checking-an-explanation` · unit: covered by the features, which test the pure
+  functions directly · E2E `api/start-together`, `web/approved-content`. All seen failing first
+- **Files:** `apps/api/src/config.ts`, `apps/api/src/db/migrate.ts`, `apps/web/vite.config.ts`, `apps/web/src/lib/pack-selection.ts`
+- **Findings closed:** A4, A6
+- **Tests changed after a failure:** none
+- **Docs updated:** runbook (new), technical guide, architecture change log, product definition, register, CLAUDE.md
+- **Commit:** with this entry
+
 ### 2026-12-30 · Place names on the map can be tapped (A9)
 - **What and why:** only a place's symbol answered a tap; a child who tapped its name got nothing, or a neighbour. Names
   now open their place, and are drawn last so an unseen touch circle cannot cover a name the child can see.
@@ -84,7 +119,7 @@ positive controls added to existing scenarios.
 - **Tests changed after a failure:** none that existed. While being written, the new feature test's stacking order was
   reversed: names under symbols let the coast's touch circle take the end of "Mombasa"
 - **Docs updated:** register, manual guides
-- **Commit:** uncommitted
+- **Commit:** `ceeea80`
 
 ### 2026-12-30 · A manual test guide for every feature, and two bugs found writing them (A7, A8)
 - **What and why:** the founder asked for step-by-step guides to test each feature by hand, and for this to be the
@@ -97,7 +132,7 @@ positive controls added to existing scenarios.
 - **Findings closed:** A7, A8. Opened: A9 (fixed the same day, above)
 - **Tests changed after a failure:** none
 - **Docs updated:** CLAUDE.md rule 5, testing workflow, technical guide, docs index, brief template, register
-- **Commit:** uncommitted
+- **Commit:** `ceeea80`
 
 ### 2026-12-25 · Parents can end sign-ins and replace a forgotten password (S4, D4, A2, A3, A5)
 - **What and why:** `docs/briefs/parent-accounts.md`, approved by the founder. A lost phone stayed signed in for 30 days

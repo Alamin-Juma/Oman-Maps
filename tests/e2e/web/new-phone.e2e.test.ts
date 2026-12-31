@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { tapPictures } from "../support/children.js";
 import { databaseReachable, startApi, type RunningApi } from "../support/server.js";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../apps/web", import.meta.url));
@@ -95,6 +96,7 @@ describe.skipIf(!reachable)("E2E (browser): a new phone recovers the child's pro
     const child = pb.getByRole("combobox", { name: "Child" });
     await expect.poll(() => child.locator("option", { hasText: "Amani" }).count()).toBe(1);
     await child.selectOption({ label: "Amani (Grade 5)" });
+    await tapPictures(pb, ["lion", "mango", "drum"]);
 
     await expect.poll(() => pb.getByText(/4 answers brought back from other phones/).isVisible(), { timeout: 15_000 }).toBe(true);
     await expect.poll(() => skill(pb).first().textContent()).toContain("Practising");

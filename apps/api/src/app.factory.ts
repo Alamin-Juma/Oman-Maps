@@ -13,6 +13,7 @@ import helmet from "helmet";
 import { CONFIG_DEFAULTS, type AppConfig } from "./config.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { ParentAuthGuard } from "./auth/auth.guard.js";
+import { PasswordConfirmation } from "./auth/confirm-password.js";
 import { CatalogController } from "./catalog/catalog.controller.js";
 import { ContentRegistry } from "./content/content-registry.js";
 import { ExplanationsController } from "./explanations/explanations.controller.js";
@@ -46,6 +47,7 @@ class AppModule {
       controllers: [AuthController, FamilyController, ProgressController, ExplanationsController, CatalogController],
       providers: [
         ParentAuthGuard,
+        PasswordConfirmation,
         { provide: CONFIG, useValue: config },
         { provide: STORE, useValue: store },
         { provide: AI_GRADER, useValue: aiGrader },

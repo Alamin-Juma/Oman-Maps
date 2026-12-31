@@ -1,5 +1,5 @@
 /**
- * Parent area: account, consent, child profiles, sync and the weekly report.
+ * Parent area: account, consent, children, sync, the weekly report and deleting data.
  * Consent comes before any child profile (enforced by the API too).
  */
 import { useEffect, useRef, useState } from "react";
@@ -7,16 +7,16 @@ import type { ContentPack, Locale } from "@dunialab/content";
 import type { DuniaApi, Profile, Report } from "../lib/api.js";
 import { problemText } from "../lib/account.js";
 import { AccountSettings } from "./AccountSettings.js";
+import { AddChild, POLICY_VERSION } from "./AddChild.js";
+import { DeleteData, ErasePhone } from "./DeleteData.js";
 import { SignInForm } from "./SignInForm.js";
+import type { Family } from "../lib/family.js";
 import type { EventQueue } from "../lib/queue.js";
 import { syncInBatches } from "../lib/sync.js";
 import { recoverProgress } from "../lib/recover.js";
 
 /** Bringing a child's synced progress onto this phone (durable learning Part B). */
 type Recovery = { child: string; kind: "running" } | { child: string; kind: "done"; added: number } | { child: string; kind: "failed" };
-
-const POLICY_VERSION = "2026-11";
-const PICTURES = ["lion", "elephant", "giraffe", "zebra", "mango", "banana", "drum", "ball", "sun", "moon", "fish", "boat"];
 
 interface Props {
   api: DuniaApi;
@@ -29,10 +29,21 @@ interface Props {
   onSignOut: () => void;
   /** The phone's progress changed outside a mission (recovered from the server): redraw. */
   onProgressChanged: () => void;
-  /** Current session's guest id: its events are adopted by the first linked child. */
+  /** The children as this phone knows them. */
+  family: Family;
+  /** Current session's guest id: answers given before a child was chosen. */
   guestId: string;
   profile: Profile | null;
-  setProfile: (p: Profile | null) => void;
+  /** The child whose pictures are being asked for. */
+  asking: string | null;
+  /** Choosing a child asks for their pictures; null means nobody is chosen. */
+  onAsk: (childId: string | null) => void;
+  /** The server's list of children arrived or changed. */
+  onChildren: (list: Profile[]) => void;
+  onChildAdded: (child: Profile, pictures: string[]) => void;
+  /** Remove one learner's answers from this phone. */
+  onRemoveLearner: (id: string) => void;
+  onErasePhone: () => void;
 }
 
 /**
@@ -41,12 +52,12 @@ interface Props {
  */
 type ChildList = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; profiles: Profile[] };
 
-export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, onProgressChanged, guestId, profile, setProfile }: Props) {
-  const [consented, setConsented] = useState(false);
+export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, onProgressChanged, family, guestId, profile, asking, onAsk, onChildren, onChildAdded, onRemoveLearner, onErasePhone }: Props) {
+  const [adding, setAdding] = useState(false);
+  /** The policy the parent agreed to; null while unknown (loading, or it could not be checked). */
+  const [consent, setConsent] = useState<{ givenAt: string | null } | null>(null);
   const [children, setChildren] = useState<ChildList>({ kind: "loading" });
   const [reloadChildren, setReloadChildren] = useState(0);
-  const [nickname, setNickname] = useState("");
-  const [pin, setPin] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   /** A report and the child and pack it belongs to (findings register CR34). */
   const [report, setReport] = useState<{ scope: string; data: Report } | null>(null);
@@ -55,6 +66,8 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
   scopeRef.current = scope;
   const profiles = children.kind === "ready" ? children.profiles : [];
   const [recovery, setRecovery] = useState<Recovery | null>(null);
+
+  const loadConsent = async () => setConsent(await api.currentConsent());
 
   /** Fetch the child's synced progress; a late answer for a child no longer selected is ignored. */
   const recover = (child: Profile) => {
@@ -80,22 +93,31 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
     let current = true;
     setChildren({ kind: "loading" });
     api.profiles().then(
-      (list) => current && setChildren({ kind: "ready", profiles: list }),
+      (list) => {
+        if (!current) return;
+        setChildren({ kind: "ready", profiles: list });
+        onChildren(list);
+      },
       (e: unknown) => current && setChildren({ kind: "failed", message: problemText(e, "other", locale) }),
     );
+    void loadConsent().catch(() => {});
     return () => {
       current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, reloadChildren]);
 
+  // A child was opened: bring what the server has of theirs onto this phone.
+  useEffect(() => {
+    if (token && profile) recover(profile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id, pack.id]);
+
   const leave = () => {
-    // Shared device: nothing from this parent may carry over to the next one,
-    // in particular the consent tick (consent must be a fresh, explicit act).
+    // Shared device: nothing from this parent may carry over to the next one.
     setChildren({ kind: "loading" });
-    setConsented(false);
-    setNickname("");
-    setPin([]);
+    setAdding(false);
+    setConsent(null);
     setReport(null);
     setMsg(null);
     onSignOut();
@@ -107,13 +129,46 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         <h3>{locale === "sw" ? "Eneo la mzazi" : "Parent area"}</h3>
         <p className="muted">{locale === "sw" ? "Ingia ili kuhifadhi maendeleo na kuona ripoti ya wiki." : "Sign in to back up progress and see the weekly report."}</p>
         <SignInForm api={api} locale={locale} onSignedIn={setToken} />
+        <ErasePhone locale={locale} waiting={queue.waiting()} onErase={onErasePhone} />
       </section>
     );
   }
 
+  const showList = (list: Profile[]) => {
+    setChildren({ kind: "ready", profiles: list });
+    onChildren(list);
+  };
+  const added = (child: Profile, pictures: string[]) => {
+    showList([...profiles, child]);
+    setAdding(false);
+    setConsent(null);
+    onChildAdded(child, pictures);
+    void loadConsent().catch(() => {}); // adding a child includes agreeing
+  };
+  const unowned = profiles.length > 1 ? queue.waiting(guestId) : 0;
+
   return (
     <section className="panel" data-parent-area>
       <h3>{locale === "sw" ? "Eneo la mzazi" : "Parent area"}</h3>
+
+      {consent && consent.givenAt === null && profiles.length > 0 && (
+        <div className="stack">
+          <p className="banner info">
+            {locale === "sw"
+              ? "Ahadi yetu kuhusu data ya mtoto wako imebadilika. Tunahifadhi jina la utani, darasa na matokeo ya kujifunza tu."
+              : "Our promise about your child's data has changed. We store only a nickname, a grade and learning results."}
+          </p>
+          <button onClick={() => void run(async () => { await api.consent(POLICY_VERSION); await loadConsent(); })}>
+            {locale === "sw" ? "Mimi ni mzazi/mlezi, na nakubali" : "I am the parent/guardian, and I agree"}
+          </button>
+        </div>
+      )}
+      {family.deletedElsewhere.map((gone) => (
+        <div key={gone.id} className="stack">
+          <p className="banner info" role="status">{locale === "sw" ? `${gone.nickname} alifutwa kwenye akaunti kutoka simu nyingine.` : `${gone.nickname} was deleted from the account on another phone.`}</p>
+          <button onClick={() => onRemoveLearner(gone.id)}>{locale === "sw" ? `Futa majibu ya ${gone.nickname} kwenye simu hii` : `Delete ${gone.nickname}'s answers from this phone`}</button>
+        </div>
+      ))}
 
       {children.kind === "loading" && (
         <p className="muted" role="status">{locale === "sw" ? "Inapakia watoto..." : "Loading children..."}</p>
@@ -127,44 +182,25 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         </div>
       )}
 
-      {children.kind === "ready" && profiles.length === 0 && (
+      {children.kind === "ready" && profiles.length === 0 && <AddChild api={api} locale={locale} grade={pack.grade} onAdded={added} />}
+
+      {unowned > 0 && (
         <div className="stack">
-          <label className="consent">
-            <input type="checkbox" checked={consented} onChange={(e) => setConsented(e.target.checked)} />
-            <span>
-              {locale === "sw"
-                ? "Mimi ni mzazi/mlezi. Nakubali DuniaLab ihifadhi jina la utani, darasa na matokeo ya kujifunza ya mtoto wangu tu."
-                : "I am the parent/guardian. I agree DuniaLab stores only my child's nickname, grade and learning results."}
-            </span>
-          </label>
-          <input placeholder={locale === "sw" ? "Jina la utani la mtoto" : "Child's nickname"} value={nickname} maxLength={24} onChange={(e) => setNickname(e.target.value)} />
-          <p className="muted">{locale === "sw" ? "Chagua picha 3 za siri:" : "Pick 3 secret pictures:"} {pin.join(" · ")}</p>
-          <div className="word-bank">
-            {PICTURES.map((p) => (
-              <button key={p} className={`chip ${pin.includes(p) ? "on" : ""}`} onClick={() => setPin((x) => (x.includes(p) ? x.filter((y) => y !== p) : x.length < 3 ? [...x, p] : x))}>{p}</button>
+          <p className="banner info">
+            {locale === "sw" ? `Majibu ${unowned} yalitolewa kabla ya kuchagua mtoto. Ni ya nani?` : `${unowned} answer${unowned === 1 ? " was" : "s were"} given before a child was chosen. Whose are they?`}
+          </p>
+          <div className="row">
+            {profiles.map((p) => (
+              <button key={p.id} onClick={() => { queue.adoptGuestEvents(guestId, p.id); onProgressChanged(); }}>{locale === "sw" ? `Ya ${p.nickname}` : `${p.nickname}'s`}</button>
             ))}
+            <button className="link" onClick={() => onRemoveLearner(guestId)}>{locale === "sw" ? "Si ya yeyote: futa" : "Nobody's: remove them"}</button>
           </div>
-          <button
-            className="primary"
-            disabled={!consented || !nickname || pin.length !== 3}
-            onClick={() =>
-              run(async () => {
-                await api.consent(POLICY_VERSION);
-                const p = await api.addProfile(nickname, pack.grade, pin);
-                setChildren({ kind: "ready", profiles: [p] });
-                queue.adoptGuestEvents(guestId, p.id);
-                setProfile(p);
-              })
-            }
-          >
-            {locale === "sw" ? "Ongeza mtoto" : "Add child"}
-          </button>
         </div>
       )}
 
       {profiles.length > 0 && (
         <div className="stack">
-          <select aria-label={locale === "sw" ? "Mtoto" : "Child"} value={profile?.id ?? ""} onChange={(e) => { const p = profiles.find((x) => x.id === e.target.value) ?? null; if (p) queue.adoptGuestEvents(guestId, p.id); setProfile(p); scopeRef.current = p ? `${p.id}|${pack.id}` : null; if (p) recover(p); }}>
+          <select aria-label={locale === "sw" ? "Mtoto" : "Child"} value={asking ?? profile?.id ?? ""} onChange={(e) => onAsk(e.target.value || null)}>
             <option value="">{locale === "sw" ? "Chagua mtoto" : "Choose child"}</option>
             {profiles.map((p) => <option key={p.id} value={p.id}>{p.nickname} (Grade {p.grade})</option>)}
           </select>
@@ -203,6 +239,11 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
                 {locale === "sw" ? "Ripoti ya wiki" : "Weekly report"}
               </button>
             </div>
+          )}
+          {adding ? (
+            <AddChild api={api} locale={locale} grade={pack.grade} onAdded={added} onCancel={() => setAdding(false)} />
+          ) : (
+            <button className="link" onClick={() => setAdding(true)}>{locale === "sw" ? "Ongeza mtoto mwingine" : "Add another child"}</button>
           )}
         </div>
       )}
@@ -244,7 +285,28 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         ) : null
       )}
       {msg && <p className="banner info">{msg}</p>}
-      <AccountSettings api={api} locale={locale} onSignedOutEverywhere={leave} />
+      <AccountSettings api={api} locale={locale} onSignedOutEverywhere={leave}>
+        {consent?.givenAt && (
+          <p className="muted">
+            {locale === "sw" ? "Ulikubali ahadi yetu ya data tarehe" : "You agreed to our data promise on"} {new Date(consent.givenAt).toLocaleDateString(locale === "sw" ? "sw-KE" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+          </p>
+        )}
+        {children.kind === "ready" && (
+          <DeleteData
+            api={api}
+            locale={locale}
+            profiles={profiles}
+            onChildDeleted={(child) => {
+              showList(profiles.filter((p) => p.id !== child.id));
+              onRemoveLearner(child.id);
+            }}
+            onAccountDeleted={() => {
+              for (const id of [...profiles.map((p) => p.id), guestId]) onRemoveLearner(id);
+              leave();
+            }}
+          />
+        )}
+      </AccountSettings>
       <button
         className="link"
         onClick={() => {

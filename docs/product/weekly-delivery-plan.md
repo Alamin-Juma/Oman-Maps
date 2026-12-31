@@ -196,6 +196,9 @@ has evidence for D2. If the spike or session work exceeds this slot, reforecast 
 
 ### W3 - 30 November-6 December: consent, deletion and retention
 
+**Delivered 1 January 2027** (parts that need nobody else): deletion of a child or the account, consent shown and renewed
+([brief](../briefs/delete-my-data.md)). Still open: automatic deletion, and purpose-specific AI consent (D3).
+
 **Depends on D1/D3 and W2.**
 - Build a dedicated consent screen for existing as well as new families: review, renewal and
   purpose-specific withdrawal.
@@ -212,6 +215,9 @@ accounts behave correctly, and the parent sees accurate local/server data outcom
 Backup restoration is rehearsed in W11, not assumed proven here.
 
 ### W4 - 7-13 December: shared-phone identity and reliable local storage
+
+**Delivered 1 January 2027:** several children, each behind their pictures ([brief](../briefs/shared-phone.md)). The storage
+items were delivered earlier.
 
 **Depends on D5 and W3's lifecycle contract.**
 - Implement the chosen local PIN unlock, switch/reopen rules, failed-attempt handling and parent reset.
@@ -560,7 +566,7 @@ Preserve the existing go/fix/stop thresholds:
 - Tier B or better on at least 80% of pilot phones, unless an explicit D2 decision changes that hypothesis.
 - At least 70% complete three missions; at least 50% return in week 3 without prompting.
 - Delayed-test gain at least 10 percentage points against comparison classes.
-- AI/teacher agreement at least 85%, when testing the external AI.
+- The AI's five gates in the product definition, when testing the external AI.
 - At least three of four pilot teachers request the next module.
 - At least 20% of treatment parents pay KES 249 for month 2; at least two schools sign a paid licence.
 

@@ -1,12 +1,15 @@
-import { and, eq, gt, lt, ne } from "drizzle-orm";
+import { and, asc, eq, gt, lt, ne } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Logger } from "@nestjs/common";
 import pg from "pg";
 import type { AttemptEvent } from "@dunialab/mastery";
 import * as schema from "../db/schema.js";
-import { EmailTakenError, type ChildProfile, type ParentSession, type Store } from "./store.js";
+import { EmailTakenError, ProfileGoneError, type ChildProfile, type ParentSession, type Store } from "./store.js";
 
 const UNIQUE_VIOLATION = "23505";
+const FOREIGN_KEY_VIOLATION = "23503";
+/** Postgres's error code; drizzle wraps the driver's error. */
+const codeOf = (err: unknown) => (err as { code?: string }).code ?? (err as { cause?: { code?: string } }).cause?.code;
 /** "Last used" is written at most this often, so reading does not mean writing every time. */
 const TOUCH_EVERY_MS = 60 * 60_000;
 
@@ -29,10 +32,7 @@ export class PostgresStore implements Store {
       const [row] = await this.db.insert(schema.parents).values({ email, passwordHash }).returning();
       return row!;
     } catch (err) {
-      if ((err as { code?: string; cause?: { code?: string } }).code === UNIQUE_VIOLATION ||
-          (err as { cause?: { code?: string } }).cause?.code === UNIQUE_VIOLATION) {
-        throw new EmailTakenError();
-      }
+      if (codeOf(err) === UNIQUE_VIOLATION) throw new EmailTakenError();
       throw err;
     }
   }
@@ -132,6 +132,32 @@ export class PostgresStore implements Store {
     return rows.length > 0;
   }
 
+  async consentGivenAt(parentId: string, policyVersion: string) {
+    const [row] = await this.db
+      .select({ givenAt: schema.consents.givenAt })
+      .from(schema.consents)
+      .where(and(eq(schema.consents.parentId, parentId), eq(schema.consents.policyVersion, policyVersion)))
+      .orderBy(asc(schema.consents.givenAt))
+      .limit(1);
+    return row?.givenAt ?? null;
+  }
+
+  async setPictures(parentId: string, profileId: string, pinHash: string) {
+    const p = schema.childProfiles;
+    const rows = await this.db.update(p).set({ pinHash }).where(and(eq(p.id, profileId), eq(p.parentId, parentId))).returning({ id: p.id });
+    return rows.length > 0;
+  }
+
+  async deleteProfile(parentId: string, profileId: string) {
+    const p = schema.childProfiles;
+    const rows = await this.db.delete(p).where(and(eq(p.id, profileId), eq(p.parentId, parentId))).returning({ id: p.id });
+    return rows.length > 0; // its answers go with it (cascade)
+  }
+
+  async deleteParent(parentId: string) {
+    await this.db.delete(schema.parents).where(eq(schema.parents.id, parentId));
+  }
+
   async createProfile(parentId: string, p: { nickname: string; grade: number; pinHash: string }) {
     const [row] = await this.db.insert(schema.childProfiles).values({ parentId, ...p }).returning();
     return row!;
@@ -169,7 +195,10 @@ export class PostgresStore implements Store {
         })),
       )
       .onConflictDoNothing({ target: schema.learningEvents.eventId })
-      .returning({ id: schema.learningEvents.eventId });
+      .returning({ id: schema.learningEvents.eventId })
+      .catch((err: unknown) => {
+        throw codeOf(err) === FOREIGN_KEY_VIOLATION ? new ProfileGoneError() : err;
+      });
     return rows.length;
   }
 

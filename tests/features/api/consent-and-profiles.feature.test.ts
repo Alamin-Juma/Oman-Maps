@@ -44,7 +44,7 @@ feature("Consent before any child profile exists", () => {
     await then("both profiles exist and only hold nickname, grade and avatar data", () => {
       expect(list.map((p) => p.nickname).sort()).toEqual(["Amani", "Wanjiru"]);
       for (const p of list) {
-        expect(Object.keys(p).sort()).toEqual(["createdAt", "grade", "id", "nickname"]);
+        expect(Object.keys(p).sort()).toEqual(["createdAt", "grade", "id", "nickname", "picturesTag"]);
       }
     });
   });

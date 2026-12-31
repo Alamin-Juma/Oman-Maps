@@ -21,7 +21,7 @@ sequenceDiagram
   App->>Q: Append AttemptEvent per task (offline, instant)
   Child->>App: Write explanation
   alt online
-    App->>API: POST /v1/explanations/check {packId, taskId, answer, locale, attempt} (client timeout 6 s)
+    App->>API: POST /v1/explanations/check {packId, taskId, answer, locale, attempt} (client timeout 3 s)
     API->>API: parent consented to current policy? (else offline checker, nothing leaves)
     API->>API: redactIdentifiers(answer): phones, emails, links
     API->>AI: task + rubric + hint ids + redacted answer (no child identity)
@@ -286,4 +286,54 @@ sequenceDiagram
   P->>W: opens the link, new password
   W->>A: link, new password
   A->>D: use up link, set password, end every sign-in (one transaction)
+```
+
+## 12. Who is playing? (ADR-0013)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Child
+  participant W as Web app
+  participant F as Family (this phone only)
+  participant A as API
+
+  Note over W: app opened, child switched, or 10 minutes out of sight
+  W->>F: the children's names
+  F-->>C: "Who is playing?"
+  C->>W: name, three pictures
+  W->>F: are these right?
+  alt this phone knows them
+    F->>F: compare the salted hash
+  else first time on this phone
+    F->>A: check the pictures (10 tries in 15 minutes)
+    A-->>F: right or wrong
+    F->>F: keep a salted hash
+  end
+  F-->>W: right / wrong / wait 30 seconds / needs the internet once
+  W-->>C: their own progress and unfinished missions
+```
+
+## 13. A parent deletes a child or the account
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Parent
+  participant W as Web app
+  participant A as API
+  participant D as Postgres
+  participant O as Another phone
+
+  P->>W: delete, password
+  W->>A: request
+  A->>D: is the password right? (5 wrong tries, then a wait)
+  A->>D: delete; everything owned goes with it
+  A->>A: log the id, never a name
+  A-->>W: done
+  W->>W: remove answers, places, play time and pictures from this phone
+  W-->>P: "deleted"
+  O->>A: answers it still held for that child
+  A-->>O: 404: never brought back
+  O-->>P: "deleted on another phone", with a button to remove its copy
 ```

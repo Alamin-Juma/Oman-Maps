@@ -16,12 +16,15 @@ const Env = z.object({
    */
   EXTERNAL_AI_APPROVED: z.enum(["true", "false"]).optional(),
   AI_CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.75),
-  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
+  /** Shorter than the phone waits (3 s, decision D9), so no answer is paid for that nobody waits for. */
+  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(2_500),
   CONSENT_POLICY_VERSION: z.string().default("2026-11"),
   PACKS_DIR: z.string().optional(),
   UTC_OFFSET_MINUTES: z.coerce.number().int().default(180),
-  /** Explicit override for local/staging E2E. Never set this in real production. */
+  /** Explicit override for local/staging E2E. Refused when SERVING_CHILDREN is set. */
   ALLOW_DRAFT_CONTENT: z.enum(["true", "false"]).optional(),
+  /** Set on every deployment real children use (decision D8): unsafe settings then stop the start. */
+  SERVING_CHILDREN: z.enum(["true", "false"]).optional(),
   /**
    * Set when the API runs behind a reverse proxy, so rate limits see each visitor's address rather
    * than the proxy's (Express "trust proxy": a hop count such as 1, or "true"). Unset by default.
@@ -38,6 +41,8 @@ export interface RateLimits {
   loginAttemptsPerAddress: { max: number; windowMs: number };
   /** New accounts per network address. */
   registrationsPerAddress: { max: number; windowMs: number };
+  /** Tries at one child's secret pictures: there are only 220 choices. */
+  pictureChecksPerChild: { max: number; windowMs: number };
   /** Reset emails to one account. Over it, the answer is the same but no email is sent. */
   resetEmailsPerAccount: { max: number; windowMs: number };
   /** Reset requests and used links per network address. */
@@ -60,6 +65,7 @@ export const DEFAULT_RATE_LIMITS: RateLimits = {
   loginFailuresPerAccount: { max: 5, windowMs: 15 * MINUTE },
   loginAttemptsPerAddress: { max: 30, windowMs: 15 * MINUTE },
   registrationsPerAddress: { max: 10, windowMs: 60 * MINUTE },
+  pictureChecksPerChild: { max: 10, windowMs: 15 * MINUTE },
   resetEmailsPerAccount: { max: 3, windowMs: 60 * MINUTE },
   resetsPerAddress: { max: 30, windowMs: 60 * MINUTE },
   // A pilot child explains about three times a mission; 40 an hour covers siblings on one account.
@@ -101,7 +107,7 @@ export const CONFIG_DEFAULTS: AppConfig = {
   externalAiApproved: false,
   aiModel: "claude-opus-5-5",
   aiConfidenceThreshold: 0.75,
-  aiTimeoutMs: 8000,
+  aiTimeoutMs: 2_500,
   consentPolicyVersion: "2026-11",
   utcOffsetMinutes: 180,
   allowDraftContent: true,
@@ -117,6 +123,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error("JWT_SECRET (>= 32 chars) is required in production or whenever DATABASE_URL is set");
   }
   if (production && !e.DATABASE_URL) throw new Error("DATABASE_URL is required in production");
+  if (e.SERVING_CHILDREN === "true") {
+    if (!production) throw new Error("SERVING_CHILDREN=true needs NODE_ENV=production");
+    if (e.ALLOW_DRAFT_CONTENT === "true") throw new Error("ALLOW_DRAFT_CONTENT=true is refused with SERVING_CHILDREN=true: children only get teacher-approved lessons");
+    if (!e.APP_URL.startsWith("https://")) throw new Error("SERVING_CHILDREN=true needs APP_URL to be the web app's https address (it is used in emails)");
+  }
   return {
     env: e.NODE_ENV,
     port: e.PORT,

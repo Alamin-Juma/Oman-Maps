@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { Locale } from "@dunialab/content";
 import type { DuniaApi } from "../lib/api.js";
 import { newPasswordProblem, problemText } from "../lib/account.js";
 import { PasswordField } from "./PasswordField.js";
 
 /** Change the password, or sign out on every phone (docs/briefs/parent-accounts.md). */
-export function AccountSettings({ api, locale, onSignedOutEverywhere }: { api: DuniaApi; locale: Locale; onSignedOutEverywhere: () => void }) {
+export function AccountSettings({ api, locale, onSignedOutEverywhere, children }: { api: DuniaApi; locale: Locale; onSignedOutEverywhere: () => void; children?: ReactNode }) {
   const sw = locale === "sw";
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -57,6 +57,7 @@ export function AccountSettings({ api, locale, onSignedOutEverywhere }: { api: D
       ) : (
         <button className="link" onClick={() => setConfirming(true)}>{sw ? "Toka kwenye simu zote" : "Sign out on all phones"}</button>
       )}
+      {children}
     </details>
   );
 }

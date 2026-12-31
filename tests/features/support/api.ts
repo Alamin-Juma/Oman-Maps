@@ -14,6 +14,7 @@ export const TEST_RATE_LIMITS: RateLimits = {
   loginFailuresPerAccount: UNREACHED,
   loginAttemptsPerAddress: UNREACHED,
   registrationsPerAddress: UNREACHED,
+  pictureChecksPerChild: UNREACHED,
   resetEmailsPerAccount: UNREACHED,
   resetsPerAddress: UNREACHED,
   aiChecksPerParent: UNREACHED,

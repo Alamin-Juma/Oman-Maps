@@ -75,6 +75,17 @@ describe("E2E (browser): production builds offer only approved lessons", () => {
     for (const d of dirs) rmSync(d, { recursive: true, force: true });
   });
 
+  it("a build marked as serving children stops when drafts are switched on by mistake (decision D8)", async () => {
+    const marked = { VITE_SERVING_CHILDREN: "true", VITE_API_URL: "https://api.example.com" };
+    const before = { ...process.env };
+    try {
+      await expect(productionBuild({ ...marked, VITE_ALLOW_DRAFT_CONTENT: "true" })).rejects.toThrow(/VITE_ALLOW_DRAFT_CONTENT/);
+      dirs.push(await productionBuild({ ...marked, VITE_ALLOW_DRAFT_CONTENT: undefined })); // positive control: it builds
+    } finally {
+      for (const k of Object.keys(marked)) before[k] === undefined ? delete process.env[k] : (process.env[k] = before[k]);
+    }
+  }, 120_000);
+
   it("a plain production build offers no draft lessons, says why, and ships none of their files", async () => {
     const outDir = await productionBuild({ VITE_ALLOW_DRAFT_CONTENT: undefined });
     dirs.push(outDir);
