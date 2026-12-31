@@ -34,7 +34,7 @@ describe("Feature: a paper review pack for the teacher", () => {
 
   it("Given a question, then its right answers are marked, and only those", () => {
     const html = reviewSheetHtml(pack);
-    const choices = pack.missions.flatMap((m) => m.tasks.flatMap((t) => (t.type === "choice" ? [t] : t.type === "explain" ? [t.followUp] : [])));
+    const choices = [...pack.missions.flatMap((m) => m.tasks.flatMap((t) => (t.type === "choice" ? [t] : t.type === "explain" ? [t.followUp] : []))), ...(pack.challenges ?? []).map((c) => c.question)];
     expect(html.match(/class="option right"/g)).toHaveLength(choices.reduce((n, c) => n + c.correctOptionIds.length, 0));
     expect(html.match(/class="option"/g)).toHaveLength(choices.reduce((n, c) => n + c.options.length - c.correctOptionIds.length, 0));
   });

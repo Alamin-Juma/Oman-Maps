@@ -65,6 +65,8 @@ export const Skill = z.object({
   outcome: z.string().min(1),
   /** Parent-facing, plain language. */
   parentLabel: LocalizedText,
+  /** Three minutes for a parent and child together; one is chosen for the weekly card. */
+  homeActivity: LocalizedText.optional(),
 });
 export type Skill = z.infer<typeof Skill>;
 
@@ -176,6 +178,21 @@ export const Mission = z.object({
 });
 export type Mission = z.infer<typeof Mission>;
 
+/** Something to do away from the phone (docs/briefs/explorer-challenges.md). Never counts towards mastery: nobody saw it. */
+export const HomeChallenge = z.object({
+  id: Id,
+  skillId: Id,
+  title: LocalizedText,
+  minutes: z.number().int().positive().max(60),
+  need: z.array(LocalizedText).min(1).max(5),
+  /** How to do it safely. Required: this happens where we cannot see. */
+  care: LocalizedText,
+  steps: z.array(LocalizedText).min(2).max(6),
+  /** Asked after "I did it!": what did you see? */
+  question: ChoiceTask,
+});
+export type HomeChallenge = z.infer<typeof HomeChallenge>;
+
 export const ReviewStatus = z.enum(["draft", "teacher-review", "approved"]);
 
 export const ContentPack = z.object({
@@ -210,5 +227,6 @@ export const ContentPack = z.object({
   skills: z.array(Skill).min(1),
   features: z.array(Feature),
   missions: z.array(Mission).min(1),
+  challenges: z.array(HomeChallenge).max(12).optional(),
 });
 export type ContentPack = z.infer<typeof ContentPack>;

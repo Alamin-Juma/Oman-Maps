@@ -27,6 +27,25 @@ export interface WeeklySummary {
 /** Needs support = practised this week, not mastered, and under half correct. */
 const NEEDS_SUPPORT_RATIO = 0.5;
 
+/**
+ * The skill for this week's activity at home: where help is needed, then what is being practised (this week's first),
+ * then what was just mastered, then the first one there is.
+ */
+export function homeSkill(lines: readonly WeeklySkillLine[]): string | undefined {
+  const order: ((l: WeeklySkillLine) => boolean)[] = [
+    (l) => l.needsSupport,
+    (l) => l.status === "practising" && l.attemptsThisWeek > 0,
+    (l) => l.status === "practising",
+    (l) => l.masteredThisWeek,
+    () => true,
+  ];
+  for (const wanted of order) {
+    const found = lines.find(wanted);
+    if (found) return found.skillId;
+  }
+  return undefined;
+}
+
 export function weeklySummary(
   events: readonly AttemptEvent[],
   toDay: string,

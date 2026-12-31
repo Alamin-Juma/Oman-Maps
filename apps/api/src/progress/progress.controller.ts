@@ -9,7 +9,7 @@
  */
 import { BadRequestException, Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 import { z } from "zod";
-import { computeSkillStates, DEFAULT_RULES, localDay, SYNC_MAX_EVENTS, weeklySummary, type MasteryRules } from "@dunialab/mastery";
+import { computeSkillStates, DEFAULT_RULES, homeSkill, localDay, SYNC_MAX_EVENTS, weeklySummary, type MasteryRules } from "@dunialab/mastery";
 import type { AppConfig } from "../config.js";
 import { parse } from "../common/zod.js";
 import { Parent, ParentAuthGuard, type AuthedParent } from "../auth/auth.guard.js";
@@ -137,6 +137,8 @@ export class ProgressController {
     const week = q.week ?? localDay(new Date().toISOString(), this.config.utcOffsetMinutes);
     const events = await this.store.listEvents(profileId, q.packId);
     const summary = weeklySummary(events, week, skillIds, this.rules);
+    const activities = new Map(pack.skills.flatMap((s) => (s.homeActivity ? [[s.id, s.homeActivity[q.locale]] as const] : [])));
+    const together = homeSkill(summary.lines.filter((l) => activities.has(l.skillId)));
     const labels = new Map(pack.skills.map((s) => [s.id, s.parentLabel[q.locale]]));
 
     return {
@@ -144,6 +146,7 @@ export class ProgressController {
       pack: { id: pack.id, title: pack.title[q.locale] },
       ...summary,
       lines: summary.lines.map((l) => ({ ...l, label: labels.get(l.skillId) ?? l.skillId })),
+      activity: together ? { skillId: together, text: activities.get(together)! } : null,
     };
   }
 }

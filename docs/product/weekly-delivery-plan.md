@@ -263,7 +263,8 @@ and the remaining external work has dates/owners. A holiday-delayed signature is
   on a real budget phone.
 - Add prerecorded EN/SW narration for approved explore facts and mission content, with replay,
   language switching, readable text and missing-audio states. Include audio in offline budgets.
-- Deliver the two take-home challenges and teacher-approved activity content for weekly reports.
+- ~~Deliver the two take-home challenges and activity content for weekly reports.~~ **Built 1 January 2027**
+  ([challenges](../briefs/explorer-challenges.md)); the words wait for the teacher.
 - ~~Implement the approved approximately 20-minute session/break behaviour without deleting progress.~~ **Done 25 December**,
   with mission resume (W5, D6) ([brief](../briefs/break-and-resume.md)).
   Estimated mission duration alone is not an enforced cap.
@@ -289,7 +290,8 @@ Schema and architecture documentation change with the implementation.
 
 **Depends on W3, W5, W7 and a notification-channel decision.**
 - Finish the in-app weekly summary in the parent's language: mastered skills, support needs and
-  one approved activity to do together, reusing the existing summary engine.
+  one approved activity to do together, reusing the existing summary engine. **Built 1 January 2027**, with a Share button
+  ([card](../briefs/weekly-card.md)); scheduled sending still needs a provider.
 - Add scheduled delivery using the chosen SMS or WhatsApp channel, verified destination,
   preferences/withdrawal, bounded retries and duplicate-send protection.
 - Complete any D1 retention-reminder delivery and failed-delivery policy before enabling automatic

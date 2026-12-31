@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ContentPack, Locale } from "@dunialab/content";
 import type { DuniaApi, Profile, Report } from "../lib/api.js";
 import { problemText } from "../lib/account.js";
+import { WeeklyCard } from "./WeeklyCard.js";
 import { AccountSettings } from "./AccountSettings.js";
 import { AddChild, POLICY_VERSION } from "./AddChild.js";
 import { DeleteData, ErasePhone } from "./DeleteData.js";
@@ -60,7 +61,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
   const [reloadChildren, setReloadChildren] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   /** A report and the child and pack it belongs to (findings register CR34). */
-  const [report, setReport] = useState<{ scope: string; data: Report } | null>(null);
+  const [report, setReport] = useState<{ scope: string; locale: Locale; data: Report } | null>(null);
   const scope = profile ? `${profile.id}|${pack.id}` : null;
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
@@ -232,7 +233,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
                     const asked = scope;
                     const data = await api.report(profile.id, pack.id, locale);
                     // A late answer for a child or pack no longer selected is dropped (CR34).
-                    if (asked !== null && asked === scopeRef.current) setReport({ scope: asked, data });
+                    if (asked !== null && asked === scopeRef.current) setReport({ scope: asked, locale, data });
                   })
                 }
               >
@@ -248,23 +249,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         </div>
       )}
 
-      {report && report.scope === scope && (
-        <div className="report">
-          <h4>{report.data.profile.nickname}: {report.data.fromDay} → {report.data.toDay}</h4>
-          <p>
-            {locale === "sw" ? "Ujuzi uliofahamika wiki hii" : "Skills mastered this week"}: <strong>{report.data.skillsMasteredThisWeek}</strong> ·{" "}
-            {locale === "sw" ? "Siku za kujifunza" : "Active days"}: <strong>{report.data.activeDays}</strong>
-          </p>
-          <ul className="skills">
-            {report.data.lines.filter((l) => l.status !== "not-started").map((l) => (
-              <li key={l.skillId}>
-                <span>{l.label}</span>
-                <span className={`status ${l.status}`}>{l.masteredThisWeek ? "★ " : ""}{l.status}{l.needsSupport ? (locale === "sw" ? " · inahitaji msaada" : " · needs support") : ""}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {report && report.scope === scope && profile && <WeeklyCard report={report.data} locale={report.locale} waiting={queue.unsynced(pack.id, profile.id).length} />}
 
       {recovery && profile && recovery.child === profile.id && (
         recovery.kind === "running" ? (

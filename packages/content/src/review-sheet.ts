@@ -77,11 +77,15 @@ export function reviewSheetHtml(pack: ContentPack): string {
   const approved = pack.review.status === "approved";
   const code = contentFingerprint(pack);
   const strands = pack.subStrands.map((s) => `<h3>${esc(s.code)} ${esc(s.title.en)} <small lang="sw">${esc(s.title.sw)}</small></h3>
-${pack.skills.filter((k) => k.subStrandId === s.id).map((k) => `<section class="task"><p><strong>Learning outcome:</strong> ${esc(k.outcome)}</p>${table(row("What parents read", k.parentLabel))}${verdict}</section>`).join("")}`).join("");
+${pack.skills.filter((k) => k.subStrandId === s.id).map((k) => `<section class="task"><p><strong>Learning outcome:</strong> ${esc(k.outcome)}</p>${table(row("What parents read", k.parentLabel) + (k.homeActivity ? row("To do together at home", k.homeActivity) : ""))}${verdict}</section>`).join("")}`).join("");
   const places = pack.features.map((f) => `<section class="task"><h3>${esc(f.name.en)}</h3>${table(row("Name", f.name) + f.facts.map((x, i) => row(`Fact ${i + 1}`, x)).join(""))}${verdict}</section>`).join("");
   const missions = pack.missions.map((m, i) => `<h2 class="mission">Mission ${i + 1}: ${esc(m.title.en)}</h2>
 <section class="task">${table(row("Title", m.title) + row("Introduction", m.intro))}<p>About ${m.minutes} minutes.</p>${verdict}</section>
 ${m.tasks.map((task, j) => taskBlock(task, `${i + 1}.${j + 1}`, features)).join("")}`).join("");
+
+  const challenges = (pack.challenges ?? []).map((c) => `<section class="task"><h3>${esc(c.title.en)}</h3>
+${table(row("Title", c.title) + c.need.map((x) => row("You need", x)).join("") + row("Take care", c.care) + c.steps.map((x, i) => row(`Step ${i + 1}`, x)).join(""))}
+<p>About ${c.minutes} minutes. Is it safe and possible in every home? When the child says "I did it!", the app asks:</p>${table(choiceRows(c.question))}${verdict}</section>`).join("");
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -112,6 +116,7 @@ ${approved ? "" : `<p class="note"><strong>These lessons are not yet approved fo
 <h2>What children should learn</h2>${strands}
 <h2>Places on the map</h2>${places}
 ${missions}
+${challenges ? `<h2 class="mission">To do at home</h2>${challenges}` : ""}
 <h2 class="mission">Your decision</h2>
 <p>☐ Approved as it is &nbsp; ☐ Approved once my changes are made &nbsp; ☐ Not ready: please talk to me first</p>
 <p class="ask">Anything missing, or anything else we should know?</p><p class="blank"></p><p class="blank"></p><p class="blank"></p>

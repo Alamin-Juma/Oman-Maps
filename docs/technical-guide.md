@@ -158,6 +158,11 @@ map features (coordinates, facts, narration keys), missions and tasks (choice, l
 follow-ups, print target and **review status**. `npm run validate:content` checks the schema and cross-references,
 for example that every mission ends in an explanation and every skill can be mastered.
 
+### Learning at home
+A pack may hold `challenges` (something to do away from the phone, with a required care line) and a three-minute `homeActivity` for
+each skill. `homeSkill` picks one activity for the week: where help is needed first. `apps/web/src/lib/weekly-card.ts` writes the
+card and the text to share, which never holds the child's name. Challenges never touch mastery.
+
 ### Several children on one phone (ADR-0013)
 `apps/web/src/lib/family.ts` keeps the children's names and a salted hash of each child's three pictures, so "Who is playing?"
 works offline. `App.tsx` decides who is playing; `FamilyPanel` only asks. Answers given with no name belong to the guest id:

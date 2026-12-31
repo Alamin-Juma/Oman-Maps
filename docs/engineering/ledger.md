@@ -54,6 +54,8 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC24 | 2027-01-01 | `vitest.config.ts` (how long E2E tests wait for a screen) | `session-boundary`: a message, and in another run the signed-in screen, did not appear within `expect.poll`'s default 1 s, with other suites running at once | Each passed in every other run, also under load (5 of 5). They test what appears, not how fast, and no product rule says 1 s; TC13 and TC14 were the same limit | E2E tests wait up to 10 s for a condition. No condition changed |
 | TC25 | 2027-01-01 | `tests/features/content/pack-rules.feature.test.ts` (the same hint id in two tasks) | The pack was refused | The test renames a hint, but the question's sentence still named the old one. Refusing a hint that does not exist is right | The hint is renamed where it is used too |
 | TC26 | 2027-01-01 | Eight E2E files that type an explanation | The text box is no longer the first thing shown | The approved AI plan: "the sentence builder shown first" | They press "I will write it myself" first. Every check is unchanged |
+| TC27 | 2027-01-01 | `tests/features/content/teacher-review-pack.feature.test.ts` (right answers are marked, and only those) | Found 19 marked answers, expected 17 | The test counted the missions' questions only. The two new challenges have a question each, and their answers must be marked too | The count includes them; it stays exact |
+| TC28 | 2027-01-01 | `offline-reopen`, `tier-c-two-day-mastery` E2E tests (the weekly report) | The skill's line no longer says "practising" or "★ mastered" | The approved brief (`weekly-card.md`) groups skills under "Still practising" and "Mastered this week" | They look for the skill under the right heading |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -78,6 +80,19 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2027-01-01 · Explorer challenges, and the parent's weekly card
+- **What and why:** learning goes home. A child gets two safe things to do away from the phone; a parent's report becomes a card with one
+  three-minute activity to do together and a Share button. The shared text has no child's name. The words are drafts, content version 0.3.0.
+  Briefs: `explorer-challenges.md`, `weekly-card.md`.
+- **Proven by:** features `content/at-home`, `web/weekly-card`, new steps in `api/offline-sync-and-report` and
+  `api/new-grade-is-a-content-drop` (all seen failing first) · unit: none beyond these, which test the pure functions directly · E2E
+  `web/at-home` · sabotage check: no; every rule was seen red before its code
+- **Files:** `packages/content/src/schema.ts`, `packages/mastery/src/report.ts`, `apps/web/src/lib/weekly-card.ts`, `apps/web/src/components/`, the Kenya pack
+- **Findings closed:** none
+- **Tests changed after a failure:** TC27, TC28
+- **Docs updated:** technical guide, architecture change log, weekly plan, manual guides 08, 15 and 16
+- **Commit:** with this entry
 
 ### 2027-01-01 · Explaining with word tiles
 - **What and why:** a child who struggles to type builds "why" from word tiles: checked on the phone, no AI, one hint at most.

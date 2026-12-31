@@ -63,6 +63,13 @@ feature("Offline progress syncs without loss or double counting", () => {
       expect(line.label).toMatch(/mountains/i);
       expect(report.skillsMasteredThisWeek).toBe(1);
     });
+    await and("it offers one activity to do together, about that skill, in the parent's language", async () => {
+      expect(report.activity).toMatchObject({ skillId: "features.mountains" });
+      expect(report.activity.text.length).toBeGreaterThan(20);
+      const sw = (await api.call<any>("GET", `/v1/profiles/${fam.profileId}/report?packId=${PACK}&week=2027-01-17&locale=sw`, undefined, fam.token)).body;
+      expect(sw.activity.skillId).toBe("features.mountains");
+      expect(sw.activity.text).not.toBe(report.activity.text);
+    });
   });
 
   scenario("a flaky connection re-sends the same events and nothing is counted twice", async ({ given, when, then }) => {

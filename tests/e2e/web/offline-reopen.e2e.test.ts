@@ -104,7 +104,7 @@ describe.skipIf(!reachable)("E2E (browser): the app reopens offline", () => {
     await page.getByRole("button", { name: /Sync now \(4\)/ }).click();
     await expect.poll(() => page.getByText(/Synced: 4 new/).isVisible()).toBe(true);
     await page.getByRole("button", { name: "Weekly report" }).click();
-    await expect.poll(() => page.locator(".report .skills li", { hasText: "Knows the parts of a map" }).textContent()).toContain("practising");
+    await expect.poll(() => page.locator(".report div", { hasText: "Still practising" }).textContent()).toContain("Knows the parts of a map");
     await context.close();
   }, 120_000);
 

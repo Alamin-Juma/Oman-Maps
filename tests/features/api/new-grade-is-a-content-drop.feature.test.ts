@@ -73,6 +73,7 @@ feature("A new grade is a content drop, not a code change", () => {
       expect(sync.status).toBe(200);
       const report = (await api.call<any>("GET", `/v1/profiles/${profileId}/report?packId=${GRADE6}&week=2027-01-17&locale=sw`, undefined, token)).body;
       expect(report.lines[0]).toMatchObject({ skillId: "ea.neighbours", label: "Anataja majirani wa Kenya", status: "practising" });
+      expect(report.activity).toBeNull(); // this pack has no home activities yet: no error, no English fallback
     });
   });
 

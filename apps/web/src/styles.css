@@ -126,6 +126,14 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .choices button { text-align: left; }
 .explain { display: flex; flex-direction: column; gap: 8px; }
 .word-bank { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The weekly card and Explorer challenges */
+.report h5 { margin: 12px 0 4px; font-size: 1rem; }
+.report ul, .stack ul { margin: 0; padding-left: 20px; }
+.together { background: var(--info-bg); color: var(--info-ink); border-radius: 10px; padding: 4px 12px; margin: 12px 0; }
+.stack > .link { align-self: flex-start; }
+.steps { padding-left: 24px; margin: 0; }
+.steps li { margin-bottom: 8px; }
+
 /* Word tiles for a sentence (docs/briefs/sentence-builder.md) */
 .sentence { font-size: 1.1rem; line-height: 2.7; margin: 0; }
 .blank { display: inline-block; min-width: 84px; min-height: 40px; margin: 0 4px; vertical-align: middle; border: 2px dashed var(--border); border-radius: 10px; }

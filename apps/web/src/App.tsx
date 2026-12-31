@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { awayFrom, breakDue, breakSuggested, resumeAt, reviewTasks, touched } from "@dunialab/mission";
-import { readPlace, readPlay, removeRecords, savePlace, savePlay } from "./lib/bookmarks.js";
+import { readDone, readPlace, readPlay, removeRecords, saveDone, savePlace, savePlay } from "./lib/bookmarks.js";
 import { BreakCard } from "./components/BreakCard.js";
 import { childsToday, nextReviewNote } from "./lib/review.js";
 import type { MapMoment } from "./lib/map-camera.js";
@@ -10,6 +10,7 @@ import { newlyMastered } from "./lib/mastery-moment.js";
 import { KenyaMap } from "./components/KenyaMap.js";
 import { MissionPlayer, type Play } from "./components/MissionPlayer.js";
 import { ReviewCard } from "./components/ReviewCard.js";
+import { HomeChallenges } from "./components/HomeChallenges.js";
 import { ProgressPanel } from "./components/ProgressPanel.js";
 import { FamilyPanel } from "./components/FamilyPanel.js";
 import { CameraCheck } from "./components/CameraCheck.js";
@@ -404,6 +405,16 @@ export function App() {
                 </div>
               ))}
             </section>
+            <HomeChallenges
+              key={`${pack.id}:${activeProfileId}`}
+              pack={pack}
+              locale={locale}
+              done={readDone(storage, activeProfileId, pack.id)}
+              onDone={(id) => {
+                saveDone(storage, activeProfileId, pack.id, id);
+                setVersion((v) => v + 1);
+              }}
+            />
           </>)}
           <ProgressPanel pack={pack} events={events} locale={locale} />
           {sessionNotice && <p className="banner try" role="alert">{sessionNotice}</p>}

@@ -210,6 +210,7 @@ Newest first. One line per change; link the PR/ADR.
 
 | Date | Change | Diagrams updated | Ref |
 |---|---|---|---|
+| 2027-01-01 | **Things to do at home**: optional `challenges` and `skills[].homeActivity` in a content pack; "done" is a small local record, never synced. The report answer gains `activity`, chosen by `homeSkill` in `@dunialab/mastery` | none | [challenges](../briefs/explorer-challenges.md), [card](../briefs/weekly-card.md) |
 | 2027-01-01 | **Word-tile sentences**: optional `sentence` in an explain question of a content pack; checked by pure code in `@dunialab/content`, played by `@dunialab/mission`. No request, store or component added | none | [brief](../briefs/sentence-builder.md) |
 | 2027-01-01 | **Children's pictures are checked on the phone** (`family.ts`: a salted hash and wrong tries); the server checks once per new phone. New API routes: check and replace pictures, delete a child, delete the account, current consent. No schema change | Flows 12 and 13 | [0013](../adr/0013-pictures-checked-on-the-phone.md) |
 | 2027-01-01 | **A deployment can be marked as serving children** (`SERVING_CHILDREN`, `VITE_SERVING_CHILDREN`): it then refuses drafts and unsafe addresses. Migrations take a database lock, so several API copies can start together | none | [runbook](../engineering/runbook.md) |

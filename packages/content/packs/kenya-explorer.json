@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ke.g5.sst.kenya-explorer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": { "en": "Kenya Explorer", "sw": "Mvumbuzi wa Kenya" },
   "country": "KE",
   "countryIsoNumeric": "404",
@@ -32,37 +32,43 @@
       "id": "map.elements",
       "subStrandId": "ss-1-1",
       "outcome": "Identify the elements of a map (title, key, compass, scale) and explain why each is needed.",
-      "parentLabel": { "en": "Knows the parts of a map and what they are for", "sw": "Anajua sehemu za ramani na kazi zake" }
+      "parentLabel": { "en": "Knows the parts of a map and what they are for", "sw": "Anajua sehemu za ramani na kazi zake" },
+      "homeActivity": { "en": "Look at any map together: in a school atlas, or on a wall. Cover the key with your hand and ask: \"What can we not tell now?\" Then uncover it and find two symbols.", "sw": "Angalieni ramani yoyote pamoja: kwenye atlasi ya shule, au ukutani. Funika ufunguo kwa mkono na uulize: \"Sasa hatuwezi kujua nini?\" Kisha uufunue na mtafute alama mbili." }
     },
     {
       "id": "map.direction",
       "subStrandId": "ss-1-1",
       "outcome": "Use the compass to describe the direction of places on a map of Kenya.",
-      "parentLabel": { "en": "Uses north, south, east and west on a map", "sw": "Anatumia kaskazini, kusini, mashariki na magharibi kwenye ramani" }
+      "parentLabel": { "en": "Uses north, south, east and west on a map", "sw": "Anatumia kaskazini, kusini, mashariki na magharibi kwenye ramani" },
+      "homeActivity": { "en": "In the morning, stand outside together. The sun comes up in the east. Ask your child to point to east, then west, north and south, and to name one place in each direction.", "sw": "Asubuhi, simameni nje pamoja. Jua huchomoza mashariki. Mwombe mtoto aonyeshe mashariki, kisha magharibi, kaskazini na kusini, na ataje mahali pamoja kila upande." }
     },
     {
       "id": "map.scale",
       "subStrandId": "ss-1-1",
       "outcome": "Use a simple linear scale to work out real distances between places.",
-      "parentLabel": { "en": "Uses a map scale to work out real distances", "sw": "Anatumia kipimo cha ramani kupata umbali halisi" }
+      "parentLabel": { "en": "Uses a map scale to work out real distances", "sw": "Anatumia kipimo cha ramani kupata umbali halisi" },
+      "homeActivity": { "en": "Let your child count the steps from the door to the gate. Then draw it together: one centimetre for every ten steps. Ask: \"How long is the line on the paper? How far is it really?\"", "sw": "Mwache mtoto ahesabu hatua kutoka mlangoni hadi langoni. Kisha mchore pamoja: sentimita moja kwa kila hatua kumi. Uliza: \"Mstari kwenye karatasi una urefu gani? Umbali halisi ni gani?\"" }
     },
     {
       "id": "features.mountains",
       "subStrandId": "ss-1-3",
       "outcome": "Locate the main mountains of Kenya and explain how height affects climate.",
-      "parentLabel": { "en": "Finds Kenya's mountains and knows why they are cooler", "sw": "Anapata milima ya Kenya na anajua kwa nini kuna baridi huko" }
+      "parentLabel": { "en": "Finds Kenya's mountains and knows why they are cooler", "sw": "Anapata milima ya Kenya na anajua kwa nini kuna baridi huko" },
+      "homeActivity": { "en": "Ask your child: \"Why do people near Mount Kenya wear warm clothes, when Mombasa is so hot?\" Let them explain it to you as if you did not know.", "sw": "Muulize mtoto: \"Kwa nini watu karibu na Mlima Kenya huvaa nguo za joto, na Mombasa kuna joto sana?\" Mwache akueleze kana kwamba hujui." }
     },
     {
       "id": "features.lakes-rift",
       "subStrandId": "ss-1-3",
       "outcome": "Locate the main lakes of Kenya and the Great Rift Valley, and explain how the lakes formed in the valley.",
-      "parentLabel": { "en": "Finds Kenya's lakes and the Rift Valley", "sw": "Anapata maziwa ya Kenya na Bonde la Ufa" }
+      "parentLabel": { "en": "Finds Kenya's lakes and the Rift Valley", "sw": "Anapata maziwa ya Kenya na Bonde la Ufa" },
+      "homeActivity": { "en": "Pour a cup of water on sloping ground outside. Ask: \"Where does it go? Where does it stop?\" Then ask what this has to do with the lakes in the Rift Valley.", "sw": "Mwaga kikombe cha maji kwenye ardhi yenye mteremko nje. Uliza: \"Yanaenda wapi? Yanasimama wapi?\" Kisha uliza hili linahusianaje na maziwa ya Bonde la Ufa." }
     },
     {
       "id": "features.rivers-coast",
       "subStrandId": "ss-1-3",
       "outcome": "Locate the main rivers and the coast of Kenya and explain why people settle near water bodies.",
-      "parentLabel": { "en": "Finds rivers and the coast and knows why people live near water", "sw": "Anapata mito na pwani na anajua kwa nini watu huishi karibu na maji" }
+      "parentLabel": { "en": "Finds rivers and the coast and knows why people live near water", "sw": "Anapata mito na pwani na anajua kwa nini watu huishi karibu na maji" },
+      "homeActivity": { "en": "Together, name three people you know whose work needs water: a farmer, someone who sells fish, someone who washes clothes. Ask: \"What would they do if they lived far from water?\"", "sw": "Pamoja, tajeni watu watatu mnaowajua ambao kazi yao inahitaji maji: mkulima, muuza samaki, mfua nguo. Uliza: \"Wangefanya nini kama wangeishi mbali na maji?\"" }
     }
   ],
   "features": [
@@ -869,6 +875,69 @@
           }
         }
       ]
+    }
+  ],
+  "challenges": [
+    {
+      "id": "home-room-map",
+      "skillId": "map.elements",
+      "title": { "en": "Make a map of a room", "sw": "Chora ramani ya chumba" },
+      "minutes": 20,
+      "need": [
+        { "en": "Paper and a pencil", "sw": "Karatasi na penseli" },
+        { "en": "Someone at home to test your map", "sw": "Mtu wa nyumbani wa kujaribu ramani yako" }
+      ],
+      "care": { "en": "Never look straight at the sun. To find east, notice which side of the house gets the morning light.", "sw": "Usiangalie jua moja kwa moja. Kupata mashariki, angalia upande wa nyumba unaopata mwanga wa asubuhi." },
+      "steps": [
+        { "en": "Stand at the door. Imagine you are a bird looking down at the room.", "sw": "Simama mlangoni. Fikiria wewe ni ndege unayeangalia chumba kutoka juu." },
+        { "en": "Draw the walls, the door and the big things in the room.", "sw": "Chora kuta, mlango na vitu vikubwa vya chumbani." },
+        { "en": "Use a small symbol for each thing, and make a key that says what each symbol means.", "sw": "Tumia alama ndogo kwa kila kitu, na uandike ufunguo unaoeleza maana ya kila alama." },
+        { "en": "Add a title, and an arrow that shows north.", "sw": "Ongeza kichwa cha ramani, na mshale unaoonyesha kaskazini." },
+        { "en": "Hide something small and mark it with an X. Can someone find it using only your map?", "sw": "Ficha kitu kidogo na uweke alama ya X. Je, mtu anaweza kukipata akitumia ramani yako tu?" }
+      ],
+      "question": {
+        "type": "choice",
+        "id": "home-room-map-question",
+        "skillId": "map.elements",
+        "prompt": { "en": "What told the other person what your symbols mean?", "sw": "Ni nini kilimwambia mtu mwingine maana ya alama zako?" },
+        "options": [
+          { "id": "a", "text": { "en": "The key", "sw": "Ufunguo" } },
+          { "id": "b", "text": { "en": "The title", "sw": "Kichwa cha ramani" } },
+          { "id": "c", "text": { "en": "The arrow", "sw": "Mshale" } }
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": { "en": "The key tells everyone what the symbols mean, even someone who has never seen your map before.", "sw": "Ufunguo unamwambia kila mtu maana ya alama, hata ambaye hajawahi kuona ramani yako." }
+      }
+    },
+    {
+      "id": "home-valley",
+      "skillId": "features.lakes-rift",
+      "title": { "en": "Make a valley and a lake", "sw": "Tengeneza bonde na ziwa" },
+      "minutes": 20,
+      "need": [
+        { "en": "Soil or sand outside, where an adult says it is fine", "sw": "Udongo au mchanga nje, mahali ambapo mtu mzima amekubali" },
+        { "en": "A small cup of water", "sw": "Kikombe kidogo cha maji" }
+      ],
+      "care": { "en": "Ask an adult first and stay near them. Do not go to a river, a lake or a well for this. Wash your hands when you finish.", "sw": "Muulize mtu mzima kwanza na ukae karibu naye. Usiende mtoni, ziwani au kisimani kwa ajili ya hili. Nawa mikono ukimaliza." },
+      "steps": [
+        { "en": "Build two long hills of soil with low ground between them. That is your valley.", "sw": "Tengeneza vilima viwili virefu vya udongo na sehemu ya chini kati yake. Hilo ndilo bonde lako." },
+        { "en": "Say what you think will happen to rain that falls on the hills.", "sw": "Sema unafikiri nini kitatokea kwa mvua inayonyesha juu ya vilima." },
+        { "en": "Pour half the water slowly on top of one hill. Watch where it goes.", "sw": "Mwaga nusu ya maji polepole juu ya kilima kimoja. Tazama yanakoenda." },
+        { "en": "Press one part of the valley deeper with your hand, and pour the rest.", "sw": "Bonyeza sehemu moja ya bonde iwe na kina zaidi kwa mkono, kisha mwaga maji yaliyobaki." }
+      ],
+      "question": {
+        "type": "choice",
+        "id": "home-valley-question",
+        "skillId": "features.lakes-rift",
+        "prompt": { "en": "Where did the water collect?", "sw": "Maji yalikusanyika wapi?" },
+        "options": [
+          { "id": "a", "text": { "en": "In the lowest part of the valley", "sw": "Sehemu ya chini kabisa ya bonde" } },
+          { "id": "b", "text": { "en": "On top of the hills", "sw": "Juu ya vilima" } },
+          { "id": "c", "text": { "en": "Halfway down the hills", "sw": "Katikati ya mteremko wa vilima" } }
+        ],
+        "correctOptionIds": ["a"],
+        "explanation": { "en": "Water runs down to the lowest place and collects there. That is why there are lakes on the floor of the Rift Valley.", "sw": "Maji hutiririka hadi mahali pa chini kabisa na kukusanyika hapo. Ndiyo maana kuna maziwa kwenye sakafu ya Bonde la Ufa." }
+      }
     }
   ]
 }

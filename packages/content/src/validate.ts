@@ -45,10 +45,17 @@ export function validatePack(input: unknown): ValidationResult {
   dupes("skills", pack.skills.map((s) => s.id));
   dupes("features", pack.features.map((f) => f.id));
   dupes("missions", pack.missions.map((m) => m.id));
+  const challenges = pack.challenges ?? [];
+  dupes("challenges", challenges.map((c) => c.id));
   dupes(
     "tasks",
-    allTasks.flatMap((t) => (t.type === "explain" ? [t.id, t.followUp.id] : [t.id])),
+    [...allTasks.flatMap((t) => (t.type === "explain" ? [t.id, t.followUp.id] : [t.id])), ...challenges.map((c) => c.question.id)],
   );
+  for (const c of challenges) {
+    if (!skillIds.has(c.skillId)) err(`challenges.${c.id}`, `unknown skill "${c.skillId}"`);
+    if (c.question.skillId !== c.skillId) err(`challenges.${c.id}.question`, "the question must be about the same skill");
+    checkChoice(`challenges.${c.id}.question`, c.question.options.map((o) => o.id), c.question.correctOptionIds, err);
+  }
 
   for (const s of pack.skills) {
     if (!subStrandIds.has(s.subStrandId)) err(`skills.${s.id}`, `unknown subStrand "${s.subStrandId}"`);

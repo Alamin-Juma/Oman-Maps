@@ -97,8 +97,8 @@ describe.skipIf(!reachable)("E2E (browser): Tier C two-day mastery, then parent 
     await expect.poll(() => page.getByText(/Synced: 8 new, 0 already saved/).isVisible()).toBe(true);
 
     await page.getByRole("button", { name: "Weekly report" }).click();
-    const line = page.locator(".report .skills li", { hasText: "Knows the parts of a map" });
-    await expect.poll(() => line.textContent()).toContain("★ mastered");
+    const mastered = page.locator(".report div", { hasText: "Mastered this week" });
+    await expect.poll(() => mastered.textContent()).toContain("Knows the parts of a map");
 
     // Shared device: after sign-out, the next parent must give consent fresh, and sees none of
     // the previous family's progress.

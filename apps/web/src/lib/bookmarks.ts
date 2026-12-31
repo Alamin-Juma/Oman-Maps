@@ -1,6 +1,6 @@
 /**
- * Two small records that stay on this phone (docs/briefs/break-and-resume.md): each child's place in unfinished
- * missions, and how long each child has just been playing. Never synced and never shown to a parent.
+ * Small records that stay on this phone (docs/briefs/break-and-resume.md): each child's place in unfinished
+ * missions, how long each child has just been playing, and the challenges done at home. Never synced and never shown to a parent.
  * A record that cannot be read or saved is simply absent: the app then behaves as if there were none.
  */
 import { PLAY_RULES, type Bookmark, type PlayTime } from "@dunialab/mission";
@@ -8,9 +8,11 @@ import type { KeyValueStorage } from "./queue.js";
 
 const PLACES = "dunialab.places.v1";
 const PLAY = "dunialab.play.v1";
+const HOME = "dunialab.home.v1";
 
 type Place = Bookmark & { profileId: string; packId: string };
 type Play = PlayTime & { profileId: string };
+type Done = { profileId: string; packId: string; challengeId: string };
 
 const record = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null;
 const isPlace = (x: unknown): x is Place =>
@@ -19,6 +21,8 @@ const isPlace = (x: unknown): x is Place =>
   (x.hint === null || (record(x.hint) && typeof x.hint.taskId === "string" && typeof x.hint.hintId === "string"));
 const isPlay = (x: unknown): x is Play =>
   record(x) && typeof x.profileId === "string" && typeof x.away === "boolean" && [x.activeMs, x.lastAt, x.nextBreakMs].every((v) => Number.isFinite(v));
+
+const isDone = (x: unknown): x is Done => record(x) && [x.profileId, x.packId, x.challengeId].every((v) => typeof v === "string");
 
 function readList<T>(storage: KeyValueStorage, key: string, valid: (x: unknown) => x is T): T[] {
   try {
@@ -53,8 +57,18 @@ export function savePlay(storage: KeyValueStorage, profileId: string, time: Play
   save(storage, PLAY, [...others, { ...time, profileId }]);
 }
 
+/** The challenges this child says they did at home. Never sent, and never part of mastery. */
+export function readDone(storage: KeyValueStorage, profileId: string, packId: string): string[] {
+  return readList(storage, HOME, isDone).filter((d) => d.profileId === profileId && d.packId === packId).map((d) => d.challengeId);
+}
+export function saveDone(storage: KeyValueStorage, profileId: string, packId: string, challengeId: string): void {
+  if (readDone(storage, profileId, packId).includes(challengeId)) return;
+  save(storage, HOME, [...readList(storage, HOME, isDone), { profileId, packId, challengeId }]);
+}
+
 /** A learner's data is being deleted from this phone (decision D1). */
 export function removeRecords(storage: KeyValueStorage, profileId: string): void {
   save(storage, PLACES, readList(storage, PLACES, isPlace).filter((p) => p.profileId !== profileId));
   save(storage, PLAY, readList(storage, PLAY, isPlay).filter((p) => p.profileId !== profileId));
+  save(storage, HOME, readList(storage, HOME, isDone).filter((d) => d.profileId !== profileId));
 }

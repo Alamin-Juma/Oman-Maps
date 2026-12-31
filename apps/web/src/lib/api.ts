@@ -22,6 +22,8 @@ export interface Report {
   skillsMasteredThisWeek: number;
   skillsMasteredTotal: number;
   lines: ReportLine[];
+  /** One thing for a parent and child to do together; null when the lessons have none. */
+  activity: { skillId: string; text: string } | null;
 }
 
 export interface Profile {
