@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { writeInstead } from "../support/explanation.js";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -27,6 +28,7 @@ async function playBrokenMap(page: Page) {
   await page.getByRole("button", { name: "The title", exact: true }).click();
   await page.getByRole("button", { name: "In the key", exact: true }).click();
   await page.getByRole("button", { name: "The compass", exact: true }).click();
+  await writeInstead(page);
   await page.getByPlaceholder("Write your explanation...").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
   await page.getByRole("button", { name: "Check my answer" }).click();
   await expect.poll(() => page.getByText("Mission complete!").isVisible()).toBe(true);

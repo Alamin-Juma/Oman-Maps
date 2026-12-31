@@ -418,7 +418,7 @@ D12-D14 are still open.
 | 6 missions, rubrics, 2 Explorer challenges, EN/SW narration | Missions drafted; rubrics v1 in the pack; challenges and recordings not started | Teacher W1-W6; delivery W7 (unchanged) |
 | Starter list of 8-20 misconceptions | **New** | Teacher drafts W2-W6; pack schema W6; used from W8 |
 | Mission flow scan → explore → mission → predict → explain → feedback | Explore, mission, explain, feedback built (Tier C); **predict step new**; scan is Tier B | Predict: W13-W15 (Journey of the Tana); scan: W20-W22 |
-| Sentence builder: word tiles in "because… so…" frames, scored without AI | Word chips exist but only append text; **frames and code scoring new** | W8 |
+| Sentence builder: word tiles in "because… so…" frames, scored without AI | **Built 1 January 2027** ([brief](../briefs/sentence-builder.md)); the sentences wait for the teacher | done |
 | Free text, at most 2 sentences | Built (500 characters); **2-sentence limit new** | W8 |
 | Mastery engine and spaced review | Engine built; review not offered to children (P1) | W7 (unchanged) |
 | Explanation check: demonstrated / partial / needs support / unsure | Built with different outcomes (accepted / hint / follow-up); **contract v2 new** | W8 |

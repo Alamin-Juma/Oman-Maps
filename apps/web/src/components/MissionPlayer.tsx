@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ContentPack, Feature, Locale, Task } from "@dunialab/content";
+import type { ContentPack, ExplanationFeedback, Feature, Hint, Locale, Task } from "@dunialab/content";
 import { createMissionSession, createReviewSession, missionCode, type Bookmark, type Position, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { t } from "../lib/packs.js";
 import { applyInMissionScope } from "../lib/session.js";
 import { glidesTo, type MapMoment } from "../lib/map-camera.js";
 import { BreakCard } from "./BreakCard.js";
+import { SentenceBuilder } from "./SentenceBuilder.js";
 import { MasteryMoment } from "./MasteryMoment.js";
 
 /** What to play: one of the pack's missions, or a quick review of chosen questions. */
@@ -75,6 +76,9 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
     setBannerState(b);
   };
   const [answer, setAnswer] = useState("");
+  /** Children start with word tiles where the question has them, and may choose to write instead. */
+  const [writing, setWriting] = useState(false);
+  const [placed, setPlaced] = useState<{ taskId: string; tiles: (string | null)[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const emitted = useRef(0);
   const live = useRef(true);
@@ -131,23 +135,35 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
     flush();
   };
 
+  const showResult = ({ feedback, hint }: { feedback: ExplanationFeedback; hint: Hint | null }) => {
+    if (feedback.outcome === "accepted") setBanner({ tone: "good", text: locale === "sw" ? "Maelezo mazuri!" : "Great explanation!" });
+    else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}` });
+    else setBanner({ tone: "info", text: tryThis(locale) });
+    setAnswer("");
+    showWholeMap();
+    flush();
+  };
+
   const explain = async () => {
     const isCurrent = () => live.current && isSignInCurrent();
     setBusy(true);
     try {
       // A 401 can end the sign-in before React unmounts the mission and the local fallback can
       // finish in that gap. Check both scopes before showing feedback or saving the result.
-      await applyInMissionScope(session.answerExplain(answer, locale, checker), isCurrent, ({ feedback, hint }) => {
-        if (feedback.outcome === "accepted") setBanner({ tone: "good", text: locale === "sw" ? "Maelezo mazuri!" : "Great explanation!" });
-        else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}` });
-        else setBanner({ tone: "info", text: tryThis(locale) });
-        setAnswer("");
-        showWholeMap();
-        flush();
-      });
+      await applyInMissionScope(session.answerExplain(answer, locale, checker), isCurrent, showResult);
     } finally {
       if (isCurrent()) setBusy(false);
     }
+  };
+
+  const sentence = task?.type === "explain" ? task.sentence : undefined;
+  const tiles = sentence && (placed?.taskId === task!.id ? placed.tiles : sentence.gaps.map(() => null));
+  const placeTiles = (next: (string | null)[]) => setPlaced({ taskId: task!.id, tiles: next });
+  const checkTiles = () => {
+    const chosen = (tiles ?? []).filter((x) => x !== null);
+    const result = session.answerSentence(chosen);
+    placeTiles(chosen.map((x, i) => (result.right[i] ? x : null))); // what was right stays
+    showResult(result);
   };
 
   if (state.phase === "done") {
@@ -197,7 +213,15 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
 
       {task?.type === "locate" && <p className="hint-text">👆 {locale === "sw" ? "Gusa kwenye ramani" : "Tap it on the map"}</p>}
 
-      {task?.type === "explain" && (
+      {task?.type === "explain" && sentence && tiles && !writing && (
+        <div className="explain">
+          <SentenceBuilder sentence={sentence} tiles={session.sentenceTiles()} placed={tiles} onPlace={placeTiles} locale={locale} />
+          <button className="primary" disabled={tiles.includes(null)} onClick={checkTiles}>{locale === "sw" ? "Angalia sentensi yangu" : "Check my sentence"}</button>
+          <button className="link" onClick={() => setWriting(true)}>{locale === "sw" ? "Nitaandika mwenyewe" : "I will write it myself"}</button>
+        </div>
+      )}
+
+      {task?.type === "explain" && (writing || !sentence) && (
         <div className="explain">
           <textarea
             value={answer}
@@ -216,6 +240,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
           <button className="primary" disabled={busy || answer.trim().length === 0} onClick={explain}>
             {busy ? (locale === "sw" ? "Inaangalia..." : "Checking...") : locale === "sw" ? "Tuma" : "Check my answer"}
           </button>
+          {sentence && <button className="link" disabled={busy} onClick={() => setWriting(false)}>{locale === "sw" ? "Nitatumia maneno" : "Use the word tiles"}</button>}
         </div>
       )}
     </section>

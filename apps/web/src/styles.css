@@ -126,6 +126,14 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .choices button { text-align: left; }
 .explain { display: flex; flex-direction: column; gap: 8px; }
 .word-bank { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Word tiles for a sentence (docs/briefs/sentence-builder.md) */
+.sentence { font-size: 1.1rem; line-height: 2.7; margin: 0; }
+.blank { display: inline-block; min-width: 84px; min-height: 40px; margin: 0 4px; vertical-align: middle; border: 2px dashed var(--border); border-radius: 10px; }
+.blank.next { border-color: var(--accent); background: var(--good-bg); }
+.blank.filled { border: 1px solid var(--accent); background: var(--good-bg); color: var(--good-ink); font-weight: 600; line-height: 1.2; padding: 8px 12px; min-height: 44px; }
+.tiles { margin: 12px 0; }
+.tile { font-size: 1.05rem; font-weight: 600; }
+.explain .link { min-height: 44px; align-self: flex-start; }
 .hint-text { font-weight: 600; color: var(--accent); }
 .banner { border-radius: 10px; padding: 10px 12px; }
 .banner.good { background: var(--good-bg); color: var(--good-ink); }

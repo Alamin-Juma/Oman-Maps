@@ -3,6 +3,7 @@
  * schema cannot express. A pack that fails here must never reach a child.
  */
 import { ContentPack, type Task } from "./schema.js";
+import { sentenceProblems } from "./sentence.js";
 
 export interface ValidationIssue {
   path: string;
@@ -80,6 +81,7 @@ export function validatePack(input: unknown): ValidationResult {
         for (const h of t.hints) {
           if (!criteria.has(h.criterionId)) err(`${tp}.hints.${h.id}`, `unknown criterion "${h.criterionId}"`);
         }
+        if (t.sentence) for (const problem of sentenceProblems(t.sentence, new Set(t.hints.map((h) => h.id)))) err(`${tp}.sentence`, problem);
         if (t.followUp.skillId !== t.skillId) err(`${tp}.followUp`, "follow-up must evidence the same skill");
         checkChoice(`${tp}.followUp`, t.followUp.options.map((o) => o.id), t.followUp.correctOptionIds, err);
       }

@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
+import { writeInstead } from "../support/explanation.js";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -181,6 +182,7 @@ describe("E2E (browser): motion that teaches", () => {
     const play = async () => {
       await start(page, /The map is broken!/);
       for (const a of ["The title", "In the key", "The compass"]) await choose(page, a);
+      await writeInstead(page);
       await page.getByPlaceholder("Write your explanation...").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
       await page.getByRole("button", { name: "Check my answer" }).click();
       await page.getByRole("heading", { name: /Mission complete/ }).waitFor();

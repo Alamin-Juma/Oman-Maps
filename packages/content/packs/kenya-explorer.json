@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ke.g5.sst.kenya-explorer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": { "en": "Kenya Explorer", "sw": "Mvumbuzi wa Kenya" },
   "country": "KE",
   "countryIsoNumeric": "404",
@@ -237,6 +237,22 @@
             "en": ["symbols", "mean", "key", "scale", "distance", "how far", "real"],
             "sw": ["alama", "maana", "ufunguo", "kipimo", "umbali", "halisi"]
           },
+          "sentence": {
+            "frame": {
+              "en": "Without a key I cannot tell what the {1} mean, and without a scale I cannot work out the {2} between places.",
+              "sw": "Bila ufunguo siwezi kujua {1} zinamaanisha nini, na bila kipimo siwezi kujua {2} kati ya mahali."
+            },
+            "tiles": [
+              { "id": "symbols", "text": { "en": "symbols", "sw": "alama" } },
+              { "id": "distance", "text": { "en": "distance", "sw": "umbali" } },
+              { "id": "direction", "text": { "en": "direction", "sw": "mwelekeo" } },
+              { "id": "map-title", "text": { "en": "map title", "sw": "kichwa cha ramani" } }
+            ],
+            "gaps": [
+              { "correctTileIds": ["symbols"], "hintId": "h-key" },
+              { "correctTileIds": ["distance"], "hintId": "h-scale" }
+            ]
+          },
           "rubric": {
             "minCriteria": 2,
             "criteria": [
@@ -334,6 +350,22 @@
           "wordBank": {
             "en": ["direction", "north", "find", "way", "where", "places"],
             "sw": ["mwelekeo", "kaskazini", "kupata", "njia", "wapi", "mahali"]
+          },
+          "sentence": {
+            "frame": {
+              "en": "A compass shows the {1}, so it helps us {2}.",
+              "sw": "Dira inaonyesha {1}, kwa hiyo inatusaidia {2}."
+            },
+            "tiles": [
+              { "id": "direction", "text": { "en": "direction", "sw": "mwelekeo" } },
+              { "id": "find-places", "text": { "en": "find places", "sw": "kupata mahali" } },
+              { "id": "distance", "text": { "en": "distance", "sw": "umbali" } },
+              { "id": "measure", "text": { "en": "measure how far", "sw": "kupima umbali" } }
+            ],
+            "gaps": [
+              { "correctTileIds": ["direction"], "hintId": "h-direction" },
+              { "correctTileIds": ["find-places"], "hintId": "h-find" }
+            ]
           },
           "rubric": {
             "minCriteria": 2,
@@ -438,6 +470,22 @@
             "en": ["too big", "paper", "real", "distance", "measure", "smaller"],
             "sw": ["kubwa mno", "karatasi", "halisi", "umbali", "pima", "ndogo"]
           },
+          "sentence": {
+            "frame": {
+              "en": "Real places are {1} to fit on paper, so we draw them smaller and use the scale to work out the {2}.",
+              "sw": "Mahali halisi ni {1} kutosha kwenye karatasi, kwa hiyo tunapachora padogo na kutumia kipimo kujua {2}."
+            },
+            "tiles": [
+              { "id": "too-big", "text": { "en": "much too big", "sw": "pakubwa mno" } },
+              { "id": "real-distance", "text": { "en": "real distance", "sw": "umbali halisi" } },
+              { "id": "too-small", "text": { "en": "much too small", "sw": "padogo mno" } },
+              { "id": "direction", "text": { "en": "direction", "sw": "mwelekeo" } }
+            ],
+            "gaps": [
+              { "correctTileIds": ["too-big"], "hintId": "h-big" },
+              { "correctTileIds": ["real-distance"], "hintId": "h-distance" }
+            ]
+          },
           "rubric": {
             "minCriteria": 2,
             "criteria": [
@@ -533,6 +581,22 @@
           "wordBank": {
             "en": ["high", "higher", "cold", "cooler", "coast", "low", "hot"],
             "sw": ["juu", "baridi", "pwani", "chini", "joto"]
+          },
+          "sentence": {
+            "frame": {
+              "en": "Mount Kenya is colder than Mombasa because it is {1}, so the air is {2}.",
+              "sw": "Mlima Kenya una baridi kuliko Mombasa kwa sababu uko {1}, kwa hiyo hewa yake ina {2}."
+            },
+            "tiles": [
+              { "id": "higher", "text": { "en": "higher up", "sw": "juu zaidi" } },
+              { "id": "cooler", "text": { "en": "cooler", "sw": "baridi zaidi" } },
+              { "id": "hotter", "text": { "en": "hotter", "sw": "joto zaidi" } },
+              { "id": "closer-to-sun", "text": { "en": "closer to the sun", "sw": "karibu zaidi na jua" } }
+            ],
+            "gaps": [
+              { "correctTileIds": ["higher"], "hintId": "h-height" },
+              { "correctTileIds": ["cooler"], "hintId": "h-cool" }
+            ]
           },
           "rubric": {
             "minCriteria": 2,
@@ -636,6 +700,22 @@
             "en": ["low", "valley", "floor", "water", "rain", "rivers", "collect"],
             "sw": ["chini", "bonde", "sakafu", "maji", "mvua", "mito", "kusanyika"]
           },
+          "sentence": {
+            "frame": {
+              "en": "The floor of the Rift Valley is {1} than the land around it, so water from rain and rivers {2}.",
+              "sw": "Sakafu ya Bonde la Ufa iko {1} kuliko ardhi inayoizunguka, kwa hiyo maji ya mvua na mito {2}."
+            },
+            "tiles": [
+              { "id": "lower", "text": { "en": "lower", "sw": "chini" } },
+              { "id": "flows-in", "text": { "en": "flows into it", "sw": "hutiririka ndani yake" } },
+              { "id": "higher", "text": { "en": "higher", "sw": "juu" } },
+              { "id": "flows-away", "text": { "en": "flows away from it", "sw": "hutiririka mbali nayo" } }
+            ],
+            "gaps": [
+              { "correctTileIds": ["lower"], "hintId": "h-low" },
+              { "correctTileIds": ["flows-in"], "hintId": "h-water" }
+            ]
+          },
           "rubric": {
             "minCriteria": 2,
             "criteria": [
@@ -728,6 +808,22 @@
           "wordBank": {
             "en": ["water", "farming", "fishing", "trade", "port", "jobs"],
             "sw": ["maji", "kilimo", "uvuvi", "biashara", "bandari", "kazi"]
+          },
+          "sentence": {
+            "frame": {
+              "en": "People live near water because they can use it for {1} and earn a living from {2}.",
+              "sw": "Watu huishi karibu na maji kwa sababu wanaweza kuyatumia kwa {1} na kujipatia riziki kwa {2}."
+            },
+            "tiles": [
+              { "id": "farming", "text": { "en": "farming", "sw": "kilimo" } },
+              { "id": "fishing", "text": { "en": "fishing", "sw": "uvuvi" } },
+              { "id": "climbing", "text": { "en": "climbing mountains", "sw": "kupanda milima" } },
+              { "id": "snow", "text": { "en": "playing in snow", "sw": "kucheza kwenye theluji" } }
+            ],
+            "gaps": [
+              { "correctTileIds": ["farming", "fishing"], "hintId": "h-water" },
+              { "correctTileIds": ["farming", "fishing"], "hintId": "h-living" }
+            ]
           },
           "rubric": {
             "minCriteria": 1,

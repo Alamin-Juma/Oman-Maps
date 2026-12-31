@@ -62,7 +62,10 @@ feature("A content pack that validates behaves as its author meant", () => {
       pack = copy();
       const tasks = pack.missions.flatMap((m) => m.tasks).filter((t): t is ExplainTask => t.type === "explain");
       expect(tasks.length).toBeGreaterThan(1);
-      for (const t of tasks.slice(0, 2)) t.hints[0]!.id = "h1";
+      for (const t of tasks.slice(0, 2)) {
+        for (const gap of t.sentence?.gaps ?? []) if (gap.hintId === t.hints[0]!.id) gap.hintId = "h1"; // renamed where it is used too
+        t.hints[0]!.id = "h1";
+      }
     });
     await then("the pack is still valid", () => expect(validatePack(pack).issues).toEqual([]));
   });

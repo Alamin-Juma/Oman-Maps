@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
+import { writeInstead } from "../support/explanation.js";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -46,6 +47,7 @@ describe("E2E (browser): a gentle break, and carrying on", () => {
   const events = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem("dunialab.events.v1") ?? "[]") as Array<{ event: { taskId: string; kind: string } }>).map((s) => `${s.event.taskId}:${s.event.kind}`));
   const progress = (page: Page) => page.locator(".mission-head .progress").innerText();
   const explain = async (page: Page, text: string) => {
+    await writeInstead(page);
     await page.getByPlaceholder("Write your explanation...").fill(text);
     await page.getByRole("button", { name: "Check my answer" }).click();
   };

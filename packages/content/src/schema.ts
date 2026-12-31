@@ -116,6 +116,27 @@ export const Hint = z.object({
 });
 export type Hint = z.infer<typeof Hint>;
 
+/**
+ * A sentence the child completes with word tiles, instead of typing (docs/briefs/sentence-builder.md). The blanks are written
+ * {1}, {2}... in the frame, so a language can put them in its own order; `gaps[0]` describes {1}.
+ */
+export const SentenceTask = z.object({
+  frame: LocalizedText,
+  tiles: z.array(z.object({ id: Id, text: LocalizedText })).min(2).max(8),
+  gaps: z
+    .array(
+      z.object({
+        /** Any of these is right here. */
+        correctTileIds: z.array(Id).min(1),
+        /** The hint shown when this blank is the first wrong one. */
+        hintId: Id,
+      }),
+    )
+    .min(1)
+    .max(3),
+});
+export type SentenceTask = z.infer<typeof SentenceTask>;
+
 export const ExplainTask = z.object({
   type: z.literal("explain"),
   id: Id,
@@ -125,6 +146,8 @@ export const ExplainTask = z.object({
   wordBank: z
     .object({ en: z.array(z.string()), sw: z.array(z.string()) })
     .optional(),
+  /** Offered before the text box, for children who struggle to type. Checked on the phone: no AI. */
+  sentence: SentenceTask.optional(),
   rubric: z.object({
     criteria: z.array(RubricCriterion).min(1),
     /** How many criteria an answer must meet to be accepted. */

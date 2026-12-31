@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
+import { writeInstead } from "../support/explanation.js";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -21,6 +22,7 @@ const card = (page: Page) => page.getByRole("region", { name: "Quick review" });
 async function playBothMissions(page: Page) {
   await page.getByRole("button", { name: /The map is broken!/ }).click();
   for (const answer of ["The title", "In the key", "The compass"]) await click(page, answer);
+  await writeInstead(page);
   await page.getByPlaceholder("Write your explanation...").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
   await click(page, "Check my answer");
   await click(page, "Back to missions");
@@ -30,6 +32,7 @@ async function playBothMissions(page: Page) {
   await onMap("Mount Kenya");
   await page.locator(".choices").getByRole("button", { name: "Mount Kenya", exact: true }).click();
   await onMap("Mount Elgon");
+  await writeInstead(page);
   await page.getByPlaceholder("Write your explanation...").fill("Mount Kenya is very high so it is much colder than the coast");
   await click(page, "Check my answer");
   await click(page, "Back to missions");

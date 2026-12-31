@@ -52,6 +52,8 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC22 | 2027-01-01 | `session-boundary`, `new-phone` E2E tests (choosing a child) | Choosing a child in the list no longer opens them | Decision D5: a child is opened with their pictures | A helper chooses the child and taps the pictures. Every check is unchanged |
 | TC23 | 2027-01-01 | `who-is-playing`, `who-is-playing-card` feature tests (new the same day, before their first pass) | One compared a saved place without its owner field; one used a pretend storage that forgot what it was given | Mistakes in the new tests' own setup; the app's own reading and saving was right | The place is compared on the fields it was given; the storage remembers |
 | TC24 | 2027-01-01 | `vitest.config.ts` (how long E2E tests wait for a screen) | `session-boundary`: a message, and in another run the signed-in screen, did not appear within `expect.poll`'s default 1 s, with other suites running at once | Each passed in every other run, also under load (5 of 5). They test what appears, not how fast, and no product rule says 1 s; TC13 and TC14 were the same limit | E2E tests wait up to 10 s for a condition. No condition changed |
+| TC25 | 2027-01-01 | `tests/features/content/pack-rules.feature.test.ts` (the same hint id in two tasks) | The pack was refused | The test renames a hint, but the question's sentence still named the old one. Refusing a hint that does not exist is right | The hint is renamed where it is used too |
+| TC26 | 2027-01-01 | Eight E2E files that type an explanation | The text box is no longer the first thing shown | The approved AI plan: "the sentence builder shown first" | They press "I will write it myself" first. Every check is unchanged |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -76,6 +78,18 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2027-01-01 · Explaining with word tiles
+- **What and why:** a child who struggles to type builds "why" from word tiles: checked on the phone, no AI, one hint at most.
+  Each of the six missions has a sentence in English and Kiswahili (draft, content version 0.2.0). Brief: `sentence-builder.md`.
+- **Proven by:** feature `tests/features/content/sentence-builder.feature.test.ts` (seen failing first) · unit
+  `packages/content/test/sentence.test.ts` (written with the code) · E2E `tests/e2e/web/sentence-builder.e2e.test.ts` · sabotage
+  check: yes (wrong hint, a second hint, one tile for two blanks)
+- **Files:** `packages/content/src/sentence.ts`, `packages/mission/src/session.ts`, `apps/web/src/components/SentenceBuilder.tsx`, the Kenya pack
+- **Findings closed:** none
+- **Tests changed after a failure:** TC25, TC26
+- **Docs updated:** technical guide, architecture change log, weekly plan, manual guides 01 and 14
+- **Commit:** with this entry
 
 ### 2027-01-01 · Several children on one phone, and deleting data (D1, D5; S2, S5, S6)
 - **What and why:** the founder accepted the recommendations of 1 January. A family can add several children; each is opened

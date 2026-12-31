@@ -13,6 +13,7 @@
  */
 import {
   checkExplanationLocally,
+  checkSentence,
   type ChoiceTask,
   type ContentPack,
   type ExplainTask,
@@ -21,6 +22,8 @@ import {
   type LocalizedText,
   type Locale,
   type Mission,
+  type SentenceResult,
+  type SentenceTask,
   type Task,
 } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
@@ -92,6 +95,8 @@ export class MissionSession {
   private readonly queue: AttemptEvent[] = [];
   /** Choices as shown in this session: the order is drawn once, so a redraw never moves an answer. */
   private readonly shown = new Map<ChoiceTask, ChoiceTask>();
+  /** The word tiles as shown: drawn once for each question, like the choices. */
+  private readonly shownTiles = new Map<ExplainTask, SentenceTask["tiles"]>();
   /** The explanation check in progress, if any: one attempt at a time (findings register CR26). */
   private inFlight: Promise<{ feedback: ExplanationFeedback; hint: Hint | null }> | null = null;
 
@@ -131,6 +136,18 @@ export class MissionSession {
     if (!shown) {
       shown = { ...task, options: shuffled(task.options, this.opts.random) };
       this.shown.set(task, shown);
+    }
+    return shown;
+  }
+
+  /** The word tiles of the current explanation, in the order to show them; none when it has no sentence to build. */
+  sentenceTiles(): SentenceTask["tiles"] {
+    const { task } = this.state();
+    if (task?.type !== "explain" || !task.sentence) return [];
+    let shown = this.shownTiles.get(task);
+    if (!shown) {
+      shown = shuffled(task.sentence.tiles, this.opts.random);
+      this.shownTiles.set(task, shown);
     }
     return shown;
   }
@@ -185,6 +202,17 @@ export class MissionSession {
     return run;
   }
 
+  /** The explanation built from word tiles: one tile for each blank. Checked here, never sent anywhere. */
+  answerSentence(tileIds: readonly string[]): SentenceResult {
+    const task = this.state().task;
+    if (task?.type !== "explain" || (this.phase !== "task" && this.phase !== "hint") || this.inFlight) {
+      throw new Error(`answerSentence is not valid now (phase=${this.phase}, task=${task?.type})`);
+    }
+    const result = checkSentence(task, tileIds, this.phase === "hint" ? 2 : 1);
+    this.apply(task, result.feedback);
+    return result;
+  }
+
   private async checkAndApply(
     task: ExplainTask,
     answer: string,
@@ -205,6 +233,12 @@ export class MissionSession {
     // Never more than one hint, whatever a checker says.
     if (feedback.outcome === "hint" && attempt >= 2) feedback = { ...feedback, outcome: "choice-follow-up", hintId: null };
 
+    this.apply(task, feedback);
+    return { feedback, hint: this.hint };
+  }
+
+  /** One rule for every way of explaining: right, or one hint, or the multiple-choice question. */
+  private apply(task: ExplainTask, feedback: ExplanationFeedback) {
     if (feedback.outcome === "accepted") {
       this.record(task, "explain", true, feedback.checkedBy);
       this.hint = null;
@@ -217,7 +251,6 @@ export class MissionSession {
       this.hint = null;
       this.phase = "follow-up";
     }
-    return { feedback, hint: this.hint };
   }
 
   private record(task: Task | ChoiceTask, kind: AttemptEvent["kind"], correct: boolean, checkedBy?: "ai" | "local") {

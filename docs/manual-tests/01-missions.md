@@ -24,7 +24,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | 3 | Press **The title** | A green message that starts "The title tells you what the map shows", and the counter says 2 / 4 | ☐ |
 | 4 | Press any answer except **In the key** | A kind message that explains the key. No "wrong!", and the mission moves on | ☐ |
 | 5 | Press **The compass** | 4 / 4, and a box that says "Write your explanation..." | ☐ |
-| 6 | Type `Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance` and press **Check my answer** | "Great explanation!" and "Mission complete! 🎉" | ☐ |
+| 6 | Press **I will write it myself**, type `Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance` and press **Check my answer** | "Great explanation!" and "Mission complete! 🎉" | ☐ |
 | 7 | Press **Back to missions** and look at **My progress** | "Knows the parts of a map and what they are for" now says **Practising** | ☐ |
 
 ### A child who is stuck
@@ -32,7 +32,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | # | Do this | You should see | OK? |
 |---|---|---|---|
 | 8 | Start **The map is broken!** again and answer the first three questions | The explanation box. The answers may be in a different order from last time | ☐ |
-| 9 | Type `I do not know` and press **Check my answer** | A hint that starts with 💡 | ☐ |
+| 9 | Press **I will write it myself**, type `I do not know` and press **Check my answer** | A hint that starts with 💡 | ☐ |
 | 10 | Type `I still do not know` and press **Check my answer** | "Let's try this question instead." and three answers to choose from | ☐ |
 | 11 | Press **The key explains symbols; the scale shows real distance** | "Mission complete! 🎉" | ☐ |
 

@@ -210,6 +210,7 @@ Newest first. One line per change; link the PR/ADR.
 
 | Date | Change | Diagrams updated | Ref |
 |---|---|---|---|
+| 2027-01-01 | **Word-tile sentences**: optional `sentence` in an explain question of a content pack; checked by pure code in `@dunialab/content`, played by `@dunialab/mission`. No request, store or component added | none | [brief](../briefs/sentence-builder.md) |
 | 2027-01-01 | **Children's pictures are checked on the phone** (`family.ts`: a salted hash and wrong tries); the server checks once per new phone. New API routes: check and replace pictures, delete a child, delete the account, current consent. No schema change | Flows 12 and 13 | [0013](../adr/0013-pictures-checked-on-the-phone.md) |
 | 2027-01-01 | **A deployment can be marked as serving children** (`SERVING_CHILDREN`, `VITE_SERVING_CHILDREN`): it then refuses drafts and unsafe addresses. Migrations take a database lock, so several API copies can start together | none | [runbook](../engineering/runbook.md) |
 | 2026-12-25 | **Parent sign-ins have server records**; password change and reset; `Mailer` port; tables `parent_sessions`, `password_resets` | Components, flow 11, data model | [0012](../adr/0012-parent-sign-ins.md) |

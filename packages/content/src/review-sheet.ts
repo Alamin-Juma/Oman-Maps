@@ -4,7 +4,7 @@
  * `scripts/review-sheet.mjs` writes it to a file.
  */
 import { fingerprint } from "./fingerprint.js";
-import type { ChoiceTask, ContentPack, ExplainTask, Feature, LocalizedText, Task } from "./schema.js";
+import type { ChoiceTask, ContentPack, ExplainTask, Feature, LocalizedText, SentenceTask, Task } from "./schema.js";
 
 /**
  * Identifies exactly what a teacher checked. Any change to the lessons changes it; recording the approval does
@@ -32,6 +32,16 @@ function choiceRows(task: ChoiceTask): string {
   return row("Question", task.prompt) + options.join("") + row("Shown after", task.explanation);
 }
 
+/** The sentence, then every tile and where it is right. */
+function sentenceTable({ frame, tiles, gaps }: SentenceTask): string {
+  const rows = tiles.map((tile) => {
+    const fits = gaps.flatMap((g, i) => (g.correctTileIds.includes(tile.id) ? [i + 1] : []));
+    return row(fits.length > 0 ? `✔ right in {${fits.join("} or {")}}` : "wrong", tile.text, fits.length > 0 ? "right" : "");
+  });
+  return `<p>A child who does not want to type completes this sentence with word tiles. {1} and {2} are the blanks:</p>
+${table(row("Sentence", frame) + rows.join(""))}`;
+}
+
 function explainBlocks(task: ExplainTask): string {
   const words = (list: readonly string[]) => list.map(esc).join(" · ");
   const lists = task.rubric.criteria.map((c, i) =>
@@ -39,6 +49,7 @@ function explainBlocks(task: ExplainTask): string {
   const bank = task.wordBank ? `<tr><th>Words offered to help</th><td>${words(task.wordBank.en)}</td><td lang="sw">${words(task.wordBank.sw)}</td></tr>` : "";
   const hints = task.hints.map((h) => row(`Hint for idea ${task.rubric.criteria.findIndex((c) => c.id === h.criterionId) + 1}`, h.text)).join("");
   return `${table(row("Question", task.prompt) + bank + row("A good answer", task.exemplar))}
+${task.sentence ? sentenceTable(task.sentence) : ""}
 <p>An answer is accepted when it has at least <strong>${task.rubric.minCriteria}</strong> of these ideas:</p>
 <ol>${task.rubric.criteria.map((c) => `<li>${esc(c.description)}</li>`).join("")}</ol>
 ${table(lists + hints)}
