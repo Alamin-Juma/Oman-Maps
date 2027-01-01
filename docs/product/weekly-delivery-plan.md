@@ -307,6 +307,7 @@ Provider setup and sender approval begin earlier; they may delay delivery indepe
 ### W10 - 18-24 January: assessment quality and pilot measurement
 
 **Evaluation preparation starts W2; this is the completion gate, not the first data request.**
+- **The tool was built 1 January 2027** ([brief](../briefs/fair-marking.md)). What is missing is real answers, with consent, and two teachers.
 - Complete the approved evaluation workflow: at least 50 teacher-marked real explanations per
   rubric, AI/teacher agreement, mismatch review and cost per check, versioned by rubric/model.
 - Obtain such examples only through a separately authorised, consented and time-limited study

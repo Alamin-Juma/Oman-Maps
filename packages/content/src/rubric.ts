@@ -30,15 +30,17 @@ function contains(haystack: string, phrase: string): boolean {
   return haystack.includes(` ${needle}`);
 }
 
-export function criteriaMetLocally(task: ExplainTask, answer: string, locale: Locale): string[] {
+/**
+ * The criteria an answer shows. None when every sign of them is already in the question: repeating the question is not an
+ * explanation (findings register A10). One idea of the child's own is enough for the question's words to count too.
+ */
+export function criteriaMetLocally(task: ExplainTask, answer: string): string[] {
   const text = normalise(answer);
-  return task.rubric.criteria
-    .filter((c) => {
-      // Children code-switch between English and Kiswahili, so check both.
-      const phrases = [...c.evidence[locale], ...c.evidence[locale === "en" ? "sw" : "en"]];
-      return phrases.some((p) => contains(text, p));
-    })
-    .map((c) => c.id);
+  // Children code-switch between English and Kiswahili, so check both, in the answer and in the question.
+  const question = normalise(`${task.prompt.en} ${task.prompt.sw}`);
+  const found = task.rubric.criteria.map((c) => ({ id: c.id, phrases: [...c.evidence.en, ...c.evidence.sw].filter((p) => contains(text, p)) }));
+  if (found.every((c) => c.phrases.every((p) => contains(question, p)))) return [];
+  return found.filter((c) => c.phrases.length > 0).map((c) => c.id);
 }
 
 /** First hint that targets a criterion the child has not met yet. */
@@ -55,7 +57,8 @@ export const MIN_ANSWER_CHARS = 8;
 export function checkExplanationLocally(
   task: ExplainTask,
   answer: string,
-  locale: Locale,
+  /** Part of every checker; this one reads both languages whatever it is. */
+  _locale: Locale,
   attempt = 1,
 ): ExplanationFeedback {
   const base = { confidence: LOCAL_CHECK_CONFIDENCE, checkedBy: "local" as const, flagForTeacher: false };
@@ -64,7 +67,7 @@ export function checkExplanationLocally(
     return { ...base, outcome: "choice-follow-up", hintId: null, criteriaMet: [] };
   }
 
-  const met = criteriaMetLocally(task, answer, locale);
+  const met = criteriaMetLocally(task, answer);
   if (met.length >= task.rubric.minCriteria) {
     return { ...base, outcome: "accepted", hintId: null, criteriaMet: met };
   }

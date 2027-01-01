@@ -152,6 +152,10 @@ The explanation is what separates DuniaLab from AR toys, and it matches the comp
 3. `decideFeedback` turns that into exactly one of **accepted / one hint / multiple-choice follow-up**:
    low confidence, off-topic or unsafe never gets "accepted"; unknown ids are discarded; unsafe raises a teacher flag.
 4. **Offline / failure:** the deterministic **rubric checker** on the device (teacher-written phrase evidence in English and Kiswahili) returns the same three outcomes.
+   An answer that only repeats the question has no idea of its own, so it is not accepted (A10).
+**Is it fair?** `npm run marking:check -- <file>` compares a checker with two teachers' marks and gives go, fix or stop for each agreed gate
+([brief](briefs/fair-marking.md), [guide](manual-tests/20-fair-marking.md)).
+
 The AI never writes text a child reads, and never decides mastery. Model: `claude-opus-5-5`, effort `low`, configurable.
 
 ### Content packs (the extension point)

@@ -9,4 +9,5 @@ export * from "./delivery-budget.js";
 export * from "./assets3d-format.js";
 export * from "./assets3d.js";
 export * from "./review-sheet.js";
+export * from "./marking.js";
 export * from "./fingerprint.js";

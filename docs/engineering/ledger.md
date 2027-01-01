@@ -84,6 +84,16 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2027-01-01 · The fair-marking check, and a marking mistake it found
+- **What and why:** two teachers mark answers in a spreadsheet; one command says go, fix or stop for the gates of the product definition ([brief](../briefs/fair-marking.md), P5). It calls no AI. **Found while trying it:** copying out the question was accepted as an explanation in four of six missions. An answer now needs one idea the question did not give (A10).
+- **Proven by:** feature `tooling/fair-marking`, `content/repeating-the-question` (seen failing first: 10 of 19 cases) · unit `packages/content/test/marking.test.ts` · E2E: the script itself is run on real files; the missions' E2E tests cover the changed checker · sabotage check: yes (the minimum number of answers, and the words of the question: each turned a test red)
+- **Files:** `packages/content/src/{marking,rubric}.ts`, `scripts/check-marking.mjs`, `.gitignore`, `docs/manual-tests/files/made-up-marks.csv` (invented, no child wrote it)
+- **Findings closed:** A10; P5 has its tool and waits for teachers
+- **For the founder and the teacher to confirm:** three meanings in the brief, section 2
+- **Tests changed after a failure:** none
+- **Docs updated:** technical guide, architecture change log, weekly plan, register, CLAUDE.md, guide 20
+- **Commit:** this commit
+
 ### 2027-01-01 · What to teach again
 - **What and why:** a teacher sees the one mix-up the class most often shows, with a five-minute warm-up, and what is going well ([brief](../briefs/teach-again.md), D11). It uses the answers already stored: no new data about children. Twelve draft warm-ups; content version 0.4.0.
 - **Proven by:** feature `api/teach-again`, `web/school-classes` (seen failing first) · unit `apps/api/test/classes.test.ts`, `apps/web/test/pack-selection.test.ts` · E2E `web/teacher-classes`, `web/bundle-budget` · sabotage check: yes (three children at least, two unsure at least, the newest answer counts: each turned a test red; the last one only after a test was added for it)

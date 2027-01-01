@@ -123,6 +123,7 @@ npm run test:e2e              # E2E (spawns built API against Postgres); E2E_REQ
 npm run typecheck             # all workspaces + the root tests (typecheck:tests)
 npm run validate:content      # validate content packs (scripts/validate-content.mjs)
 npm run review:sheet          # printable teacher review of every pack, in review-packs/ (not committed)
+npm run marking:check -- <file>   # is the checker as fair as two teachers? (marking/ is never committed: children's words)
 npm run sync:unity-content    # copy APPROVED packs into Unity (--allow-drafts: local development only)
 npm run dev                   # database (if Docker runs), API and web together; `-- --phone` for a phone on the Wi-Fi
 npm run dev:api               # API on :3000, restarts when API code changes (`npm run dev` does not)

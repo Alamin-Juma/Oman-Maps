@@ -32,6 +32,7 @@ earlier project these practices come from was found by someone clicking after a 
 | [17](17-teacher-classes.md) | A teacher's class, and a parent deciding to join or leave it | 12 |
 | [18](18-private-answers.md) | What a child writes stays on the phone, or leaves without names and numbers | 7 |
 | [19](19-teach-again.md) | One thing for a teacher to teach again, with a five-minute warm-up | 10 |
+| [20](20-fair-marking.md) | Does the app mark explanations as fairly as two teachers? | 5 |
 | [00](00-walkthrough.md) | The whole product in one go, before every release and demo | 20 |
 
 ## What to report
