@@ -158,6 +158,12 @@ The explanation is what separates DuniaLab from AR toys, and it matches the comp
 
 The AI never writes text a child reads, and never decides mastery. Model: `claude-opus-5-5`, effort `low`, configurable.
 
+### Recorded voices
+A file in `recordings/<pack id>/` is named `<line>.<language>.<code of the words>.mp3`. `judgeClips` (`@dunialab/content`) uses only files whose code
+matches the pack's text today, so a changed sentence drops its old recording by itself. `Listen.tsx` shows a button only where there is one;
+opening a mission fetches its recordings for later without a connection. `npm run narration` writes the voice artists' script and lists what is
+missing or unusable ([brief](briefs/narration.md)).
+
 ### Content packs (the extension point)
 A pack is a JSON file: country, grade, subject, strand, sub-strands, skills (with curriculum outcome and parent label),
 map features (coordinates, facts, narration keys), missions and tasks (choice, locate, explain), rubrics, hints,

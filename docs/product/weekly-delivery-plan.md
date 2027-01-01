@@ -261,8 +261,8 @@ and the remaining external work has dates/owners. A holiday-delayed signature is
 - ~~Expose the existing spaced-review queue in the learner flow~~ **Done 25 December** (quick review card).
 - **Added and done 25 December:** motion that teaches on the 2D map ([brief](../briefs/motion.md)); still to be tried
   on a real budget phone.
-- Add prerecorded EN/SW narration for approved explore facts and mission content, with replay,
-  language switching, readable text and missing-audio states. Include audio in offline budgets.
+- ~~Narration player with replay, language switching, readable text, missing-audio states and offline budgets.~~ **Built 2 January 2027**
+  ([brief](../briefs/narration.md)). The recordings themselves (168 lines) wait for the teacher's approval and the voice artists.
 - ~~Deliver the two take-home challenges and activity content for weekly reports.~~ **Built 1 January 2027**
   ([challenges](../briefs/explorer-challenges.md)); the words wait for the teacher.
 - ~~Implement the approved approximately 20-minute session/break behaviour without deleting progress.~~ **Done 25 December**,

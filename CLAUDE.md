@@ -110,6 +110,7 @@ apps/unity         Unity 6 LTS learner app (Tier A AR, Tier B scan-and-pop);
 tests/features     acceptance specs (written first)
 tests/e2e          end-to-end against the real system (support/browser.ts: WebGL2 launch + pixel read-back)
 docs/              product, architecture (diagrams), adr, engineering, technical-guide, briefs
+recordings         recorded voices per pack (Git LFS); a file's name holds a code of the words it reads (`npm run narration`)
 legacy/            2019 Oman Maps (reference only, never built)
 ```
 
@@ -124,6 +125,7 @@ npm run typecheck             # all workspaces + the root tests (typecheck:tests
 npm run validate:content      # validate content packs (scripts/validate-content.mjs)
 npm run review:sheet          # printable teacher review of every pack, in review-packs/ (not committed)
 npm run marking:check -- <file>   # is the checker as fair as two teachers? (marking/ is never committed: children's words)
+npm run narration             # script for the voice artists (review-packs/), and a check of recordings/<pack id>/
 npm run sync:unity-content    # copy APPROVED packs into Unity (--allow-drafts: local development only)
 npm run dev                   # database (if Docker runs), API and web together; `-- --phone` for a phone on the Wi-Fi
 npm run dev:api               # API on :3000, restarts when API code changes (`npm run dev` does not)

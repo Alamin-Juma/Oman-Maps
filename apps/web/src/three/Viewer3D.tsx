@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, ShaderMaterial, Shape, ShapeGeometry, Vector2 } from "three";
-import type { ContentPack, Locale } from "@dunialab/content";
+import { lineId, type ContentPack, type Locale } from "@dunialab/content";
+import { Listen } from "../components/Listen.js";
+import { voice } from "../lib/voice.js";
 import { t } from "../lib/packs.js";
 import { device3d } from "../lib/device3d.js";
 import { chooseTier } from "./plan.js";
@@ -255,6 +257,7 @@ export default function Viewer3D({ pack, featureId, locale, onClose, onSelect }:
     {data && <section className="viewer3d-card">
       <strong>{t(data.plan.title, locale)}</strong>
       {data.plan.facts.map((fact, i) => <p key={i}>{t(fact, locale)}</p>)}
+      {featureId && <Listen key={`${featureId}.${locale}`} src={voice(pack.id, lineId.place(featureId), locale)} locale={locale} />}
       <p className="muted">{t(data.plan.exaggerationNote, locale)}</p>
       <button className="chip" aria-expanded={notices} onClick={() => setNotices(!notices)}>{locale === "sw" ? "Data ya ramani" : "Map data"}</button>
       {notices && <ul>{data.manifest.sources.flatMap((source) => source.notices).map((notice, i) => <li key={i}>{notice}</li>)}</ul>}

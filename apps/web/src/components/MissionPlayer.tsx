@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { countWords, MAX_ANSWER_WORDS } from "@dunialab/content";
+import { countWords, lineId, MAX_ANSWER_WORDS } from "@dunialab/content";
 import type { ContentPack, ExplanationFeedback, Feature, Hint, Locale, Task } from "@dunialab/content";
 import { createMissionSession, createReviewSession, missionCode, type Bookmark, type Position, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { t } from "../lib/packs.js";
 import { applyInMissionScope } from "../lib/session.js";
 import { glidesTo, type MapMoment } from "../lib/map-camera.js";
+import { keepSounds } from "../lib/narration.js";
+import { voice } from "../lib/voice.js";
 import { BreakCard } from "./BreakCard.js";
+import { Listen } from "./Listen.js";
 import { SentenceBuilder } from "./SentenceBuilder.js";
 import { MasteryMoment } from "./MasteryMoment.js";
 
@@ -46,14 +49,17 @@ const tryThis = (locale: Locale) => (locale === "sw" ? "Tujaribu swali hili." : 
 interface Banner {
   tone: "good" | "info" | "try";
   text: string;
+  /** Its recording, in the language it was written in: the text stays as it is when the language changes. */
+  src?: string | undefined;
 }
 
 /** Feedback arrives softly; the tick draws itself. The words carry the meaning. */
-function Feedback({ banner }: { banner: Banner }) {
+function Feedback({ banner, locale }: { banner: Banner; locale: Locale }) {
   return (
     <p className={`banner ${banner.tone}`}>
       {banner.tone === "good" && <svg className="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength={1} d="M4 13l5 5L20 6" /></svg>}
       <span>{banner.text}</span>
+      <Listen key={locale} src={banner.src} locale={locale} />
     </p>
   );
 }
@@ -66,8 +72,8 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
   const [, setTick] = useState(0);
   const [banner, setBannerState] = useState<Banner | null>(() => {
     // Carrying on: say again what was on the screen.
-    const { phase, hint } = session.state();
-    if (phase === "hint" && hint) return { tone: "try", text: `💡 ${t(hint.text, locale)}` };
+    const { phase, hint, task } = session.state();
+    if (phase === "hint" && hint) return { tone: "try", text: `💡 ${t(hint.text, locale)}`, src: voice(pack.id, lineId.hint(task!.id, hint.id), locale) };
     return phase === "follow-up" ? { tone: "info", text: tryThis(locale) } : null;
   });
   const [onBreakNow, setOnBreakNow] = useState(false);
@@ -117,7 +123,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
     if (task?.type === "locate" && state.phase === "task" && !onBreakNow) {
       registerTapHandler((f) => {
         const r = session.answerLocate(f.id);
-        setBanner({ tone: r.correct ? "good" : "info", text: t(r.explanation, locale) });
+        setBanner({ tone: r.correct ? "good" : "info", text: t(r.explanation, locale), src: voice(pack.id, lineId.after(task.id), locale) });
         const asked = pack.features.find((place) => place.id === task.featureId);
         showOnMap({ tappedId: f.id, revealId: task.featureId, correct: r.correct, glide: asked !== undefined && glidesTo(session.state().task, asked), n: answers.current });
         flush();
@@ -131,14 +137,14 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
 
   const choose = (optionId: string) => {
     const r = session.answerChoice([optionId]);
-    setBanner({ tone: r.correct ? "good" : "info", text: t(r.explanation, locale) });
+    setBanner({ tone: r.correct ? "good" : "info", text: t(r.explanation, locale), src: voice(pack.id, lineId.after(task!.id), locale) });
     showWholeMap();
     flush();
   };
 
   const showResult = ({ feedback, hint }: { feedback: ExplanationFeedback; hint: Hint | null }) => {
     if (feedback.outcome === "accepted") setBanner({ tone: "good", text: locale === "sw" ? "Maelezo mazuri!" : "Great explanation!" });
-    else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}` });
+    else if (feedback.outcome === "hint" && hint) setBanner({ tone: "try", text: `💡 ${t(hint.text, locale)}`, src: voice(pack.id, lineId.hint(task!.id, hint.id), locale) });
     else setBanner({ tone: "info", text: tryThis(locale) });
     setAnswer("");
     showWholeMap();
@@ -156,6 +162,16 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
       if (isCurrent()) setBusy(false);
     }
   };
+
+  const say = (line: string) => {
+    const src = voice(pack.id, line, locale);
+    return <Listen key={`${line}.${locale}`} src={src} locale={locale} />;
+  };
+  // What this mission says, kept on the phone in case the connection goes.
+  useEffect(() => {
+    const ids = play.kind === "review" ? [] : [lineId.mission(play.missionId), ...session.mission.tasks.flatMap((x) => [lineId.question(x.id), ...(x.type === "explain" ? [lineId.question(x.followUp.id), lineId.after(x.followUp.id), ...x.hints.map((h) => lineId.hint(x.id, h.id))] : [lineId.after(x.id)])])];
+    keepSounds(ids.flatMap((id) => voice(pack.id, id, locale) ?? []));
+  }, [pack, play, session, locale]);
 
   const words = countWords(answer);
   const tooLong = words > MAX_ANSWER_WORDS;
@@ -178,7 +194,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
         ) : (
           <h2>{locale === "sw" ? "Kazi imekamilika! 🎉" : "Mission complete! 🎉"}</h2>
         )}
-        {banner && <Feedback key={answers.current} banner={banner} />}
+        {banner && <Feedback key={answers.current} banner={banner} locale={locale} />}
         <MasteryMoment pack={pack} skillIds={mastered} locale={locale} />
         {doneNote && <p className="muted">{doneNote}</p>}
         <button className="primary" onClick={onExit}>{locale === "sw" ? "Rudi kwenye misheni" : "Back to missions"}</button>
@@ -189,7 +205,7 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
   if (onBreakNow) {
     return (
       <>
-        {banner && <Feedback key={answers.current} banner={banner} />}
+        {banner && <Feedback key={answers.current} banner={banner} locale={locale} />}
         <BreakCard locale={locale} onRest={() => onBreak("rest")} onContinue={() => { setOnBreakNow(false); onBreak("continue"); }} />
       </>
     );
@@ -202,10 +218,10 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
         <span className="progress">{state.index + 1} / {state.total}</span>
       </header>
       <h2>{t(state.mission.title, locale)}</h2>
-      {state.index === 0 && !banner && <p className="intro">{t(state.mission.intro, locale)}</p>}
-      {banner && <Feedback key={answers.current} banner={banner} />}
+      {state.index === 0 && !banner && <p className="intro">{t(state.mission.intro, locale)} {play.kind === "mission" && say(lineId.mission(state.mission.id))}</p>}
+      {banner && <Feedback key={answers.current} banner={banner} locale={locale} />}
 
-      {task && <p className="prompt">{t(task.prompt, locale)}</p>}
+      {task && <p className="prompt">{t(task.prompt, locale)} {say(lineId.question(task.id))}</p>}
 
       {task?.type === "choice" && (
         <div className="choices">

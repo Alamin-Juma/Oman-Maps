@@ -27,6 +27,12 @@ apps/unity/**/*.tif  filter=lfs diff=lfs merge=lfs -text
 *.jpeg binary
 *.png  binary
 
+# Recorded voices (docs/briefs/narration.md)
+recordings/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+recordings/**/*.m4a filter=lfs diff=lfs merge=lfs -text
+recordings/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+recordings/**/*.wav filter=lfs diff=lfs merge=lfs -text
+
 # Generated 3D assets (ADR-0009): images go through Git LFS, JSON and Markdown stay text.
 # CI does not download these on every run; it verifies sizes and fingerprints from the LFS pointers.
 content-assets/**/*.webp filter=lfs diff=lfs merge=lfs -text

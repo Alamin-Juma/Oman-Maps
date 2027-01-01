@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin, type ResolvedConfig, type ProxyOpti
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Assets3dManifest, validatePack, type ContentPack } from "@dunialab/content";
+import { Assets3dManifest, judgeClips, SOUND_TYPES, validatePack, type ContentPack } from "@dunialab/content";
 import { deploymentProblem, selectPacks } from "./src/lib/pack-selection.js";
 import { riverLines, type RiverLines } from "./src/lib/river-lines.js";
 import { serviceWorkerSource, shellFiles, shellVersion } from "./src/lib/offline-shell.js";
@@ -21,6 +21,7 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 /** The content packs to build with. DUNIALAB_PACKS_DIR overrides it, for tests only. */
 const PACKS_DIR = process.env.DUNIALAB_PACKS_DIR ?? join(repoRoot, "packages", "content", "packs");
 const VIRTUAL_PACKS = "virtual:dunialab-packs";
+const VIRTUAL_NARRATION = "virtual:dunialab-narration";
 const VIRTUAL_RIVERS = "virtual:dunialab-river-lines";
 /** Generated 3D assets. DUNIALAB_ASSETS_DIR overrides it, for tests only. */
 const ASSETS_DIR = process.env.DUNIALAB_ASSETS_DIR ?? join(repoRoot, "content-assets");
@@ -77,6 +78,39 @@ function validatedPacks(): Plugin {
   };
 }
 
+/** Recorded voices. DUNIALAB_RECORDINGS_DIR overrides the folder, for tests only. */
+const RECORDINGS_DIR = process.env.DUNIALAB_RECORDINGS_DIR ?? join(repoRoot, "recordings");
+
+/** The recordings a pack may play: of exactly its words, real sound, and within the data budget (docs/briefs/narration.md). */
+async function usableClips(pack: ContentPack): Promise<Record<string, string>> {
+  const dir = join(RECORDINGS_DIR, pack.id);
+  const names = await readdir(dir).catch(() => [] as string[]);
+  const { clips, problems } = judgeClips(pack, await Promise.all(names.filter((n) => !n.startsWith(".")).map(async (name) => ({ name, bytes: await readFile(join(dir, name)) }))));
+  for (const problem of problems) console.warn(`[dunialab] ${pack.id}: ${problem}`);
+  return clips;
+}
+
+/** Which lines of the offered packs have a voice. */
+function narration(): Plugin {
+  const resolved = `\0${VIRTUAL_NARRATION}`;
+  let production = false;
+  let allowDraft = false;
+  return {
+    name: "dunialab-narration",
+    configResolved(config) {
+      production = config.isProduction;
+      allowDraft = draftOptIn(config);
+    },
+    resolveId: (id) => (id === VIRTUAL_NARRATION ? resolved : undefined),
+    async load(id) {
+      if (id !== resolved) return undefined;
+      const all: Record<string, Record<string, string>> = {};
+      for (const pack of selectPacks(await loadValidatedPacks(), { production, allowDraft }).packs) all[pack.id] = await usableClips(pack);
+      return `export default ${JSON.stringify(all)};`;
+    },
+  };
+}
+
 /**
  * The real river lines for the 2D map, a few kB per pack, for the offered packs only. A pack without a valid
  * river file has none, and the map draws the pack's own simple path.
@@ -105,7 +139,7 @@ function realRiverLines(): Plugin {
 }
 
 /**
- * Serves (dev) and copies (build) each pack's generated 3D files from content-assets/.
+ * Serves (dev) and copies (build) each pack's generated 3D files from content-assets/, and its recorded voices.
  * Only packs the app actually offers are included: in a production build that means approved
  * packs only, exactly as lib/packs.ts decides (findings register S1). Previews never ship.
  */
@@ -114,13 +148,12 @@ function contentAssets(): Plugin {
   let base: string;
   let production = false;
   let allowDraft = false;
-  async function offeredPackIds(): Promise<Set<string>> {
-    return new Set(selectPacks(await loadValidatedPacks(), { production, allowDraft }).packs.map((p) => p.id));
-  }
   async function files() {
     const root = ASSETS_DIR;
-    const offered = await offeredPackIds();
+    const { packs } = selectPacks(await loadValidatedPacks(), { production, allowDraft });
+    const offered = new Set(packs.map((p) => p.id));
     const allowed = new Map<string, string>();
+    for (const pack of packs) for (const name of Object.values(await usableClips(pack))) allowed.set(`${pack.id}/audio/${name}`, join(RECORDINGS_DIR, pack.id, name));
     for (const dir of await readdir(root, { withFileTypes: true })) {
       if (!dir.isDirectory() || !offered.has(dir.name)) continue;
       const source = join(root, dir.name, "3d");
@@ -158,7 +191,7 @@ function contentAssets(): Plugin {
         if (!source) { res.statusCode = 404; res.end(); return; }
         try {
           const bytes = await readFile(source);
-          res.setHeader("Content-Type", path.endsWith(".webp") ? "image/webp" : "application/json");
+          res.setHeader("Content-Type", path.endsWith(".webp") ? "image/webp" : ((SOUND_TYPES as Record<string, string>)[path.slice(path.lastIndexOf(".") + 1)] ?? "application/json"));
           res.end(bytes);
         } catch (error) { next(error); }
       });
@@ -211,7 +244,7 @@ const apiProxy: ProxyOptions = {
 };
 
 export default defineConfig({
-  plugins: [react(), validatedPacks(), realRiverLines(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
+  plugins: [react(), validatedPacks(), narration(), realRiverLines(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
   server: { port: 5173, proxy: { "/v1": apiProxy }, ...(phone ? { host: true } : {}) },
   build: { target: "es2022", sourcemap: true },
   test: { include: ["test/**/*.test.ts"] },

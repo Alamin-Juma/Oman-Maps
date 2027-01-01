@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Feature, Locale } from "@dunialab/content";
+import { lineId, type Feature, type Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { awayFrom, breakDue, breakSuggested, resumeAt, reviewTasks, touched } from "@dunialab/mission";
 import { adoptRecords, readDone, readPlace, readPlay, removeRecords, saveDone, savePlace, savePlay } from "./lib/bookmarks.js";
@@ -10,6 +10,7 @@ import { newlyMastered } from "./lib/mastery-moment.js";
 import { KenyaMap } from "./components/KenyaMap.js";
 import { MissionPlayer, type Play } from "./components/MissionPlayer.js";
 import { ReviewCard } from "./components/ReviewCard.js";
+import { Listen } from "./components/Listen.js";
 import { HomeChallenges } from "./components/HomeChallenges.js";
 import { ProgressPanel } from "./components/ProgressPanel.js";
 import { FamilyPanel } from "./components/FamilyPanel.js";
@@ -18,6 +19,7 @@ import { DuniaApi, type Profile } from "./lib/api.js";
 import { privateChecker } from "./lib/private-check.js";
 import { erasePhone, Family, shouldLock } from "./lib/family.js";
 import { WhoIsPlaying } from "./components/WhoIsPlaying.js";
+import { voice } from "./lib/voice.js";
 import { PACK_SELECTION, PACKS, t } from "./lib/packs.js";
 import { browserLocks, browserStorage, EventQueue } from "./lib/queue.js";
 import { readGuestId, rotateGuestId } from "./lib/guest.js";
@@ -336,6 +338,7 @@ export function App() {
             <div className="fact">
               <strong>{t(selected.name, locale)}</strong>
               {selected.facts.map((f, i) => <p key={i}>{t(f, locale)}</p>)}
+              <Listen key={`${selected.id}.${locale}`} src={voice(pack.id, lineId.place(selected.id), locale)} locale={locale} />
               {supports3d(device) && has3d(selected) && <button onClick={() => setView3d({ featureId: selected.id })}>
                 {locale === "sw" ? "Tazama katika 3D" : "See in 3D"}
               </button>}

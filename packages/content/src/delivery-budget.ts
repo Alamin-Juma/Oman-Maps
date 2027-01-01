@@ -20,6 +20,10 @@ export const DELIVERY_BUDGET = {
   hdFeaturePatchBytes: 1.5 * BYTES_PER_MB,
   /** All 3D assets of one content pack together. */
   pack3dTotalBytes: 25 * BYTES_PER_MB,
+  /** One recorded line of a lesson: about 35 seconds as MP3, mono, 32 kbit/s (docs/briefs/narration.md). */
+  narrationClipBytes: 150_000,
+  /** All recordings of one mission in one language, fetched when the mission is opened. */
+  missionNarrationBytes: 1 * BYTES_PER_MB,
   /** Total Git LFS size at which the agent must stop and ask the founder (brief §8). */
   lfsStopAndAskBytes: 50 * BYTES_PER_MB,
 } as const;

@@ -84,6 +84,16 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2027-01-02 · Listening to the lessons
+- **What and why:** a Listen button reads questions, hints, answers, introductions and places aloud, where a person has recorded those exact words ([brief](../briefs/narration.md), P3). `npm run narration` writes the voice artists' script. Content version 0.4.1 (the unused `narrationKey` is gone; no word changed).
+- **Proven by:** feature `content/narration` (seen failing first) · unit: none beyond these, which test the pure functions directly · E2E `web/narration` (the browser's own player reports that it plays; also without a connection) · sabotage check: yes (a recording of other words, sound after the child went on, a phone saving data: each turned a test red)
+- **A test that could not fail, found by sabotage:** the tone in the E2E test ended by itself while the test waited for it to be stopped. Tones of 18 seconds and a 3 second limit fixed it, before its first commit
+- **Files:** `packages/content/src/narration.ts`, `delivery-budget.ts`, `scripts/narration.mjs`, `apps/web/vite.config.ts`, `src/lib/{narration,voice}.ts`, `src/components/{Listen,MissionPlayer}.tsx`, `App.tsx`, `three/Viewer3D.tsx`, `.gitattributes`
+- **Findings closed:** none; P3 has its player and waits for recordings
+- **Tests changed after a failure:** none committed before (two set-up mistakes in the new E2E test were corrected while writing it)
+- **Docs updated:** technical guide, architecture change log, weekly plan, register, CLAUDE.md, guide 21
+- **Commit:** this commit
+
 ### 2027-01-01 · The fair-marking check, and a marking mistake it found
 - **What and why:** two teachers mark answers in a spreadsheet; one command says go, fix or stop for the gates of the product definition ([brief](../briefs/fair-marking.md), P5). It calls no AI. **Found while trying it:** copying out the question was accepted as an explanation in four of six missions. An answer now needs one idea the question did not give (A10).
 - **Proven by:** feature `tooling/fair-marking`, `content/repeating-the-question` (seen failing first: 10 of 19 cases) · unit `packages/content/test/marking.test.ts` · E2E: the script itself is run on real files; the missions' E2E tests cover the changed checker · sabotage check: yes (the minimum number of answers, and the words of the question: each turned a test red)

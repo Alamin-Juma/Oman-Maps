@@ -33,6 +33,7 @@ earlier project these practices come from was found by someone clicking after a 
 | [18](18-private-answers.md) | What a child writes stays on the phone, or leaves without names and numbers | 7 |
 | [19](19-teach-again.md) | One thing for a teacher to teach again, with a five-minute warm-up | 10 |
 | [20](20-fair-marking.md) | Does the app mark explanations as fairly as two teachers? | 5 |
+| [21](21-narration.md) | Listening to the lessons, and the script for the voice artists | 10 |
 | [00](00-walkthrough.md) | The whole product in one go, before every release and demo | 20 |
 
 ## What to report

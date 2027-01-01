@@ -45,8 +45,6 @@ export const Feature = z.object({
   /** Optional polyline (rivers, the Rift Valley) for 2D rendering. */
   path: z.array(LonLat).min(2).optional(),
   facts: z.array(LocalizedText).default([]),
-  /** Key of a pre-recorded narration clip, resolved per locale by the client. */
-  narrationKey: z.string().optional(),
 });
 export type Feature = z.infer<typeof Feature>;
 

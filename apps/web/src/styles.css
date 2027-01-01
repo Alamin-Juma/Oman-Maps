@@ -144,6 +144,8 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .explain .link { min-height: 44px; align-self: flex-start; }
 .hint-text { font-weight: 600; color: var(--accent); }
 .hint-text:empty { margin: 0; }
+.listen .chip { white-space: nowrap; }
+.banner .listen { flex: none; max-width: 45%; margin-left: auto; }
 .banner { border-radius: 10px; padding: 10px 12px; }
 .banner.good { background: var(--good-bg); color: var(--good-ink); }
 .banner.info { background: var(--info-bg); color: var(--info-ink); }

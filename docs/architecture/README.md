@@ -210,6 +210,7 @@ Newest first. One line per change; link the PR/ADR.
 
 | Date | Change | Diagrams updated | Ref |
 |---|---|---|---|
+| 2027-01-02 | **Recorded voices**: files in `recordings/<pack id>/` (Git LFS), named by the words they read. The web build offers only those that match the pack (`virtual:dunialab-narration`), under `content-assets/<pack id>/audio/`, kept offline by the service worker. `narrationKey` left the pack schema. New limits in `DELIVERY_BUDGET` | none | [brief](../briefs/narration.md) |
 | 2027-01-01 | **Fair-marking check**: `scripts/check-marking.mjs` over pure code in `@dunialab/content` (`marking.ts`). Reads a local file, writes a local report, calls nothing | none | [brief](../briefs/fair-marking.md) |
 | 2027-01-01 | **What to teach again**: optional `warmUps` in a content pack, for teachers. The class table answer gains `teachAgain` and `goingWell`, worked out from stored answers in `apps/api/src/classes/teach-again.ts`. The web build leaves words for teachers and parents out of the children's download. No schema change | none | [brief](../briefs/teach-again.md) |
 | 2027-01-01 | **Private answers**: the phone checks an explanation first and sends only a cleaned copy (`privateChecker` in web, `privateAnswer` in `@dunialab/content`); the API also removes the account's nicknames before the AI. No schema or route change | Flows (1) | [ADR-0005, amended](../adr/0005-ai-guardrails.md) |
