@@ -210,6 +210,7 @@ Newest first. One line per change; link the PR/ADR.
 
 | Date | Change | Diagrams updated | Ref |
 |---|---|---|---|
+| 2027-01-01 | **What to teach again**: optional `warmUps` in a content pack, for teachers. The class table answer gains `teachAgain` and `goingWell`, worked out from stored answers in `apps/api/src/classes/teach-again.ts`. The web build leaves words for teachers and parents out of the children's download. No schema change | none | [brief](../briefs/teach-again.md) |
 | 2027-01-01 | **Private answers**: the phone checks an explanation first and sends only a cleaned copy (`privateChecker` in web, `privateAnswer` in `@dunialab/content`); the API also removes the account's nicknames before the AI. No schema or route change | Flows (1) | [ADR-0005, amended](../adr/0005-ai-guardrails.md) |
 | 2027-01-01 | **Teacher classes**: tables `classes` and `class_members`, `ClassesController` and `ClassPlacesController`, and the class screens in the web app. A place in a class is the teacher's only permission. Off for real children until `SCHOOL_CLASSES_APPROVED` | Components, Data model, Flows (14) | [ADR-0014](../adr/0014-a-class-place-is-the-permission.md) |
 | 2027-01-01 | **Things to do at home**: optional `challenges` and `skills[].homeActivity` in a content pack; "done" is a small local record, never synced. The report answer gains `activity`, chosen by `homeSkill` in `@dunialab/mastery` | none | [challenges](../briefs/explorer-challenges.md), [card](../briefs/weekly-card.md) |

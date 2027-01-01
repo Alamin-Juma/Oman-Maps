@@ -84,6 +84,16 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2027-01-01 · What to teach again
+- **What and why:** a teacher sees the one mix-up the class most often shows, with a five-minute warm-up, and what is going well ([brief](../briefs/teach-again.md), D11). It uses the answers already stored: no new data about children. Twelve draft warm-ups; content version 0.4.0.
+- **Proven by:** feature `api/teach-again`, `web/school-classes` (seen failing first) · unit `apps/api/test/classes.test.ts`, `apps/web/test/pack-selection.test.ts` · E2E `web/teacher-classes`, `web/bundle-budget` · sabotage check: yes (three children at least, two unsure at least, the newest answer counts: each turned a test red; the last one only after a test was added for it)
+- **Found by the E2E test and fixed:** the warm-ups made the first download larger than the budget. Words for teachers and parents are no longer sent to children's phones; the budget is unchanged
+- **Files:** `packages/content/src/{schema,validate,review-sheet}.ts`, the pack, `apps/api/src/classes/teach-again.ts`, `classes.controller.ts`, `apps/web/src/components/TeachAgain.tsx`, `lib/pack-selection.ts`
+- **Findings closed:** none
+- **Tests changed after a failure:** none
+- **Docs updated:** architecture change log, technical guide, weekly plan, teacher-classes brief, guide 19
+- **Commit:** this commit
+
 ### 2027-01-01 · Private answers, and `npm run dev` beside another project
 - **What and why:** a child's explanation is checked on the phone first and leaves only when a second look is needed, without the family's nicknames, numbers, emails or links, and in 40 words at most ([brief](../briefs/private-answers.md), D11). The API removes the nicknames again before any outside AI. Also: `npm run dev` now takes the next free port when another project uses 3000, and says so.
 - **Proven by:** feature `web/private-answers`, two scenarios in `api/ai-explanation-check`, one in `tooling/one-command-dev` (all seen failing first) · unit `packages/content/test/private-answer.test.ts` · E2E `web/private-answers` (the request is read in the browser), `web/session-boundary` · sabotage check: yes (phone-first, names on the phone, names on the server, the word limit: each turned a test red)

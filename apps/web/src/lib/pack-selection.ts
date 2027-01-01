@@ -26,12 +26,20 @@ export interface PackSelection {
   showingDrafts: boolean;
 }
 
+/**
+ * What a child's phone needs of a pack. Words that only teachers and parents read stay out of the first download:
+ * the API sends the one that is needed (data budget, docs/briefs/teach-again.md).
+ */
+function forPhone({ warmUps: _teachers, ...pack }: ContentPack): ContentPack {
+  return { ...pack, skills: pack.skills.map(({ homeActivity: _parents, ...skill }) => skill) };
+}
+
 export function selectPacks(all: readonly ContentPack[], options: PackSelectionOptions): PackSelection {
   const draftsAllowed = !options.production || options.allowDraft;
   const packs: ContentPack[] = [];
   const withheld: string[] = [];
   for (const pack of all) {
-    if (pack.review.status === "approved" || draftsAllowed) packs.push(pack);
+    if (pack.review.status === "approved" || draftsAllowed) packs.push(forPhone(pack));
     else withheld.push(pack.id);
   }
   packs.sort((a, b) => a.grade - b.grade || a.id.localeCompare(b.id, "en"));

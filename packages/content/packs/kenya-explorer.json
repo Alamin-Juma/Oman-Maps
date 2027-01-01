@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ke.g5.sst.kenya-explorer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "title": { "en": "Kenya Explorer", "sw": "Mvumbuzi wa Kenya" },
   "country": "KE",
   "countryIsoNumeric": "404",
@@ -938,6 +938,140 @@
         "correctOptionIds": ["a"],
         "explanation": { "en": "Water runs down to the lowest place and collects there. That is why there are lakes on the floor of the Rift Valley.", "sw": "Maji hutiririka hadi mahali pa chini kabisa na kukusanyika hapo. Ndiyo maana kuna maziwa kwenye sakafu ya Bonde la Ufa." }
       }
+    }
+  ],
+  "warmUps": [
+    {
+      "id": "parts-of-a-map", "skillId": "map.elements", "minutes": 5,
+      "taskIds": ["m1-t1-title", "m1-t3-compass"],
+      "mixUp": { "en": "The title, key, scale and compass are mixed up with one another.", "sw": "Jina, ufunguo, kipimo na dira vinachanganywa." },
+      "steps": [
+        { "en": "Draw a simple map of the school on the board, without any words.", "sw": "Chora ramani rahisi ya shule ubaoni, bila maneno yoyote." },
+        { "en": "Ask what is missing, and add the title, key, scale and compass one at a time.", "sw": "Uliza kinachokosekana, kisha ongeza jina, ufunguo, kipimo na dira, kimoja baada ya kingine." },
+        { "en": "Cover one part with your hand. Ask: \"What can we not tell now?\"", "sw": "Funika sehemu moja kwa mkono. Uliza: \"Sasa hatuwezi kujua nini?\"" }
+      ],
+      "listenFor": { "en": "\"The title tells me what the map is about. The compass shows me north.\"", "sw": "\"Jina linaniambia ramani inahusu nini. Dira inanionyesha kaskazini.\"" }
+    },
+    {
+      "id": "key-or-scale", "skillId": "map.elements", "minutes": 5,
+      "taskIds": ["m1-t2-key", "m1-t4-explain"],
+      "mixUp": { "en": "The key and the scale do the same job.", "sw": "Ufunguo na kipimo hufanya kazi moja." },
+      "steps": [
+        { "en": "Draw a blue wavy line and a small black square on the board. Ask what they mean. Nobody can be sure.", "sw": "Chora mstari wa buluu wenye mawimbi na mraba mdogo mweusi ubaoni. Uliza vinamaanisha nini. Hakuna anayeweza kuwa na uhakika." },
+        { "en": "Write a key beside them: river, school. Ask again.", "sw": "Andika ufunguo kando yake: mto, shule. Uliza tena." },
+        { "en": "Now ask how far the school is from the river. The key does not help. Add a scale.", "sw": "Sasa uliza shule iko mbali kiasi gani na mto. Ufunguo hausaidii. Ongeza kipimo." }
+      ],
+      "listenFor": { "en": "\"The key tells me what it is. The scale tells me how far.\"", "sw": "\"Ufunguo unaniambia ni nini. Kipimo kinaniambia ni mbali kiasi gani.\"" }
+    },
+    {
+      "id": "direction-from-where", "skillId": "map.direction", "minutes": 5,
+      "taskIds": ["m2-t1-mt-kenya", "m2-t2-mombasa", "m2-t3-kisumu"],
+      "mixUp": { "en": "A place is always in the same direction, wherever you start from.", "sw": "Mahali huwa upande uleule daima, popote unapoanzia." },
+      "steps": [
+        { "en": "Ask one child to stand in the middle of the class and name who is in front and who is behind.", "sw": "Mwombe mtoto mmoja asimame katikati ya darasa na ataje aliye mbele na aliye nyuma yake." },
+        { "en": "Ask the child to walk to the front wall. Who is behind now? The others have not moved.", "sw": "Mwombe aende hadi ukuta wa mbele. Nani yuko nyuma sasa? Wengine hawajasogea." },
+        { "en": "On the map, put a finger on Nairobi, then move it to Mombasa. Each time ask: \"From here, which way is Mount Kenya?\"", "sw": "Kwenye ramani, weka kidole Nairobi, kisha kisogeze hadi Mombasa. Kila mara uliza: \"Kutoka hapa, Mlima Kenya uko upande gani?\"" }
+      ],
+      "listenFor": { "en": "\"From Nairobi, Mount Kenya is north.\" The word \"from\" matters.", "sw": "\"Kutoka Nairobi, Mlima Kenya uko kaskazini.\" Neno \"kutoka\" ni muhimu." }
+    },
+    {
+      "id": "why-a-compass", "skillId": "map.direction", "minutes": 5,
+      "taskIds": ["m2-t4-explain"],
+      "mixUp": { "en": "A map can be read without knowing which way is north.", "sw": "Ramani inaweza kusomwa bila kujua kaskazini ni wapi." },
+      "steps": [
+        { "en": "Show a map with the compass covered, and turn it upside down.", "sw": "Onyesha ramani ambayo dira imefunikwa, kisha igeuze juu chini." },
+        { "en": "Ask two children to point the way from Nairobi to Kisumu. They will not agree.", "sw": "Waombe watoto wawili waonyeshe njia kutoka Nairobi hadi Kisumu. Hawatakubaliana." },
+        { "en": "Uncover the compass and ask again.", "sw": "Ifunue dira na uulize tena." }
+      ],
+      "listenFor": { "en": "\"The compass shows which way is north, so I know which way to go.\"", "sw": "\"Dira inaonyesha kaskazini, kwa hivyo ninajua niende upande gani.\"" }
+    },
+    {
+      "id": "map-is-not-real-size", "skillId": "map.scale", "minutes": 5,
+      "taskIds": ["m3-t1-nakuru", "m3-t2-mombasa", "m3-t3-which"],
+      "mixUp": { "en": "The distance on the paper is the real distance, or the scale is added instead of multiplied.", "sw": "Umbali kwenye karatasi ndio umbali halisi, au kipimo kinajumlishwa badala ya kuzidishwa." },
+      "steps": [
+        { "en": "Draw a line of 1 cm and write: 1 cm is 50 km.", "sw": "Chora mstari wa sentimita 1 na uandike: sentimita 1 ni kilomita 50." },
+        { "en": "Add a second centimetre, then a third. The class says the real distance each time: 50, 100, 150.", "sw": "Ongeza sentimita ya pili, kisha ya tatu. Darasa linasema umbali halisi kila mara: 50, 100, 150." },
+        { "en": "Ask for 9 cm without drawing it.", "sw": "Uliza sentimita 9 bila kuzichora." }
+      ],
+      "listenFor": { "en": "\"Nine times fifty. 450 kilometres.\"", "sw": "\"Tisa mara hamsini. Kilomita 450.\"" }
+    },
+    {
+      "id": "why-a-scale", "skillId": "map.scale", "minutes": 5,
+      "taskIds": ["m3-t4-explain"],
+      "mixUp": { "en": "The scale says how big the map is.", "sw": "Kipimo kinaonyesha ukubwa wa ramani." },
+      "steps": [
+        { "en": "Ask the class to draw the classroom in their books at its real size. They cannot.", "sw": "Liambie darasa lichore darasa lenyewe kwenye daftari kwa ukubwa wake halisi. Hawawezi." },
+        { "en": "Agree that one step is 1 cm, count the steps along one wall together, and draw it.", "sw": "Kubalianeni kwamba hatua moja ni sentimita 1, hesabuni hatua za ukuta mmoja pamoja, kisha mchore." },
+        { "en": "Ask how another person could find the real length from the drawing.", "sw": "Uliza mtu mwingine angewezaje kujua urefu halisi kutokana na mchoro." }
+      ],
+      "listenFor": { "en": "\"The place is too big for the paper, and the scale tells me the real distance.\"", "sw": "\"Mahali ni pakubwa kuliko karatasi, na kipimo kinaniambia umbali halisi.\"" }
+    },
+    {
+      "id": "which-mountain-is-where", "skillId": "features.mountains", "minutes": 5,
+      "taskIds": ["m4-t1-mt-kenya", "m4-t2-highest", "m4-t3-elgon"],
+      "mixUp": { "en": "Mount Kilimanjaro is in Kenya, or Mount Kenya and Mount Elgon change places.", "sw": "Mlima Kilimanjaro uko Kenya, au Mlima Kenya na Mlima Elgon hubadilishana mahali." },
+      "steps": [
+        { "en": "Draw the outline of Kenya on the board and mark Nairobi.", "sw": "Chora umbo la Kenya ubaoni na uweke alama ya Nairobi." },
+        { "en": "Children come up and mark Mount Kenya, in the middle, and Mount Elgon, on the border with Uganda.", "sw": "Watoto waje na kuweka alama ya Mlima Kenya, katikati, na Mlima Elgon, kwenye mpaka na Uganda." },
+        { "en": "Mark Mount Kilimanjaro together, just outside the line. Which country is it in?", "sw": "Wekeni pamoja alama ya Mlima Kilimanjaro, nje kidogo ya mstari. Uko nchi gani?" }
+      ],
+      "listenFor": { "en": "\"Kilimanjaro is higher, but it is in Tanzania. Mount Kenya is the highest in Kenya.\"", "sw": "\"Kilimanjaro ni mrefu zaidi, lakini uko Tanzania. Mlima Kenya ndio mrefu zaidi nchini Kenya.\"" }
+    },
+    {
+      "id": "higher-is-cooler", "skillId": "features.mountains", "minutes": 5,
+      "taskIds": ["m4-t4-explain"],
+      "mixUp": { "en": "The top of a mountain is nearer the sun, so it should be warmer.", "sw": "Kilele cha mlima kiko karibu na jua, kwa hivyo kinapaswa kuwa na joto." },
+      "steps": [
+        { "en": "Ask who has been somewhere high and cold, such as Limuru or Nyahururu, and somewhere low and hot, such as Mombasa.", "sw": "Uliza nani amewahi kufika mahali pa juu penye baridi, kama Limuru au Nyahururu, na mahali pa chini penye joto, kama Mombasa." },
+        { "en": "Draw the sea and a mountain from the side. Write hot at the bottom and cold at the top.", "sw": "Chora bahari na mlima kutoka upande. Andika joto chini na baridi juu." },
+        { "en": "Say: the sun is so far away that a mountain makes no difference. What changes is the air: it gets colder as you go up.", "sw": "Sema: jua liko mbali sana hivi kwamba mlima hauleti tofauti. Kinachobadilika ni hewa: huwa baridi zaidi kadiri unavyopanda." }
+      ],
+      "listenFor": { "en": "\"It is higher up, and the air is colder there.\"", "sw": "\"Kiko juu zaidi, na hewa huko ni baridi zaidi.\"" }
+    },
+    {
+      "id": "lake-sea-or-valley", "skillId": "features.lakes-rift", "minutes": 5,
+      "taskIds": ["m5-t1-victoria", "m5-t2-rift", "m5-t3-turkana"],
+      "mixUp": { "en": "The Rift Valley is a river, or a big lake is a sea.", "sw": "Bonde la Ufa ni mto, au ziwa kubwa ni bahari." },
+      "steps": [
+        { "en": "Fold a sheet of paper into a long valley and hold it up. This is the Rift Valley: low land with high sides, not water.", "sw": "Kunja karatasi iwe bonde refu na uiinue. Hili ndilo Bonde la Ufa: ardhi ya chini yenye kingo za juu, si maji." },
+        { "en": "Place three small blue pieces of paper on its floor: lakes, with land all around them.", "sw": "Weka vipande vitatu vidogo vya karatasi ya buluu chini yake: maziwa, yaliyozungukwa na ardhi." },
+        { "en": "On the map, find one lake inside the valley (Turkana) and one outside it (Victoria).", "sw": "Kwenye ramani, tafuteni ziwa moja ndani ya bonde (Turkana) na moja nje yake (Victoria)." }
+      ],
+      "listenFor": { "en": "\"The valley is low land. Lake Turkana is in it. Lake Victoria is not.\"", "sw": "\"Bonde ni ardhi ya chini. Ziwa Turkana limo ndani yake. Ziwa Victoria halimo.\"" }
+    },
+    {
+      "id": "why-water-stays", "skillId": "features.lakes-rift", "minutes": 5,
+      "taskIds": ["m5-t4-explain"],
+      "mixUp": { "en": "The lakes were dug, or the water comes from the sea.", "sw": "Maziwa yalichimbwa, au maji hutoka baharini." },
+      "steps": [
+        { "en": "Hold a folded sheet of paper as a valley, over a basin. Ask where a drop of water will go.", "sw": "Shika karatasi iliyokunjwa kama bonde, juu ya beseni. Uliza tone la maji litaenda wapi." },
+        { "en": "Let a few drops run down both sides. They meet at the bottom.", "sw": "Acha matone machache yateremke pande zote mbili. Yanakutana chini." },
+        { "en": "Ask: \"If there is no way out at the bottom, what happens to the water?\"", "sw": "Uliza: \"Kama hakuna njia ya kutoka chini, maji yatafanya nini?\"" }
+      ],
+      "listenFor": { "en": "\"The valley floor is low, so water runs down and collects.\"", "sw": "\"Sakafu ya bonde iko chini, kwa hivyo maji hutiririka na kukusanyika.\"" }
+    },
+    {
+      "id": "from-source-to-sea", "skillId": "features.rivers-coast", "minutes": 5,
+      "taskIds": ["m6-t1-longest", "m6-t2-tana", "m6-t3-coast"],
+      "mixUp": { "en": "A river starts at the sea and runs to the mountains.", "sw": "Mto huanzia baharini na kuelekea milimani." },
+      "steps": [
+        { "en": "Put a finger on the sea at the end of the Tana, and follow the river back to the high land.", "sw": "Weka kidole baharini mwisho wa Mto Tana, kisha ufuate mto kurudi hadi nyanda za juu." },
+        { "en": "Ask: \"Does water run uphill?\" So where does the river start?", "sw": "Uliza: \"Je, maji hupanda mlima?\" Basi mto huanzia wapi?" },
+        { "en": "Trace it again the right way, and say the words source and mouth.", "sw": "Ufuateni tena kwa upande sahihi, mkitaja maneno chanzo na mlango wa mto." }
+      ],
+      "listenFor": { "en": "\"The Tana starts in the high land and ends in the Indian Ocean.\"", "sw": "\"Mto Tana huanzia nyanda za juu na kuishia Bahari ya Hindi.\"" }
+    },
+    {
+      "id": "why-live-near-water", "skillId": "features.rivers-coast", "minutes": 5,
+      "taskIds": ["m6-t4-explain"],
+      "mixUp": { "en": "People live near water only to drink it.", "sw": "Watu huishi karibu na maji ili kuyanywa tu." },
+      "steps": [
+        { "en": "Ask each row for one job that needs water: farming, fishing, washing, trade by boat.", "sw": "Iulize kila safu kazi moja inayohitaji maji: kilimo, uvuvi, kufua, biashara ya mashua." },
+        { "en": "Write them around a drawing of a lake.", "sw": "Ziandike kuzunguka mchoro wa ziwa." },
+        { "en": "Ask what would happen to each job if the lake were a day's walk away.", "sw": "Uliza nini kingetokea kwa kila kazi kama ziwa lingekuwa umbali wa siku nzima kwa miguu." }
+      ],
+      "listenFor": { "en": "Two reasons, not one: \"for farming and for fishing\".", "sw": "Sababu mbili, si moja: \"kwa kilimo na kwa uvuvi\"." }
     }
   ]
 }

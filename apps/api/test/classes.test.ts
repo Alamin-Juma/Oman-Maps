@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { endOfYear, newClassCode, readClassCode } from "../src/classes/class-code.js";
 import { classTable } from "../src/classes/class-table.js";
+import { teachAgain } from "../src/classes/teach-again.js";
 
 describe("class codes", () => {
   it("are eight letters and digits nobody confuses, and are not repeated", () => {
@@ -41,5 +42,31 @@ describe("the class table", () => {
     expect(day("2027-01-11T22:00:00Z")).toBe("2027-01-12");
     expect(day("2031-01-01T00:00:00Z")).toBe("2027-01-20");
     expect(classTable([member("A", "2027-01-10T05:00:00Z")], skills, rules).children[0]!.latestAnswerOn).toBeNull();
+  });
+});
+
+describe("what to teach again", () => {
+  const warmUps = [{ id: "one", taskIds: ["1", "2"] }, { id: "two", taskIds: ["3"] }];
+  /** One string for each child: task then + or -, oldest first. */
+  const pick = (...children: string[]) =>
+    teachAgain(children.map((c) => c.split(" ").filter(Boolean).map((x, i) => ({ taskId: x[0]!, correct: x[1] === "+", occurredAt: `2027-01-${10 + i}T05:00:00Z` }))), warmUps);
+
+  it("takes the largest share, not the largest number", () => {
+    expect(pick("1- 3-", "1- 3-", "1- 3+", "1+", "1+", "1+")).toEqual({ kind: "warm-up", warmUp: warmUps[1], share: "half-or-more" });
+  });
+  it("counts a child once, by the newest answer to each question", () => {
+    expect(pick("1- 2-", "1+", "1+")).toEqual({ kind: "nothing" });
+    expect(pick("1- 1+", "1- 1+", "1+")).toEqual({ kind: "nothing" });
+    expect(pick("1+ 1-", "2-", "1+")).toMatchObject({ share: "half-or-more" });
+    const late = [{ taskId: "1", correct: true, occurredAt: "2027-01-10T05:00:00Z" }, { taskId: "1", correct: false, occurredAt: "2027-01-08T05:00:00Z" }];
+    expect(teachAgain([late, late, late], warmUps)).toEqual({ kind: "nothing" }); // an old answer that arrives last is still old
+  });
+  it("two of six is some; two of seven is not enough to suggest anything", () => {
+    expect(pick("1-", "1-", "1+", "1+", "1+", "1+")).toMatchObject({ kind: "warm-up", share: "some" });
+    expect(pick("1-", "1-", "1+", "1+", "1+", "1+", "1+")).toEqual({ kind: "nothing" });
+  });
+  it("waits for three children on the same questions, and is silent without warm-ups", () => {
+    expect(pick("1-", "1-", "3-", "3-", "")).toEqual({ kind: "too-few", needed: 3 });
+    expect(teachAgain([], [])).toBeNull();
   });
 });

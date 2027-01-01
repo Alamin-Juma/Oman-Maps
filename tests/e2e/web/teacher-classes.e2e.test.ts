@@ -126,6 +126,37 @@ describe.skipIf(!(await databaseReachable()))("E2E (browser): teacher classes", 
     await phone.close();
   });
 
+  it("three children's answers bring one thing to teach again, in both languages, and it fits a phone (docs/briefs/teach-again.md)", async () => {
+    const [teacherToken, parentToken] = [await register(), await register()];
+    await call(api.url, "POST", "/v1/consents", { policyVersion: "2026-11", accepted: true }, parentToken);
+    const cls = (await call(api.url, "POST", "/v1/classes", { schoolName: "Mwangaza Primary", className: "5 Blue", grade: 5 }, teacherToken)).body;
+    const answer = async (nickname: string, correct: boolean) => {
+      const profileId = (await call(api.url, "POST", "/v1/profiles", { nickname, grade: 5, picturePin: ["lion", "mango", "drum"] }, parentToken)).body.id;
+      await call(api.url, "POST", "/v1/class-codes/join", { code: cls.code, profileId, password: PASSWORD }, parentToken);
+      await call(api.url, "POST", "/v1/sync", { profileId, packId: PACK, events: [{ eventId: randomUUID(), profileId, skillId: "features.mountains", taskId: "m4-t4-explain", kind: "explain", correct, occurredAt: new Date().toISOString(), context: "mission" }] }, parentToken);
+    };
+    await answer("Amani", false);
+    await answer("Baraka", false);
+    const { page, context } = await open(teacherToken, { width: 360, height: 740 });
+    await page.getByText("For teachers").click();
+    const card = page.getByRole("region", { name: "5 Blue" });
+    await card.getByRole("button", { name: "Open the table" }).click();
+    const again = card.getByRole("region", { name: "What to teach again" });
+    await again.getByText("Not enough answers yet.", { exact: false }).waitFor();
+
+    await answer("Zuri", true);
+    await card.getByRole("button", { name: "Hide the table" }).click();
+    await card.getByRole("button", { name: "Open the table" }).click();
+    await again.getByText("At least half of the children who tried this are not sure yet.", { exact: false }).waitFor();
+    await again.getByText("nearer the sun", { exact: false }).waitFor();
+    expect(await again.locator("li").count()).toBe(3);
+    expect(await again.textContent()).not.toMatch(/Amani|Baraka|Zuri/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByRole("button", { name: "language" }).click();
+    await card.getByRole("region", { name: "Cha kufundisha tena" }).getByText("karibu na jua", { exact: false }).waitFor();
+    await context.close();
+  });
+
   it("on a phone the table scrolls inside its box, names stay in view, and removing asks first", async () => {
     const [teacherToken, parentToken] = [await register(), await register()];
     await call(api.url, "POST", "/v1/consents", { policyVersion: "2026-11", accepted: true }, parentToken);

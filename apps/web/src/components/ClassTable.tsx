@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Locale } from "@dunialab/content";
 import type { ClassTable } from "../lib/api.js";
+import { TeachAgain } from "./TeachAgain.js";
 
 /** After this many days the last answer is old: more likely a phone that was not online than a child who stopped. */
 const OLD_AFTER_DAYS = 14;
@@ -20,6 +21,7 @@ export function ClassTableView({ table, locale, today, onRemove }: { table: Clas
   const shared = (name: string) => children.filter((c) => c.nickname.toLowerCase() === name.toLowerCase()).length > 1;
   return (
     <>
+      <TeachAgain table={table} locale={locale} />
       <div className="table-wrap" tabIndex={0} role="region" aria-label={sw ? "Jedwali la darasa" : "Class table"}>
         <table className="class-table">
           <thead>

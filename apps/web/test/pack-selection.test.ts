@@ -34,6 +34,15 @@ describe("selectPacks", () => {
     expect(selectPacks([pack("a", 5, "draft")], { production: true, allowDraft: true }).showingDrafts).toBe(true);
   });
 
+  it("leaves out what only teachers and parents read: it comes from the API when it is needed", () => {
+    expect(kenya.warmUps!.length).toBeGreaterThan(0); // there is something to leave out
+    const [offered] = selectPacks([kenya], { production: false, allowDraft: false }).packs;
+    expect(JSON.stringify(offered)).not.toMatch(/warmUps|homeActivity/);
+    expect({ ...offered, skills: [] }).toEqual({ ...kenya, skills: [], warmUps: undefined }); // and nothing else
+    expect(offered!.skills.map((s) => s.parentLabel)).toEqual(kenya.skills.map((s) => s.parentLabel));
+    expect(kenya.warmUps).toBeDefined(); // the input is not changed
+  });
+
   it("handles no packs at all", () => {
     expect(selectPacks([], { production: true, allowDraft: false })).toEqual({ packs: [], withheld: [], showingDrafts: false });
   });

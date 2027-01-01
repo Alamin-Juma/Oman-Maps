@@ -51,6 +51,14 @@ export interface ClassTable {
   class: SchoolClass;
   skills: { id: string; label: string; mastered: number }[];
   children: { memberId: string; nickname: string; joinedOn: string; latestAnswerOn: string | null; skills: Record<string, SkillState["status"]> }[];
+  /** A skill most of the class has mastered. */
+  goingWell?: string | null;
+  /** Missing from an older server; null when the lessons have no warm-ups. */
+  teachAgain?:
+    | { kind: "warm-up"; share: "half-or-more" | "some"; skill: string; mixUp: string; minutes: number; steps: readonly string[]; listenFor: string }
+    | { kind: "too-few"; needed: number }
+    | { kind: "nothing" }
+    | null;
 }
 
 /** What a parent sees of a class before deciding. */

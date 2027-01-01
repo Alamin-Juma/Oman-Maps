@@ -17,6 +17,7 @@ whether their child joins. The teacher then sees one table: each child's nicknam
 
 - **The parent decides, never the teacher.** A teacher cannot search for, add or invite a child. Joining needs the parent's password,
   because it shows a child's learning to someone else and a child may be holding the phone.
+- Added 1 January 2027: one thing for the whole class to practise again, without names or numbers ([brief](teach-again.md)).
 - **The teacher sees nothing else:** no parent email, no answers, no explanations, no child id, no number that ranks children.
 - **Before joining, the parent is told** the school, the class, exactly what the teacher will see, and that DuniaLab has not checked
   who made the class.

@@ -193,6 +193,21 @@ export const HomeChallenge = z.object({
 });
 export type HomeChallenge = z.infer<typeof HomeChallenge>;
 
+/** Five minutes at the start of a lesson, for the mix-up behind some questions (docs/briefs/teach-again.md). Read by teachers. */
+export const WarmUp = z.object({
+  id: Id,
+  skillId: Id,
+  /** The questions that show this mix-up. A question belongs to one warm-up. */
+  taskIds: z.array(Id).min(1),
+  /** What children who miss them probably think. */
+  mixUp: LocalizedText,
+  minutes: z.number().int().positive().max(10),
+  steps: z.array(LocalizedText).min(2).max(5),
+  /** What a child says who has got it. */
+  listenFor: LocalizedText,
+});
+export type WarmUp = z.infer<typeof WarmUp>;
+
 export const ReviewStatus = z.enum(["draft", "teacher-review", "approved"]);
 
 export const ContentPack = z.object({
@@ -228,5 +243,6 @@ export const ContentPack = z.object({
   features: z.array(Feature),
   missions: z.array(Mission).min(1),
   challenges: z.array(HomeChallenge).max(12).optional(),
+  warmUps: z.array(WarmUp).max(60).optional(),
 });
 export type ContentPack = z.infer<typeof ContentPack>;

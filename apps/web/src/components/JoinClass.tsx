@@ -16,8 +16,8 @@ export function ClassPromise({ found, child, locale }: { found: FoundClass; chil
       {found.grade !== child.grade && <p className="banner try">{sw ? `Darasa hili ni la ${found.grade}. ${name} yuko darasa la ${child.grade}.` : `This class is for Grade ${found.grade}. ${name} is in Grade ${child.grade}.`}</p>}
       <p>
         {sw
-          ? `Mwalimu ataona jina la utani la ${name}, ujuzi ambao ${name} ameelewa au anafanyia mazoezi, na siku ya jibu la mwisho.`
-          : `The teacher will see ${name}'s nickname, which skills ${name} has mastered or is practising, and the day of the last answer.`}
+          ? `Mwalimu ataona jina la utani la ${name}, ujuzi ambao ${name} ameelewa au anafanyia mazoezi, siku ya jibu la mwisho, na kile ambacho darasa zima linapaswa kufanyia mazoezi tena.`
+          : `The teacher will see ${name}'s nickname, which skills ${name} has mastered or is practising, the day of the last answer, and what the class as a whole should practise again.`}
       </p>
       <p>{sw ? "Mwalimu hataona barua pepe yako, majibu wala maelezo ya mtoto. Unaweza kuacha wakati wowote." : "The teacher will not see your email, any answer or any explanation. You can stop at any time."}</p>
       <p className="banner info">{sw ? "DuniaLab haijathibitisha aliyeunda darasa hili. Endelea tu ikiwa mwalimu wa mtoto wako ndiye aliyekupa msimbo." : "DuniaLab has not checked who made this class. Go on only if your child's own teacher gave you the code."}</p>

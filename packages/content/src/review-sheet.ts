@@ -87,6 +87,10 @@ ${m.tasks.map((task, j) => taskBlock(task, `${i + 1}.${j + 1}`, features)).join(
 ${table(row("Title", c.title) + c.need.map((x) => row("You need", x)).join("") + row("Take care", c.care) + c.steps.map((x, i) => row(`Step ${i + 1}`, x)).join(""))}
 <p>About ${c.minutes} minutes. Is it safe and possible in every home? When the child says "I did it!", the app asks:</p>${table(choiceRows(c.question))}${verdict}</section>`).join("");
 
+  const numbers = new Map(pack.missions.flatMap((m, i) => m.tasks.map((task, j) => [task.id, `${i + 1}.${j + 1}`] as const)));
+  const warmUps = (pack.warmUps ?? []).map((w) => `<section class="task"><p>Shown to a teacher when several children miss question ${w.taskIds.map((id) => numbers.get(id)).join(", ")}. About ${w.minutes} minutes.</p>
+${table(row("Likely mix-up", w.mixUp) + w.steps.map((x, i) => row(`Step ${i + 1}`, x)).join("") + row("Listen for", w.listenFor))}${verdict}</section>`).join("");
+
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teacher review: ${esc(pack.title.en)}</title>
@@ -117,6 +121,7 @@ ${approved ? "" : `<p class="note"><strong>These lessons are not yet approved fo
 <h2>Places on the map</h2>${places}
 ${missions}
 ${challenges ? `<h2 class="mission">To do at home</h2>${challenges}` : ""}
+${warmUps ? `<h2 class="mission">Warm-ups for teachers</h2><p>Is this the mistake your pupils really make? Would you do this in class?</p>${warmUps}` : ""}
 <h2 class="mission">Your decision</h2>
 <p>☐ Approved as it is &nbsp; ☐ Approved once my changes are made &nbsp; ☐ Not ready: please talk to me first</p>
 <p class="ask">Anything missing, or anything else we should know?</p><p class="blank"></p><p class="blank"></p><p class="blank"></p>

@@ -419,7 +419,7 @@ D12-D14 are still open.
 | Build-list item | State on 22 November | Where it is built |
 |---|---|---|
 | 6 missions, rubrics, 2 Explorer challenges, EN/SW narration | Missions drafted; rubrics v1 in the pack; challenges and recordings not started | Teacher W1-W6; delivery W7 (unchanged) |
-| Starter list of 8-20 misconceptions | **New** | Teacher drafts W2-W6; pack schema W6; used from W8 |
+| Starter list of 8-20 misconceptions | **Draft built 1 January 2027**: 12 mix-ups, each with a warm-up, in the pack | The teacher checks them |
 | Mission flow scan → explore → mission → predict → explain → feedback | Explore, mission, explain, feedback built (Tier C); **predict step new**; scan is Tier B | Predict: W13-W15 (Journey of the Tana); scan: W20-W22 |
 | Sentence builder: word tiles in "because… so…" frames, scored without AI | **Built 1 January 2027** ([brief](../briefs/sentence-builder.md)); the sentences wait for the teacher | done |
 | Free text, at most 2 sentences | Built (500 characters); **2-sentence limit new** | W8 |
@@ -432,7 +432,7 @@ D12-D14 are still open.
 | Privacy filter on the phone (names, numbers, 40 words) | **Built 1 January 2027** ([brief](../briefs/private-answers.md)), on the phone and again on the server | done |
 | Safeguarding word list on the phone | **New**; needs a protocol (D13) | W9 |
 | Audit logging (model, rubric, prompt versions, input, output) | **New**; stores children's text (D14) | W9 |
-| Weekly teacher review queue; reteach brief | **New**; needs teacher access (D7) | W10 |
+| Weekly teacher review queue; reteach brief | Reteach brief **built 1 January 2027** ([brief](../briefs/teach-again.md)); the review queue is **new** (stores children's text, D14) | W10 |
 | Parent account, consent, profiles, picture PIN | Account, consent, profiles built; PIN waits for D5 | W3-W4 (unchanged) |
 | Weekly parent mastery card as a WhatsApp/SMS utility template | Summary calculation built; delivery not | W11 |
 | Basic teacher class table | **Built** 1 January 2027; off for real children until the school's legal role is settled (D7) | W10 |

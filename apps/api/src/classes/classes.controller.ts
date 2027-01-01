@@ -6,6 +6,7 @@
  */
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Inject, Injectable, Logger, NotFoundException, Param, Post, PreconditionFailedException, Query, Res, UseGuards, type CanActivate } from "@nestjs/common";
 import { z } from "zod";
+import type { Locale, WarmUp } from "@dunialab/content";
 import { localDay } from "@dunialab/mastery";
 import type { AttemptLimiter } from "../auth/attempt-limiter.js";
 import { Parent, ParentAuthGuard, type AuthedParent } from "../auth/auth.guard.js";
@@ -17,6 +18,7 @@ import type { SchoolClass, Store } from "../store/store.js";
 import { ATTEMPT_LIMITER, CLOCK, CONFIG, CONTENT, STORE } from "../tokens.js";
 import { endOfYear, newClassCode, readClassCode } from "./class-code.js";
 import { classTable } from "./class-table.js";
+import { goingWell, teachAgain } from "./teach-again.js";
 
 const CODE_LASTS_MS = 14 * 24 * 60 * 60_000;
 const MAX_CLASSES = 10;
@@ -131,7 +133,19 @@ export class ClassesController {
     const { utcOffsetMinutes } = this.config;
     const members = await this.store.listMembers(c.id, q.packId);
     const skills = loaded.pack.skills.map((s) => ({ id: s.id, label: s.parentLabel[q.locale] }));
-    return { class: this.view({ ...c, children: members.length }), ...classTable(members, skills, { utcOffsetMinutes, today: localDay(new Date(this.now()).toISOString(), utcOffsetMinutes) }) };
+    const table = classTable(members, skills, { utcOffsetMinutes, today: localDay(new Date(this.now()).toISOString(), utcOffsetMinutes) });
+    const again = teachAgain(members.map((m) => m.events), loaded.pack.warmUps ?? []);
+    return {
+      class: this.view({ ...c, children: members.length }),
+      ...table,
+      goingWell: goingWell(table.skills, members.length),
+      teachAgain: again?.kind === "warm-up" ? { kind: again.kind, share: again.share, ...this.warmUpText(again.warmUp, skills, q.locale) } : again,
+    };
+  }
+
+  /** Only what the teacher reads: no question or pack ids. */
+  private warmUpText(w: WarmUp, skills: readonly { id: string; label: string }[], locale: Locale) {
+    return { skill: skills.find((s) => s.id === w.skillId)!.label, mixUp: w.mixUp[locale], minutes: w.minutes, steps: w.steps.map((s) => s[locale]), listenFor: w.listenFor[locale] };
   }
 
   @Post(":id/members/:memberId/remove")

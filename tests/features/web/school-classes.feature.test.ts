@@ -63,6 +63,33 @@ describe("Feature: the teacher's class table tells the truth", () => {
   it("speaks Kiswahili", () => expect(tableHtml(table(), "sw")).not.toMatch(/Mastered|Practising|Not started|Nothing received/));
 });
 
+describe("Feature: what to teach again", () => {
+  const warmUp = { kind: "warm-up", share: "half-or-more", skill: "Uses a scale", mixUp: "Centimetres are kilometres.", minutes: 5, steps: ["Draw a line.", "Measure it."], listenFor: "Times fifty" } as const;
+  const html = (teachAgain: ClassTable["teachAgain"], goingWell: string | null = null, locale = "en") => tableHtml(table({ teachAgain, goingWell }), locale);
+  it("gives the likely mix-up, how common it is in words, and the steps", () => {
+    for (const text of ["What to teach again", "Uses a scale", "At least half of the children who tried this", "Likely mix-up", "Centimetres are kilometres.", "5 minutes", "Draw a line.", "Measure it.", "Listen for", "Times fifty"]) expect(html(warmUp), text).toContain(text);
+    expect(html({ ...warmUp, share: "some" })).toContain("Some of the children who tried this");
+  });
+  it("too few answers, and nothing to teach again, are different messages", () => {
+    expect(html({ kind: "too-few", needed: 3 })).toContain("Not enough answers yet. We wait until 3 children have tried the same questions");
+    expect(html({ kind: "nothing" })).toContain("Nothing to teach again just now");
+  });
+  it("says what is going well, and only when something is", () => {
+    expect(html({ kind: "nothing" }, "Uses a key")).toContain("Going well");
+    expect(html({ kind: "nothing" })).not.toContain("Going well");
+  });
+  it("shows nothing for lessons without warm-ups, or an older server", () => {
+    expect(html(null)).not.toContain("What to teach again");
+    expect(tableHtml()).not.toContain("What to teach again");
+  });
+  it("speaks Kiswahili", () => {
+    for (const card of [warmUp, { kind: "too-few", needed: 3 }, { kind: "nothing" }] as const) expect(html(card, "K", "sw")).not.toMatch(/teach|children|enough|Listen|Going|minutes/);
+  });
+  it("the parent is told before a child joins", () => {
+    expect(show(ClassPromise, { found: { schoolName: "M", className: "B", grade: 5 }, child: { nickname: "Amani", grade: 5 }, locale: "en" })).toContain("what the class as a whole should practise again");
+  });
+});
+
 describe("Feature: a class problem is explained", () => {
   const says = (status: number) => problemText(new ApiError(status, "x"), "join-class", "en");
   it("each refusal has its own words", () => {

@@ -57,6 +57,18 @@ export function validatePack(input: unknown): ValidationResult {
     checkChoice(`challenges.${c.id}.question`, c.question.options.map((o) => o.id), c.question.correctOptionIds, err);
   }
 
+  const warmUps = pack.warmUps ?? [];
+  dupes("warmUps", warmUps.map((w) => w.id));
+  dupes("warmUps.taskIds", warmUps.flatMap((w) => w.taskIds));
+  const skillOfTask = new Map(allTasks.map((t) => [t.id, t.skillId]));
+  for (const w of warmUps) {
+    if (!skillIds.has(w.skillId)) err(`warmUps.${w.id}`, `unknown skill "${w.skillId}"`);
+    for (const id of w.taskIds) {
+      if (!skillOfTask.has(id)) err(`warmUps.${w.id}`, `unknown question "${id}"`);
+      else if (skillOfTask.get(id) !== w.skillId) err(`warmUps.${w.id}`, `question "${id}" is about another skill`);
+    }
+  }
+
   for (const s of pack.skills) {
     if (!subStrandIds.has(s.subStrandId)) err(`skills.${s.id}`, `unknown subStrand "${s.subStrandId}"`);
   }
