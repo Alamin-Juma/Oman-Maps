@@ -313,8 +313,13 @@ describe.skipIf(!reachable)("E2E (browser): sign-out and expired sign-ins on a s
     await page.getByRole("button", { name: "The title", exact: true }).click();
     await page.getByRole("button", { name: "In the key", exact: true }).click();
     await page.getByRole("button", { name: "The compass", exact: true }).click();
+    // Two misses: the first with tiles, which never leave the phone, the second in words the phone
+    // cannot accept, so they go out. Applied to the wrong child, that result would save an explanation.
+    for (const wrong of ["direction", "map title"]) await page.locator(".tiles").getByRole("button", { name: wrong, exact: true }).click();
+    await page.getByRole("button", { name: "Check my sentence" }).click();
+    await page.getByText(/^💡/).waitFor();
     await writeInstead(page);
-    await page.getByPlaceholder("Write your explanation...").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
+    await page.getByPlaceholder("Write your explanation...").fill("You would get lost and nothing would make sense");
     await page.getByRole("button", { name: "Check my answer" }).click();
     await expect.poll(() => checks).toBe(1);
 

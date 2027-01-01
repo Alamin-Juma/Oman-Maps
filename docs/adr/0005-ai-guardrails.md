@@ -29,6 +29,12 @@
 - **Egress redaction:** phone-like digit runs (7+ digits), emails and links are replaced with `[removed]` before the answer leaves our API. The model's `unsafe` flag remains a *feedback* control; redaction is the *egress* control. Names cannot be detected reliably, which is why explanation text is not stored and the prompt contains no identity.
 - **Client timeout:** the web client aborts the check after 6 s so the offline checker takes over.
 
+## Amendment (2027-01-01, private answers)
+
+- **The phone checks first** and sends nothing when its rules accept the answer. Trade-off: the outside AI never sees those answers, so its `unsafe` flag does not cover them; the phone's safeguarding word list waits for D13.
+- **Nicknames are removed twice:** on the phone, and by the API before the provider. If the API cannot look them up, the local rubric answers.
+- This is still data minimisation. Other names can be typed, so D3 stays open. See [the brief](../briefs/private-answers.md).
+
 ## Consequences
 
 - Swapping provider = new adapter. Changing the threshold = config.

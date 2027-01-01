@@ -429,7 +429,7 @@ D12-D14 are still open.
 | Misconception tag from the fixed list | **New** | W8 |
 | Validator plus confidence threshold | Built (`decideFeedback`, threshold 0.75); **plan says 0.8 per mission** | W8 |
 | Multiple-choice fallback; unsure text queued for audit | Fallback built; **queue for later scoring and audit new** | W9 |
-| Privacy filter on the phone (names, numbers, 40 words) | Server-side redaction of numbers, emails, links built; **phone filter new** | W8 |
+| Privacy filter on the phone (names, numbers, 40 words) | **Built 1 January 2027** ([brief](../briefs/private-answers.md)), on the phone and again on the server | done |
 | Safeguarding word list on the phone | **New**; needs a protocol (D13) | W9 |
 | Audit logging (model, rubric, prompt versions, input, output) | **New**; stores children's text (D14) | W9 |
 | Weekly teacher review queue; reteach brief | **New**; needs teacher access (D7) | W10 |
@@ -450,7 +450,7 @@ D12-D14 are still open.
 |---|---|---|
 | W6 (add) | 21-27 Dec | Pack schema and validator for misconceptions, concept ids with bilingual accepted wording, one hint code per concept, sentence frames, a per-mission threshold. Content stays draft until the teacher signs it |
 | W7 (add) | 28 Dec-3 Jan | "Practice, not assessment" label in the learner, parent and teacher screens |
-| **W8 (new: AI-1)** | 4-10 Jan | Explanation contract v2 (`demonstrated`/`partial`/`needs_support`/`unsure`, `conceptsFound`, `misconceptionId`, `hintCode`, model/prompt/rubric versions); the validator rejects any id not in the mission's rubric; threshold from the pack; sentence builder scored on the phone; exact-wording match on the phone; the phone privacy filter (digits, the child's nickname, 40 words); 2-sentence limit. The provider stays off until D3 (`EXTERNAL_AI_APPROVED`); all tests use a scripted grader |
+| **W8 (new: AI-1)** | 4-10 Jan | Explanation contract v2 (`demonstrated`/`partial`/`needs_support`/`unsure`, `conceptsFound`, `misconceptionId`, `hintCode`, model/prompt/rubric versions); the validator rejects any id not in the mission's rubric; threshold from the pack; sentence builder scored on the phone; exact-wording match on the phone; ~~the phone privacy filter~~ (built 1 January 2027); 2-sentence limit. The provider stays off until D3 (`EXTERNAL_AI_APPROVED`); all tests use a scripted grader |
 | **W9 (new: AI-2)** | 11-17 Jan | Safeguarding word list on the phone with the child-facing message (the protocol from D13); the AI audit log (schema change, retention from D1/D14); unsure and offline free text queued for later scoring and teacher review; a second provider adapter for the evaluation |
 | W10 (was W8) | 18-24 Jan | Basic teacher class table (D7), plus the weekly teacher review queue and the reteach brief (built from mastery data; the AI only rewords it, with a template fallback) |
 | W11 (was W9) | 25-31 Jan | Parent mastery card as a utility template with one home activity; scheduled delivery |

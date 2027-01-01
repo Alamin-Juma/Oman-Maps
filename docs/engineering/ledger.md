@@ -57,6 +57,8 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC27 | 2027-01-01 | `tests/features/content/teacher-review-pack.feature.test.ts` (right answers are marked, and only those) | Found 19 marked answers, expected 17 | The test counted the missions' questions only. The two new challenges have a question each, and their answers must be marked too | The count includes them; it stays exact |
 | TC28 | 2027-01-01 | `offline-reopen`, `tier-c-two-day-mastery` E2E tests (the weekly report) | The skill's line no longer says "practising" or "★ mastered" | The approved brief (`weekly-card.md`) groups skills under "Still practising" and "Mastered this week" | They look for the skill under the right heading |
 | TC29 | 2027-01-01 | `apps/api/test/classes.test.ts` (same mastery rules as the phone; new the same day, before its first pass) | Three right answers on three days gave "practising", expected "mastered" | The product rule needs an accepted explanation too (`requireExplanation`); the made-up answers had none | One of them is an explanation |
+| TC30 | 2027-01-01 | `web/session-boundary` E2E (CR24: a pending explanation is dropped) | Would wait for a request that is now never sent | The approved brief (`private-answers.md`) says an answer the phone accepts is not sent; the test used one | It misses once with tiles, then writes an answer that needs a second look. A result given to the wrong child would still be saved, so the check keeps its strength |
+| TC31 | 2027-01-01 | `web/private-answers` feature (new the same day, before its first pass) | The "unsure" answer was accepted by the phone | "up there" and "snow" are both evidence in the pack, so the made-up answer was a right one | Another answer, with one piece of evidence |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -81,6 +83,16 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2027-01-01 · Private answers, and `npm run dev` beside another project
+- **What and why:** a child's explanation is checked on the phone first and leaves only when a second look is needed, without the family's nicknames, numbers, emails or links, and in 40 words at most ([brief](../briefs/private-answers.md), D11). The API removes the nicknames again before any outside AI. Also: `npm run dev` now takes the next free port when another project uses 3000, and says so.
+- **Proven by:** feature `web/private-answers`, two scenarios in `api/ai-explanation-check`, one in `tooling/one-command-dev` (all seen failing first) · unit `packages/content/test/private-answer.test.ts` · E2E `web/private-answers` (the request is read in the browser), `web/session-boundary` · sabotage check: yes (phone-first, names on the phone, names on the server, the word limit: each turned a test red)
+- **Seen:** the browser test failed twice while the computer had under 0.5 GB of free memory (the API did not start in time; both tests timed out). It passed alone before and after on the same code
+- **Files:** `packages/content/src/private-answer.ts`, `apps/web/src/lib/private-check.ts`, `App.tsx`, `MissionPlayer.tsx`, `apps/api/src/explanations/`, `scripts/dev.mjs`, `scripts/dev-plan.mjs`
+- **Findings closed:** none; S3 and CR5 reduced, still D3
+- **Tests changed after a failure:** TC30, TC31
+- **Docs updated:** ADR-0005 amended, flow 1, architecture, technical guide, register, weekly plan, guide 18
+- **Commit:** this commit
 
 ### 2027-01-01 · A guest who becomes a child keeps their place, and the older guides walked again
 - **What and why:** when a parent added their first child during a mission, the answers moved to the child but the place did not. An unfinished mission asked the same questions again, and a finished one started again by itself. Now the place, the play time and the challenges done at home move too, and the open mission closes to the list. Found by walking guide 08.

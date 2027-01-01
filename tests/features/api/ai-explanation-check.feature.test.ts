@@ -150,6 +150,44 @@ feature("The AI checks explanations but only ever returns a fixed feedback type"
     });
   });
 
+  scenario("the nicknames on the account are removed before an answer reaches the AI, whatever the phone did", async ({ given, when, then }) => {
+    const { grader, calls } = scripted({ verdict: "meets", criteriaMet: ["height", "cooler"], hintId: null, confidence: 0.9, unsafe: false });
+    let token = "";
+    await given("a consented parent with a child called Amani", async () => {
+      api = await startApi({ aiGrader: grader });
+      token = await consentedParentToken(api);
+      expect((await api.call("POST", "/v1/profiles", { nickname: "Amani", grade: 5, picturePin: ["lion", "mango", "drum"] }, token)).status).toBe(201);
+    });
+    await when("an answer arrives with the name still in it", async () => {
+      await check(token, "AMANI thinks it is high so colder");
+      await check(token, "Amani!");
+    });
+    await then("the AI gets the answer without it, and is not asked when only the name was written", () => {
+      expect(calls.map((c) => c.answer)).toEqual(["[removed] thinks it is high so colder"]);
+    });
+  });
+
+  scenario("when the nicknames cannot be looked up, nothing goes to the AI", async ({ given, when, then }) => {
+    let res: any;
+    const { grader, calls } = scripted({ verdict: "meets", criteriaMet: ["height", "cooler"], hintId: null, confidence: 0.99, unsafe: false });
+    let token = "";
+    await given("the database fails on the children's names only", async () => {
+      const store = new InMemoryStore();
+      api = await startApi({ aiGrader: grader, store });
+      token = await consentedParentToken(api);
+      store.listProfiles = async () => {
+        throw new Error("database unreachable");
+      };
+    });
+    await when("an explanation is checked", async () => {
+      res = await check(token, "Mount Kenya is very high so it is colder than the coast");
+    });
+    await then("the offline checker answers", () => {
+      expect(res.body).toMatchObject({ outcome: "accepted", checkedBy: "local" });
+      expect(calls).toHaveLength(0);
+    });
+  });
+
   scenario("a failing consent lookup still answers the child, locally, without the AI (findings register CR17)", async ({ given, when, then }) => {
     let res: any;
     const { grader, calls } = scripted({ verdict: "meets", criteriaMet: ["height", "cooler"], hintId: null, confidence: 0.99, unsafe: false });

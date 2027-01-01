@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import concurrently from "concurrently";
-import { apiEnvironment } from "./dev-plan.mjs";
+import { apiEnvironment, apiPort } from "./dev-plan.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const hasEnvFile = existsSync(new URL("../apps/api/.env", import.meta.url));
@@ -22,12 +22,14 @@ const phone = process.argv.includes("--phone");
 const ownDatabase = hasEnvFile || Boolean(process.env.DATABASE_URL);
 const databaseReady = !ownDatabase && spawnSync("docker", ["compose", "up", "-d", "--wait", "postgres"], { cwd: root, stdio: "ignore", timeout: 90_000 }).status === 0;
 const plan = apiEnvironment({ databaseReady, hasEnvFile, env: process.env });
-const apiUrl = `http://127.0.0.1:${process.env.PORT ?? 3000}`;
-console.log(`\n  ${plan.note}\n`);
+// A developer's own .env may set the port, so it is left alone.
+const { port, note } = hasEnvFile ? { port: Number(process.env.PORT ?? 3000), note: null } : await apiPort({ env: process.env });
+const apiUrl = `http://127.0.0.1:${port}`;
+console.log(`\n  ${plan.note}\n${note ? `  ${note}\n` : ""}`);
 
 const { result } = concurrently(
   [
-    { name: "api", command: "npm run serve -w @dunialab/api", env: plan.env },
+    { name: "api", command: "npm run serve -w @dunialab/api", env: hasEnvFile ? plan.env : { ...plan.env, PORT: String(port) } },
     { name: "web", command: `npm run ${phone ? "dev:phone" : "dev"} -w @dunialab/web`, env: { DUNIALAB_API_URL: apiUrl } },
   ],
   { cwd: root, killOthersOn: ["failure", "success"], prefixColors: ["blue", "green"] },

@@ -1,12 +1,15 @@
+import { REDACTED } from "@dunialab/content";
+
 /**
  * Remove obvious personal identifiers from a child's answer BEFORE it leaves our API
  * for an external AI provider (ADR-0005, PR #1 review).
  *
  * This is an egress control, separate from the model's `unsafe` flag (a feedback control).
  * It is intentionally conservative: emails, links and phone-like digit runs (7+ digits).
- * Names cannot be detected reliably; the rubric-only prompt and no-storage policy cover that risk.
+ * The nicknames on the account are taken out first (`removeNames`); any other name cannot be detected
+ * reliably, and the rubric-only prompt and no-storage policy cover that risk.
  */
-export const REDACTED = "[removed]";
+export { REDACTED };
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
 const URL = /\b(?:https?:\/\/|www\.)\S+/gi;

@@ -6,6 +6,7 @@ earlier project these practices come from was found by someone clicking after a 
 ## Start here
 
 1. Open Docker Desktop, then run `npm run dev` in the project folder.
+   If another project uses port 3000, the API takes the next free one and says so; nothing else changes.
 2. Open http://localhost:5173 in a new private window, so old tests do not get in the way.
 3. Pick a guide, follow it from the top and tick each step.
 4. Press Ctrl+C in the terminal when you finish. `npm run db:down` also stops the database.
@@ -29,6 +30,7 @@ earlier project these practices come from was found by someone clicking after a 
 | [15](15-explorer-challenges.md) | Explorer challenges to do at home | 5 |
 | [16](16-weekly-card.md) | The parent's weekly card, and sharing it | 7 |
 | [17](17-teacher-classes.md) | A teacher's class, and a parent deciding to join or leave it | 12 |
+| [18](18-private-answers.md) | What a child writes stays on the phone, or leaves without names and numbers | 7 |
 | [00](00-walkthrough.md) | The whole product in one go, before every release and demo | 20 |
 
 ## What to report

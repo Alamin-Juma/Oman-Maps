@@ -20,16 +20,20 @@ sequenceDiagram
   Child->>App: Explore, then do 3-5 tasks
   App->>Q: Append AttemptEvent per task (offline, instant)
   Child->>App: Write explanation
-  alt online
-    App->>API: POST /v1/explanations/check {packId, taskId, answer, locale, attempt} (client timeout 3 s)
+  App->>App: checkExplanationLocally() on what the child wrote
+  alt the phone accepts it
+    App->>App: accepted, nothing is sent
+  else online
+    App->>App: privateAnswer(): nicknames, numbers, emails, links out; 40 words at most
+    App->>API: POST /v1/explanations/check {packId, taskId, cleaned answer, locale, attempt} (client timeout 3 s)
     API->>API: parent consented to current policy? (else offline checker, nothing leaves)
-    API->>API: redactIdentifiers(answer): phones, emails, links
+    API->>API: redactIdentifiers() and removeNames(): phones, emails, links, the account's nicknames
     API->>AI: task + rubric + hint ids + redacted answer (no child identity)
     AI-->>API: {verdict, criteriaMet, hintId, confidence, unsafe}
     API->>API: decideFeedback(): threshold, approved ids only, unsafe => flag
     API-->>App: accepted | hint(id) | choice-follow-up
   else offline, timeout or AI failure
-    App->>App: checkExplanationLocally() (same three outcomes)
+    App->>App: the phone's own result (same three outcomes)
   end
   App->>Q: Append explain / follow-up event
   App-->>Child: Practising / Mastered per skill (never a percentage)

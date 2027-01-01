@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Inject, Logger, NotFoundException, Post, UseGuards } from "@nestjs/common";
 import { z } from "zod";
-import { checkExplanationLocally, type ExplanationFeedback } from "@dunialab/content";
+import { checkExplanationLocally, hasWords, removeNames, type ExplanationFeedback } from "@dunialab/content";
 import type { AppConfig } from "../config.js";
 import { parse } from "../common/zod.js";
 import { Parent, ParentAuthGuard, type AuthedParent } from "../auth/auth.guard.js";
@@ -92,8 +92,15 @@ export class ExplanationsController {
       // register CR17): the offline checker needs neither the database nor the AI.
       // Bounded too: a lookup that never answers (a stalled database) must not hold the child
       // either (CR91). The same time limit as the AI check; a timeout lands in the catch below.
-      const consented = await withTimeout(() => this.store.hasConsent(parent.parentId, this.config.consentPolicyVersion), this.config.aiTimeoutMs);
+      // The children's nicknames come with it: without them they cannot be taken out of the answer,
+      // so a failed lookup sends nothing (docs/briefs/private-answers.md).
+      const [consented, children] = await withTimeout(
+        () => Promise.all([this.store.hasConsent(parent.parentId, this.config.consentPolicyVersion), this.store.listProfiles(parent.parentId)]),
+        this.config.aiTimeoutMs,
+      );
       if (!consented) return local();
+      const answer = removeNames(redactIdentifiers(input.answer), children.map((child) => child.nickname));
+      if (!hasWords(answer)) return local();
       if (!this.admit(parent.parentId)) {
         this.log.warn("online check allowance reached; using the local rubric");
         return local();
@@ -101,7 +108,7 @@ export class ExplanationsController {
       admitted = true;
       this.running.set(parent.parentId, (this.running.get(parent.parentId) ?? 0) + 1);
       const grade = await withTimeout(
-        (signal) => grader.grade({ task, locale: input.locale, answer: redactIdentifiers(input.answer) }, { signal }),
+        (signal) => grader.grade({ task, locale: input.locale, answer }, { signal }),
         this.config.aiTimeoutMs,
       );
       return decideFeedback(task, grade, input.attempt, this.config.aiConfidenceThreshold);

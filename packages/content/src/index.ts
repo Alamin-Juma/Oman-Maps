@@ -2,6 +2,7 @@ export * from "./schema.js";
 export * from "./feedback.js";
 export * from "./rubric.js";
 export * from "./sentence.js";
+export * from "./private-answer.js";
 export * from "./validate.js";
 export * from "./lookup.js";
 export * from "./delivery-budget.js";

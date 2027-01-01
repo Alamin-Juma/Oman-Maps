@@ -15,6 +15,7 @@ import { ProgressPanel } from "./components/ProgressPanel.js";
 import { FamilyPanel } from "./components/FamilyPanel.js";
 import { CameraCheck } from "./components/CameraCheck.js";
 import { DuniaApi, type Profile } from "./lib/api.js";
+import { privateChecker } from "./lib/private-check.js";
 import { erasePhone, Family, shouldLock } from "./lib/family.js";
 import { WhoIsPlaying } from "./components/WhoIsPlaying.js";
 import { PACK_SELECTION, PACKS, t } from "./lib/packs.js";
@@ -361,7 +362,7 @@ export function App() {
               play={play}
               profileId={activeProfileId}
               locale={locale}
-              {...(token ? { checker: api.checkerFor(pack.id) } : {})}
+              {...(token ? { checker: privateChecker(api.checkerFor(pack.id), () => [...family.children, profile].flatMap((c) => c?.nickname ?? [])) } : {})}
               isSignInCurrent={() => session.current === signInScope}
               onPlace={(bookmark) => savePlace(storage, activeProfileId, pack.id, bookmark)}
               isBreakDue={isBreakDue}

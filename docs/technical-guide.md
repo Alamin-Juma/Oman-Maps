@@ -145,7 +145,9 @@ then a physical-feature skill, and so on), which feels harder but improves long-
 The explanation is what separates DuniaLab from AR toys, and it matches the competency-based assessment.
 1. The child completes a sentence with **word tiles** (`sentence` in the pack; `checkSentence` in `@dunialab/content`, no AI, no network),
    or writes 1-2 sentences, with a word bank to help. Steps 2-4 are for written answers; both ways share the one-hint rule.
-2. **Online** (only for parents who consented to the current policy; the client gives up after 3 s and says "Checking..." meanwhile, D9): the API redacts phone numbers, emails and links, then sends the **task, rubric, approved hints, exemplar, locale and answer** (never who the child is)
+2. **The phone checks first** (`privateChecker`, web). If its own rules accept the answer, nothing is sent. Otherwise a copy goes out without the
+   family's nicknames, numbers, emails and links (`privateAnswer` in `@dunialab/content`), at most 40 words; the child's text on screen never changes.
+   **Online** (only for parents who consented to the current policy; the client gives up after 3 s and says "Checking..." meanwhile, D9): the API redacts again, including the account's nicknames (no names found out, no AI), then sends the **task, rubric, approved hints, exemplar, locale and answer** (never who the child is)
    to Claude, constrained by **structured outputs** to `{verdict, criteriaMet, hintId, confidence, unsafe}`.
 3. `decideFeedback` turns that into exactly one of **accepted / one hint / multiple-choice follow-up**:
    low confidence, off-topic or unsafe never gets "accepted"; unknown ids are discarded; unsafe raises a teacher flag.

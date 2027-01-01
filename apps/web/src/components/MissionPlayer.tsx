@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { countWords, MAX_ANSWER_WORDS } from "@dunialab/content";
 import type { ContentPack, ExplanationFeedback, Feature, Hint, Locale, Task } from "@dunialab/content";
 import { createMissionSession, createReviewSession, missionCode, type Bookmark, type Position, type ExplanationChecker, type MissionSession } from "@dunialab/mission";
 import type { AttemptEvent } from "@dunialab/mastery";
@@ -156,6 +157,9 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
     }
   };
 
+  const words = countWords(answer);
+  const tooLong = words > MAX_ANSWER_WORDS;
+
   const sentence = task?.type === "explain" ? task.sentence : undefined;
   const tiles = sentence && (placed?.taskId === task!.id ? placed.tiles : sentence.gaps.map(() => null));
   const placeTiles = (next: (string | null)[]) => setPlaced({ taskId: task!.id, tiles: next });
@@ -237,7 +241,10 @@ export function MissionPlayer({ pack, play, profileId, locale, checker, isSignIn
               ))}
             </div>
           )}
-          <button className="primary" disabled={busy || answer.trim().length === 0} onClick={explain}>
+          <p className="hint-text" role="status">
+            {tooLong && (locale === "sw" ? `Tumia maneno ${MAX_ANSWER_WORDS} au machache. Umeandika ${words}.` : `Use ${MAX_ANSWER_WORDS} words or fewer. You have ${words}.`)}
+          </p>
+          <button className="primary" disabled={busy || tooLong || answer.trim().length === 0} onClick={explain}>
             {busy ? (locale === "sw" ? "Inaangalia..." : "Checking...") : locale === "sw" ? "Tuma" : "Check my answer"}
           </button>
           {sentence && <button className="link" disabled={busy} onClick={() => setWriting(false)}>{locale === "sw" ? "Nitatumia maneno" : "Use the word tiles"}</button>}
