@@ -56,6 +56,7 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC26 | 2027-01-01 | Eight E2E files that type an explanation | The text box is no longer the first thing shown | The approved AI plan: "the sentence builder shown first" | They press "I will write it myself" first. Every check is unchanged |
 | TC27 | 2027-01-01 | `tests/features/content/teacher-review-pack.feature.test.ts` (right answers are marked, and only those) | Found 19 marked answers, expected 17 | The test counted the missions' questions only. The two new challenges have a question each, and their answers must be marked too | The count includes them; it stays exact |
 | TC28 | 2027-01-01 | `offline-reopen`, `tier-c-two-day-mastery` E2E tests (the weekly report) | The skill's line no longer says "practising" or "★ mastered" | The approved brief (`weekly-card.md`) groups skills under "Still practising" and "Mastered this week" | They look for the skill under the right heading |
+| TC29 | 2027-01-01 | `apps/api/test/classes.test.ts` (same mastery rules as the phone; new the same day, before its first pass) | Three right answers on three days gave "practising", expected "mastered" | The product rule needs an accepted explanation too (`requireExplanation`); the made-up answers had none | One of them is an explanation |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -80,6 +81,26 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2027-01-01 · A guest who becomes a child keeps their place, and the older guides walked again
+- **What and why:** when a parent added their first child during a mission, the answers moved to the child but the place did not. An unfinished mission asked the same questions again, and a finished one started again by itself. Now the place, the play time and the challenges done at home move too, and the open mission closes to the list. Found by walking guide 08.
+- **Proven by:** unit `apps/web/test/bookmarks.test.ts` and E2E `web/family-on-one-phone` ("added in the middle"), both seen failing first
+- **Files:** `apps/web/src/lib/bookmarks.ts` (`adoptRecords`), `App.tsx`, `FamilyPanel.tsx`
+- **Findings closed:** none (new, fixed at once)
+- **Tests changed after a failure:** none
+- **Docs updated:** guides 00, 01, 08 and 09 had steps from before the secret pictures and the word tiles. Guides 01, 03, 05, 08 and parts of 02, 06, 07, 09 and 10 were walked by a script in the running app; a real camera, a phone, 3D by hand and stopping the server were not
+- **Seen in the full run:** `see-in-3d` ("raises the mountain") timed out twice while another project's tests used the same computer. It passed alone on this code and on the last commit's web code. Nothing was changed
+- **Commit:** this commit
+
+### 2027-01-01 · Teacher classes
+- **What and why:** a teacher makes a class and a code; a parent decides, with their password, whether a child joins; the teacher sees nicknames and a status per skill ([brief](../briefs/teacher-classes.md), D7). Off for real children until the school's legal role is settled.
+- **Proven by:** feature `api/teacher-classes`, `web/school-classes` (seen failing first) · unit `apps/api/test/classes.test.ts` · E2E `api/teacher-classes` (limits under simultaneous requests, real Postgres), `web/teacher-classes` · sabotage check: yes (joining without the password, no limit on tries, no owner check, no lock while joining: each turned a test red)
+- **Found by the E2E test and fixed:** on a phone, the wide table pushed the whole page sideways. **Found by walking the guide and fixed** (test first): the heading said "0 children" above a table with one.
+- **Files:** `apps/api/src/classes/`, both stores, `db/schema.ts`, migration `0002`, `config.ts`; `apps/web/src/components/{Classes,JoinClass,TeacherClasses,ClassTable}.tsx`
+- **Findings closed:** P6, CR16; D7 built except the legal question
+- **Tests changed after a failure:** TC29
+- **Docs updated:** ADR-0014, data model, flow 14, components, runbook (settings, backups, a teacher who leaves), technical guide, register, weekly plan, product definition, CLAUDE.md, guide 17
+- **Commit:** this commit
 
 ### 2027-01-01 · Explorer challenges, and the parent's weekly card
 - **What and why:** learning goes home. A child gets two safe things to do away from the phone; a parent's report becomes a card with one

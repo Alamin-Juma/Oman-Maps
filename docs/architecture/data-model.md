@@ -10,6 +10,9 @@ erDiagram
   parents ||--o| password_resets : "open reset link"
   parents ||--o{ child_profiles : owns
   child_profiles ||--o{ learning_events : produces
+  parents ||--o{ classes : teaches
+  classes ||--o{ class_members : has
+  child_profiles ||--o{ class_members : "put there by the parent"
 
   parents {
     uuid id PK
@@ -56,6 +59,23 @@ erDiagram
     text checked_by "ai|local"
     timestamptz received_at
   }
+  classes {
+    uuid id PK
+    uuid teacher_id FK "an ordinary account"
+    text school_name "about the class, never the child"
+    text class_name
+    int grade
+    text code UK "null when stopped"
+    timestamptz code_expires_at "14 days"
+    timestamptz ends_at "deleted after 31 December"
+    timestamptz created_at
+  }
+  class_members {
+    uuid id PK "the row is the teacher's permission (ADR-0014)"
+    uuid class_id FK "unique with profile_id"
+    uuid profile_id FK
+    timestamptz joined_at
+  }
 ```
 
 ## Deliberately NOT stored (data minimisation)
@@ -74,4 +94,5 @@ Adding any personal-data column needs a DPIA update and an ADR.
 ## Retention and deletion (to implement before the pilot)
 
 - Parent deletes the account → `ON DELETE CASCADE` removes sign-ins, reset links, consents, profiles and events.
+- A place in a class ends when the parent or teacher ends it, or when the class, the child or either account is deleted.
 - Fixed retention schedule for inactive accounts: open question for the Kenyan data protection lawyer.

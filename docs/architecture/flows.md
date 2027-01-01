@@ -337,3 +337,28 @@ sequenceDiagram
   A-->>O: 404: never brought back
   O-->>P: "deleted on another phone", with a button to remove its copy
 ```
+
+## 14. A child joins a teacher's class (ADR-0014)
+
+```mermaid
+sequenceDiagram
+  actor T as Teacher
+  actor P as Parent
+  participant W as Web app
+  participant A as API
+  participant D as Postgres
+  T->>A: make a class (school, class, grade)
+  A-->>T: code, 14 days
+  T->>P: the code, on paper or the blackboard
+  P->>W: types the code
+  W->>A: look (counted: 20 tries in 15 minutes)
+  A-->>W: school, class and grade, or one answer for every bad code
+  W-->>P: what the teacher will see and will not see
+  P->>A: join (code, child, password)
+  A->>D: class_members row (once per child, 120 at most)
+  T->>A: open the table
+  A->>D: answers of the children in class_members
+  A-->>T: nickname and a status per skill
+  P->>A: take the child out
+  A->>D: row deleted: the teacher sees nothing from now on
+```

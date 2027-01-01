@@ -15,6 +15,7 @@ import { AuthController } from "./auth/auth.controller.js";
 import { ParentAuthGuard } from "./auth/auth.guard.js";
 import { PasswordConfirmation } from "./auth/confirm-password.js";
 import { CatalogController } from "./catalog/catalog.controller.js";
+import { ClassesController, ClassPlacesController } from "./classes/classes.controller.js";
 import { ContentRegistry } from "./content/content-registry.js";
 import { ExplanationsController } from "./explanations/explanations.controller.js";
 import type { AiGrader } from "./explanations/ai-grader.js";
@@ -44,7 +45,7 @@ class AppModule {
     return {
       module: AppModule,
       imports: [JwtModule.register({ secret: config.jwtSecret })],
-      controllers: [AuthController, FamilyController, ProgressController, ExplanationsController, CatalogController],
+      controllers: [AuthController, FamilyController, ProgressController, ExplanationsController, CatalogController, ClassesController, ClassPlacesController],
       providers: [
         ParentAuthGuard,
         PasswordConfirmation,

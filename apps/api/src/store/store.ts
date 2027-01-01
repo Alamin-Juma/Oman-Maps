@@ -34,6 +34,35 @@ export interface ParentSession {
   parentId: string;
 }
 
+export interface SchoolClass {
+  id: string;
+  teacherId: string;
+  schoolName: string;
+  className: string;
+  grade: number;
+  code: string | null;
+  codeExpiresAt: Date | null;
+  endsAt: Date;
+  createdAt: Date;
+}
+
+/** A child in a class, as the parent sees it. */
+export interface Membership {
+  id: string;
+  profileId: string;
+  schoolName: string;
+  className: string;
+  joinedAt: Date;
+}
+
+/** A child in a class, as the teacher's table needs it: no child id and no parent. */
+export interface ClassMember {
+  id: string;
+  nickname: string;
+  joinedAt: Date;
+  events: AttemptEvent[];
+}
+
 export class EmailTakenError extends Error {
   constructor() {
     super("email already registered");
@@ -88,5 +117,23 @@ export interface Store {
   /** Idempotent by eventId. Returns how many were newly inserted. Throws ProfileGoneError when a child was deleted. */
   insertEvents(packId: string, events: AttemptEvent[]): Promise<number>;
   listEvents(profileId: string, packId: string): Promise<AttemptEvent[]>;
+  /** Deletes every class whose year is over. */
+  dropEndedClasses(now: Date): Promise<void>;
+  /** Null when the teacher already has `max` classes. */
+  createClass(c: Omit<SchoolClass, "id">, max: number): Promise<SchoolClass | null>;
+  listClasses(teacherId: string): Promise<(SchoolClass & { children: number })[]>;
+  /** Null when the class does not exist OR is another teacher's. The same for the next three. */
+  getClass(teacherId: string, classId: string): Promise<(SchoolClass & { children: number }) | null>;
+  setClassCode(teacherId: string, classId: string, code: string | null, expiresAt: Date | null): Promise<boolean>;
+  deleteClass(teacherId: string, classId: string): Promise<boolean>;
+  removeMember(teacherId: string, classId: string, memberId: string): Promise<boolean>;
+  /** Null when the code is unknown, stopped or old. */
+  findClassByCode(code: string, now: Date): Promise<SchoolClass | null>;
+  /** Joining twice is one place. "gone" when the class or the child was deleted meanwhile. */
+  joinClass(classId: string, profileId: string, now: Date, max: number): Promise<"in" | "full" | "gone">;
+  listMembers(classId: string, packId: string): Promise<ClassMember[]>;
+  listMemberships(parentId: string): Promise<Membership[]>;
+  /** False when the place is not one of this parent's children's. */
+  leaveClass(parentId: string, membershipId: string): Promise<boolean>;
   close(): Promise<void>;
 }

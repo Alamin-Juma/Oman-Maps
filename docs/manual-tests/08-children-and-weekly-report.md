@@ -22,7 +22,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | 1 | As a guest, play **The map is broken!** to the end ([answers](01-missions.md)) | "Mission complete! 🎉" | ☐ |
 | 2 | In **Parent area** create an account with a new made-up email | The consent sentence, a nickname box and 12 pictures | ☐ |
 | 3 | Try to press **Add child** before filling anything in | The button does nothing | ☐ |
-| 4 | Tick the consent box, type `Amani`, choose three pictures and press **Add child** | "Playing: Amani" at the top, "Amani (Grade 5)" is chosen, and **Sync now** shows a number: the guest's work now belongs to Amani | ☐ |
+| 4 | Tick the consent box, type `Amani`, choose three pictures and press **Add child** | "Playing: Amani" at the top, "Amani (Grade 5)" is chosen, and **Sync now** shows a number: the guest's work now belongs to Amani. If the mission was still open it has closed; an unfinished one says "Carry on" | ☐ |
 | 5 | Press **Sync now** | "Synced: ... new, 0 already saved", and the number becomes 0 | ☐ |
 | 6 | Press **Weekly report** | "Amani:" with this week's dates, "Active days: 1" and the skill under "Still practising" (more in [guide 16](16-weekly-card.md)) | ☐ |
 

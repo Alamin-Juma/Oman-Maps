@@ -312,7 +312,7 @@ DuniaLab collects as little as possible: a parent account, a nickname and grade 
 |---|---|---|
 | Consent | The parent creates the account and gives verified consent before any child profile exists; schools sign a data-processing agreement | ODPC children's guidance; Data Protection Act 2019 |
 | Age assurance | No ID checks on children. Age comes from the grade the parent or school states, a proportionate method | The guidance asks for proportionate checks that collect as little data as possible ([Biometric Update](https://www.biometricupdate.com/202505/kenya-releases-draft-guidance-on-biometrics-age-assurance)) |
-| Minimum data | Nickname, grade, school (optional) and learning events only. No photos, no location, no stored voice recordings | Data minimisation |
+| Minimum data | Nickname, grade and learning events only. A school's name belongs to a teacher's class, never to a child; the parent decides whether the child joins it. No photos, no location, no stored voice recordings | Data minimisation |
 | Registration | Register with the Office of the Data Protection Commissioner as a data controller before the pilot | The guidance has a section on registering with the Commissioner |
 | Impact assessment | A written data protection impact assessment before any child uses the product | High-risk processing of children's data |
 | Security | Encryption in transit and at rest, role-based access, audit logs. A parent deletes one child or the whole account in the app, at once, with their password. Deletion after a period without use is still to come: the period needs a lawyer, the reminder an email service | Data Protection Act 2019 |
@@ -356,7 +356,7 @@ The break between the two pilots gives one week to fix what the usability pilot 
 | Mastery | Fixed rules for each skill, plus spaced review |
 | Offline | Full mission play offline after one content-pack download |
 | Parent | Consent, profiles on a shared phone, weekly report link |
-| Teacher | Basic class mastery table |
+| Teacher | Basic class mastery table: each child's nickname and status per skill, for children whose parents joined the class with its code |
 | Out of scope | Classroom mode, other strands, payments inside the app (pilot billing is by invoice or a manual M-Pesa request) |
 
 ### Pilot design

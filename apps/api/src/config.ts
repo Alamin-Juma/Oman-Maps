@@ -26,6 +26,11 @@ const Env = z.object({
   /** Set on every deployment real children use (decision D8): unsafe settings then stop the start. */
   SERVING_CHILDREN: z.enum(["true", "false"]).optional(),
   /**
+   * Teacher classes on a deployment for real children: off until it is settled who is legally responsible for the data, the
+   * school or DuniaLab (decision D7).
+   */
+  SCHOOL_CLASSES_APPROVED: z.enum(["true", "false"]).optional(),
+  /**
    * Set when the API runs behind a reverse proxy, so rate limits see each visitor's address rather
    * than the proxy's (Express "trust proxy": a hop count such as 1, or "true"). Unset by default.
    */
@@ -43,6 +48,8 @@ export interface RateLimits {
   registrationsPerAddress: { max: number; windowMs: number };
   /** Tries at one child's secret pictures: there are only 220 choices. */
   pictureChecksPerChild: { max: number; windowMs: number };
+  /** Class codes one parent may try, right or wrong. */
+  classCodeTriesPerParent: { max: number; windowMs: number };
   /** Reset emails to one account. Over it, the answer is the same but no email is sent. */
   resetEmailsPerAccount: { max: number; windowMs: number };
   /** Reset requests and used links per network address. */
@@ -66,6 +73,7 @@ export const DEFAULT_RATE_LIMITS: RateLimits = {
   loginAttemptsPerAddress: { max: 30, windowMs: 15 * MINUTE },
   registrationsPerAddress: { max: 10, windowMs: 60 * MINUTE },
   pictureChecksPerChild: { max: 10, windowMs: 15 * MINUTE },
+  classCodeTriesPerParent: { max: 20, windowMs: 15 * MINUTE },
   resetEmailsPerAccount: { max: 3, windowMs: 60 * MINUTE },
   resetsPerAddress: { max: 30, windowMs: 60 * MINUTE },
   // A pilot child explains about three times a mission; 40 an hour covers siblings on one account.
@@ -90,6 +98,8 @@ export interface AppConfig {
   utcOffsetMinutes: number;
   /** Draft (not teacher-approved) packs may be served only outside production. */
   allowDraftContent: boolean;
+  /** Teacher classes are offered (decision D7). */
+  classesEnabled: boolean;
   rateLimits: RateLimits;
   /** Where parents open the web app (links in emails). */
   appUrl: string;
@@ -111,6 +121,7 @@ export const CONFIG_DEFAULTS: AppConfig = {
   consentPolicyVersion: "2026-11",
   utcOffsetMinutes: 180,
   allowDraftContent: true,
+  classesEnabled: true,
   rateLimits: DEFAULT_RATE_LIMITS,
   appUrl: "http://localhost:5173",
 };
@@ -134,6 +145,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     ...(e.DATABASE_URL ? { databaseUrl: e.DATABASE_URL } : {}),
     jwtSecret: e.JWT_SECRET ?? DEV_JWT_SECRET,
     aiEnabled: Boolean(e.ANTHROPIC_API_KEY),
+    classesEnabled: e.SERVING_CHILDREN !== "true" || e.SCHOOL_CLASSES_APPROVED === "true",
     externalAiApproved: e.EXTERNAL_AI_APPROVED === "true",
     aiModel: e.AI_MODEL,
     aiConfidenceThreshold: e.AI_CONFIDENCE_THRESHOLD,

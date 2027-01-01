@@ -20,7 +20,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | # | Do this | You should see | OK? |
 |---|---|---|---|
 | 1 | Do steps 1 to 5 of [guide 08](08-children-and-weekly-report.md) | Amani has synced progress | ☐ |
-| 2 | Open a **different browser**, sign in to the same account and choose Amani | My progress shows the same **Practising** skill | ☐ |
+| 2 | Open a **different browser**, sign in to the same account, choose Amani and tap Amani's three pictures | My progress shows the same **Practising** skill | ☐ |
 
 ### Two tabs
 

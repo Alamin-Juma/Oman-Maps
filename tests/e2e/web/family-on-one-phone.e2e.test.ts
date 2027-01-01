@@ -80,6 +80,33 @@ describe.skipIf(!reachable)("E2E (browser): a family on one phone", () => {
     await page.getByRole("button", { name: /Exit/ }).click();
   }
 
+  it("a child added in the middle of a mission carries on from the same question, and a finished one does not start again", async () => {
+    for (const answers of [["The title", "In the key"], ["The title", "In the key", "The compass", null]]) {
+      const token = (await call<{ token: string }>(api.url, "POST", "/v1/auth/register", { email: `e2e-guest-${randomUUID()}@example.com`, password: "a long enough password" })).body.token;
+      const { context, page } = await open(token);
+      await page.getByRole("button", { name: /The map is broken!/ }).click();
+      for (const answer of answers) {
+        if (answer) { await page.locator(".choices").getByRole("button", { name: answer, exact: true }).click(); continue; }
+        await page.getByRole("button", { name: "I will write it myself" }).click();
+        await page.locator("textarea").fill("Without a key I cannot tell what the symbols mean and without a scale I cannot work out the distance");
+        await page.getByRole("button", { name: "Check my answer" }).click();
+        await page.getByRole("heading", { name: /Mission complete/ }).waitFor();
+      }
+      const parent = page.locator("[data-parent-area]");
+      await parent.getByRole("checkbox").check();
+      await parent.getByPlaceholder("Child's nickname").fill("Amani");
+      for (const picture of AMANI) await parent.getByRole("button", { name: picture, exact: true }).click();
+      await parent.getByRole("button", { name: "Add child", exact: true }).click();
+      await playing(page, "Amani").waitFor({ timeout: 10_000 });
+      await parent.getByRole("button", { name: `Sync now (${answers.length})` }).waitFor();
+      if (answers.length === 2) {
+        await page.getByRole("button", { name: /The map is broken!.*Carry on: question 3 of 4/ }).click();
+        await page.getByText("3 / 4").waitFor();
+      } else expect(await page.getByText(/Carry on/).count()).toBe(0);
+      await context.close();
+    }
+  }, 60_000);
+
   it("opens each child with their pictures, with no connection, and makes a guesser wait even after a reload", async () => {
     const f = await family();
     const { context, page } = await open(f.token);

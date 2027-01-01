@@ -57,8 +57,8 @@ export function DeleteData({ api, locale, profiles, onChildDeleted, onAccountDel
           <p>
             {target === "account"
               ? sw
-                ? "Hii inafuta akaunti yako, watoto wote na majibu yao yote, kila mahali. Haiwezi kurudishwa."
-                : "This deletes your account, every child and all their answers, everywhere. It cannot be undone."
+                ? "Hii inafuta akaunti yako, watoto wote na majibu yao yote, kila mahali, na kufunga madarasa uliyounda. Haiwezi kurudishwa."
+                : "This deletes your account, every child and all their answers, everywhere, and closes any class you made. It cannot be undone."
               : sw
                 ? `Hii inafuta jina la ${target.nickname} na majibu yake yote, kila mahali. Haiwezi kurudishwa.`
                 : `This deletes ${target.nickname}'s name and all their answers, everywhere. It cannot be undone.`}

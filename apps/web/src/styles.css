@@ -65,7 +65,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .draft { background: var(--try-bg); color: var(--try-ink); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: 0.9rem; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 
 .map-wrap { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .map { display: block; width: 100%; height: auto; }
@@ -160,6 +160,17 @@ input, select, textarea { width: 100%; border: 1px solid var(--line); background
 .status { font-weight: 700; white-space: nowrap; color: var(--muted); }
 .status.mastered { color: var(--mastered); }
 .status.practising { color: var(--practising); }
+/* Teacher classes (docs/briefs/teacher-classes.md) */
+.class-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.class-card h4, .class-card h5, .class-card p { margin: 0; }
+.code { font-size: 1.5rem; letter-spacing: 0.08em; white-space: nowrap; }
+.table-wrap { position: relative; overflow-x: auto; margin: 8px 0; }
+.class-table { border-collapse: collapse; font-size: 0.9rem; }
+.class-table th, .class-table td { border-bottom: 1px solid var(--line); padding: 8px 12px 8px 0; text-align: left; vertical-align: top; min-width: 110px; }
+.class-table thead th { font-weight: 600; }
+.class-table th:first-child { position: sticky; left: 0; background: var(--panel); }
+.class-table small { display: block; font-weight: 400; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .report h4 { margin: 12px 0 4px; }
 .empty { padding: 40px; text-align: center; }
 

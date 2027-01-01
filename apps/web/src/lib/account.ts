@@ -7,7 +7,7 @@
 import type { Locale } from "@dunialab/content";
 import { ApiError } from "./api.js";
 
-export type AccountAction = "sign-in" | "create" | "change-password" | "ask-reset" | "use-reset" | "confirm" | "other";
+export type AccountAction = "sign-in" | "create" | "change-password" | "ask-reset" | "use-reset" | "confirm" | "join-class" | "new-class" | "other";
 
 /** The API's rule (`auth.controller.ts`); the API stays the authority. */
 export const MIN_PASSWORD_LENGTH = 10;
@@ -54,7 +54,13 @@ export function problemText(e: unknown, action: AccountAction, locale: Locale): 
       : `Check the email, and use a password of at least ${MIN_PASSWORD_LENGTH} characters.`;
   if (action === "change-password" && status === 403)
     return sw ? "Nenosiri la sasa si sahihi. Halijabadilishwa." : "The current password is not right. Nothing was changed.";
-  if (action === "confirm" && status === 403)
+  if (action === "join-class" && status === 404)
+    return sw ? "Msimbo huu haufanyi kazi. Huenda ni wa zamani. Mwombe mwalimu msimbo mpya." : "This code does not work. It may be old. Ask the teacher for a new one.";
+  if (action === "join-class" && status === 409) return sw ? "Darasa hili limejaa. Tafadhali mwambie mwalimu." : "This class is full. Please tell the teacher.";
+  if (action === "join-class" && status === 412)
+    return sw ? "Kwanza kubali ahadi yetu ya data, juu ya Eneo la mzazi." : "First agree to our data promise, at the top of the Parent area.";
+  if (action === "new-class" && status === 409) return sw ? "Tayari una madarasa 10. Funga moja kwanza." : "You already have 10 classes. Close one first.";
+  if ((action === "confirm" || action === "join-class") && status === 403)
     return sw ? "Nenosiri si sahihi. Hakuna kilichobadilishwa." : "That password is not right. Nothing was changed.";
   if (action === "ask-reset" && status === 501)
     return sw ? "Kuweka nenosiri jipya kwa barua pepe bado hakupatikani." : "Resetting a password by email is not available yet.";

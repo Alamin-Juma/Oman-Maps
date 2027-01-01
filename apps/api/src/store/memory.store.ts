@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { AttemptEvent } from "@dunialab/mastery";
-import { EmailTakenError, ProfileGoneError, type ChildProfile, type Consent, type Parent, type ParentSession, type Store } from "./store.js";
+import { EmailTakenError, ProfileGoneError, type ChildProfile, type Consent, type Parent, type ParentSession, type SchoolClass, type Store } from "./store.js";
 
 /** In-memory adapter for tests and local demos. Not for production. */
 export class InMemoryStore implements Store {
@@ -11,6 +11,8 @@ export class InMemoryStore implements Store {
   private events = new Map<string, AttemptEvent & { packId: string }>();
 
   private sessions = new Map<string, ParentSession & { lastUsedAt: Date }>();
+  private classes = new Map<string, SchoolClass>();
+  private members = new Map<string, { id: string; classId: string; profileId: string; joinedAt: Date }>();
   private resets = new Map<string, { parentId: string; expiresAt: Date }>();
 
   async createParent(email: string, passwordHash: string): Promise<Parent> {
@@ -108,12 +110,14 @@ export class InMemoryStore implements Store {
   async deleteProfile(parentId: string, profileId: string) {
     if (!(await this.getProfile(parentId, profileId))) return false;
     this.profiles.delete(profileId);
+    for (const m of this.members.values()) if (m.profileId === profileId) this.members.delete(m.id);
     for (const [id, e] of this.events) if (e.profileId === profileId) this.events.delete(id);
     return true;
   }
 
   async deleteParent(parentId: string) {
     for (const p of await this.listProfiles(parentId)) await this.deleteProfile(parentId, p.id);
+    for (const c of this.classes.values()) if (c.teacherId === parentId) this.dropClass(c.id);
     this.consents = this.consents.filter((c) => c.parentId !== parentId);
     this.endSessionsExcept(parentId, null);
     this.cancelResets(parentId);
@@ -150,6 +154,84 @@ export class InMemoryStore implements Store {
     return [...this.events.values()]
       .filter((e) => e.profileId === profileId && e.packId === packId)
       .map(({ packId: _p, ...e }) => e);
+  }
+
+  private dropClass(id: string) {
+    this.classes.delete(id);
+    for (const m of this.members.values()) if (m.classId === id) this.members.delete(m.id);
+  }
+
+  private withCount(c: SchoolClass) {
+    return { ...c, children: [...this.members.values()].filter((m) => m.classId === c.id).length };
+  }
+
+  async dropEndedClasses(now: Date) {
+    for (const c of this.classes.values()) if (c.endsAt <= now) this.dropClass(c.id);
+  }
+
+  async createClass(c: Omit<SchoolClass, "id">, max: number) {
+    if ((await this.listClasses(c.teacherId)).length >= max) return null;
+    const made = { id: randomUUID(), ...c };
+    this.classes.set(made.id, made);
+    return made;
+  }
+
+  async listClasses(teacherId: string) {
+    return [...this.classes.values()].filter((c) => c.teacherId === teacherId).map((c) => this.withCount(c));
+  }
+
+  async getClass(teacherId: string, classId: string) {
+    const c = this.classes.get(classId);
+    return c?.teacherId === teacherId ? this.withCount(c) : null;
+  }
+
+  async setClassCode(teacherId: string, classId: string, code: string | null, codeExpiresAt: Date | null) {
+    const c = this.classes.get(classId);
+    if (c?.teacherId !== teacherId) return false;
+    this.classes.set(classId, { ...c, code, codeExpiresAt });
+    return true;
+  }
+
+  async deleteClass(teacherId: string, classId: string) {
+    if (this.classes.get(classId)?.teacherId !== teacherId) return false;
+    this.dropClass(classId);
+    return true;
+  }
+
+  async removeMember(teacherId: string, classId: string, memberId: string) {
+    if (this.classes.get(classId)?.teacherId !== teacherId || this.members.get(memberId)?.classId !== classId) return false;
+    return this.members.delete(memberId);
+  }
+
+  async findClassByCode(code: string, now: Date) {
+    return [...this.classes.values()].find((c) => c.code === code && c.codeExpiresAt !== null && c.codeExpiresAt > now) ?? null;
+  }
+
+  async joinClass(classId: string, profileId: string, now: Date, max: number) {
+    const c = this.classes.get(classId);
+    if (!c || !this.profiles.has(profileId)) return "gone";
+    if ([...this.members.values()].some((m) => m.classId === classId && m.profileId === profileId)) return "in";
+    if (this.withCount(c).children >= max) return "full";
+    const m = { id: randomUUID(), classId, profileId, joinedAt: now };
+    this.members.set(m.id, m);
+    return "in";
+  }
+
+  async listMembers(classId: string, packId: string) {
+    const mine = [...this.members.values()].filter((m) => m.classId === classId);
+    return Promise.all(mine.map(async (m) => ({ id: m.id, nickname: this.profiles.get(m.profileId)!.nickname, joinedAt: m.joinedAt, events: await this.listEvents(m.profileId, packId) })));
+  }
+
+  async listMemberships(parentId: string) {
+    return [...this.members.values()].flatMap((m) => {
+      const c = this.classes.get(m.classId)!;
+      return this.profiles.get(m.profileId)?.parentId === parentId ? [{ id: m.id, profileId: m.profileId, schoolName: c.schoolName, className: c.className, joinedAt: m.joinedAt }] : [];
+    });
+  }
+
+  async leaveClass(parentId: string, membershipId: string) {
+    const m = this.members.get(membershipId);
+    return m !== undefined && this.profiles.get(m.profileId)?.parentId === parentId && this.members.delete(membershipId);
   }
 
   async close() {}

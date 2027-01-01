@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { touched, type Bookmark } from "@dunialab/mission";
-import { readPlace, readPlay, savePlace, savePlay } from "../src/lib/bookmarks.js";
+import { adoptRecords, readDone, readPlace, readPlay, saveDone, savePlace, savePlay } from "../src/lib/bookmarks.js";
 import type { KeyValueStorage } from "../src/lib/queue.js";
 
 const memory = (): KeyValueStorage & { data: Map<string, string> } => {
@@ -34,6 +34,25 @@ describe("the child's place", () => {
     savePlace(full, "amani", "pack", place("m1"));
     savePlay(full, "amani", touched(null, 0));
     expect(readPlace(full, "amani", "pack", "m1")).toBeNull();
+  });
+});
+
+describe("a guest who turns out to be a child", () => {
+  it("brings along the place, the play time and the challenges, and never replaces the child's own", () => {
+    const s = memory();
+    savePlace(s, "guest", "pack", place("m1", ["g1"]));
+    savePlace(s, "guest", "pack", place("m2", ["g2"]));
+    savePlace(s, "amani", "pack", place("m2", ["a2"]));
+    savePlay(s, "guest", touched(touched(null, 0), MINUTE));
+    saveDone(s, "guest", "pack", "c1");
+    saveDone(s, "amani", "pack", "c1");
+    saveDone(s, "guest", "pack", "c2");
+    adoptRecords(s, "guest", "amani");
+    expect(readPlace(s, "amani", "pack", "m1")?.eventIds).toEqual(["g1"]);
+    expect(readPlace(s, "amani", "pack", "m2")?.eventIds).toEqual(["a2"]);
+    expect(readPlay(s, "amani")?.activeMs).toBe(MINUTE);
+    expect(readDone(s, "amani", "pack").sort()).toEqual(["c1", "c2"]);
+    expect([readPlace(s, "guest", "pack", "m1"), readPlace(s, "guest", "pack", "m2"), readPlay(s, "guest"), readDone(s, "guest", "pack")]).toEqual([null, null, null, []]);
   });
 });
 

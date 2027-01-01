@@ -34,6 +34,36 @@ export interface Profile {
   picturesTag: string;
 }
 
+/** A class as its teacher sees it. */
+export interface SchoolClass {
+  id: string;
+  schoolName: string;
+  className: string;
+  grade: number;
+  /** Null when no code works now. */
+  code: string | null;
+  codeExpiresAt: string | null;
+  endsAt: string;
+  children: number;
+}
+
+export interface ClassTable {
+  class: SchoolClass;
+  skills: { id: string; label: string; mastered: number }[];
+  children: { memberId: string; nickname: string; joinedOn: string; latestAnswerOn: string | null; skills: Record<string, SkillState["status"]> }[];
+}
+
+/** What a parent sees of a class before deciding. */
+export type FoundClass = Pick<SchoolClass, "schoolName" | "className" | "grade">;
+
+export interface Membership {
+  id: string;
+  profileId: string;
+  schoolName: string;
+  className: string;
+  joinedOn: string;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -123,6 +153,21 @@ export class DuniaApi {
       "GET",
       `/v1/profiles/${encodeURIComponent(profileId)}/report?packId=${encodeURIComponent(packId)}&locale=${locale}${week ? `&week=${week}` : ""}`,
     );
+
+  /** `available` is false where classes are not switched on (decision D7). */
+  classes = () => this.call<{ available: boolean; classes: SchoolClass[] }>("GET", "/v1/classes");
+  createClass = (schoolName: string, className: string, grade: number) => this.call<SchoolClass>("POST", "/v1/classes", { schoolName, className, grade });
+  newClassCode = (classId: string) => this.call<SchoolClass>("POST", `/v1/classes/${encodeURIComponent(classId)}/code`);
+  stopClassCode = (classId: string) => this.call<SchoolClass>("POST", `/v1/classes/${encodeURIComponent(classId)}/code/stop`);
+  closeClass = (classId: string, password: string) => this.call("POST", `/v1/classes/${encodeURIComponent(classId)}/close`, { password });
+  removeFromClass = (classId: string, memberId: string) => this.call("POST", `/v1/classes/${encodeURIComponent(classId)}/members/${encodeURIComponent(memberId)}/remove`);
+  classTable = (classId: string, packId: string, locale: Locale) =>
+    this.call<ClassTable>("GET", `/v1/classes/${encodeURIComponent(classId)}/table?packId=${encodeURIComponent(packId)}&locale=${locale}`);
+  lookAtClass = (code: string) => this.call<FoundClass>("POST", "/v1/class-codes/look", { code });
+  /** The password is typed again: this shows a child's learning to someone else. */
+  joinClass = (code: string, profileId: string, password: string) => this.call<{ schoolName: string; className: string }>("POST", "/v1/class-codes/join", { code, profileId, password });
+  memberships = () => this.call<{ memberships: Membership[] }>("GET", "/v1/class-memberships");
+  leaveClass = (membershipId: string) => this.call("POST", `/v1/class-memberships/${encodeURIComponent(membershipId)}/leave`);
 
   /** Online explanation check; the mission session falls back to the local checker on any error. */
   checkerFor = (packId: string) => (task: ExplainTask, answer: string, locale: Locale, attempt: number) =>

@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Feature, Locale } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import { awayFrom, breakDue, breakSuggested, resumeAt, reviewTasks, touched } from "@dunialab/mission";
-import { readDone, readPlace, readPlay, removeRecords, saveDone, savePlace, savePlay } from "./lib/bookmarks.js";
+import { adoptRecords, readDone, readPlace, readPlay, removeRecords, saveDone, savePlace, savePlay } from "./lib/bookmarks.js";
 import { BreakCard } from "./components/BreakCard.js";
 import { childsToday, nextReviewNote } from "./lib/review.js";
 import type { MapMoment } from "./lib/map-camera.js";
@@ -214,9 +214,19 @@ export function App() {
     setVersion((v) => v + 1);
   };
   chooseChild.current = showChild; // for answers that arrive later: always the screen as it is now
+  const adoptGuest = (childId: string) => {
+    queue.adoptGuestEvents(guestId, childId);
+    adoptRecords(storage, guestId, childId);
+    setVersion((v) => v + 1);
+  };
   const openChild = session.guard((child: Profile) => {
     // Answers given before a name was chosen are this child's only when there is nobody else they could belong to.
-    if (family.children.length === 1) queue.adoptGuestEvents(guestId, child.id);
+    if (family.children.length === 1) {
+      const begun = queue.waiting(guestId) > 0;
+      adoptGuest(child.id);
+      // The open mission is this child's now: it closes, and the list offers to carry on from the same question.
+      if (begun) setPlay(null);
+    }
     chooseChild.current(child);
   });
   const removeLearner = (id: string) => {
@@ -443,6 +453,7 @@ export function App() {
               setVersion((v) => v + 1);
             })}
             onChildAdded={session.guard((child: Profile, pictures: string[]) => void family.remember(child.id, pictures).then(() => openChild(child)))}
+            onAdoptGuest={adoptGuest}
             onRemoveLearner={removeLearner}
             onErasePhone={() => {
               void queue.settled().then(() => {

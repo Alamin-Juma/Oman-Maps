@@ -9,6 +9,7 @@ import { problemText } from "../lib/account.js";
 import { WeeklyCard } from "./WeeklyCard.js";
 import { AccountSettings } from "./AccountSettings.js";
 import { AddChild, POLICY_VERSION } from "./AddChild.js";
+import { Classes } from "./Classes.js";
 import { DeleteData, ErasePhone } from "./DeleteData.js";
 import { SignInForm } from "./SignInForm.js";
 import type { Family } from "../lib/family.js";
@@ -42,6 +43,8 @@ interface Props {
   /** The server's list of children arrived or changed. */
   onChildren: (list: Profile[]) => void;
   onChildAdded: (child: Profile, pictures: string[]) => void;
+  /** The answers given before a child was chosen are this child's. */
+  onAdoptGuest: (childId: string) => void;
   /** Remove one learner's answers from this phone. */
   onRemoveLearner: (id: string) => void;
   onErasePhone: () => void;
@@ -53,7 +56,7 @@ interface Props {
  */
 type ChildList = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; profiles: Profile[] };
 
-export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, onProgressChanged, family, guestId, profile, asking, onAsk, onChildren, onChildAdded, onRemoveLearner, onErasePhone }: Props) {
+export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignOut, onProgressChanged, family, guestId, profile, asking, onAsk, onChildren, onChildAdded, onAdoptGuest, onRemoveLearner, onErasePhone }: Props) {
   const [adding, setAdding] = useState(false);
   /** The policy the parent agreed to; null while unknown (loading, or it could not be checked). */
   const [consent, setConsent] = useState<{ givenAt: string | null } | null>(null);
@@ -192,7 +195,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
           </p>
           <div className="row">
             {profiles.map((p) => (
-              <button key={p.id} onClick={() => { queue.adoptGuestEvents(guestId, p.id); onProgressChanged(); }}>{locale === "sw" ? `Ya ${p.nickname}` : `${p.nickname}'s`}</button>
+              <button key={p.id} onClick={() => onAdoptGuest(p.id)}>{locale === "sw" ? `Ya ${p.nickname}` : `${p.nickname}'s`}</button>
             ))}
             <button className="link" onClick={() => onRemoveLearner(guestId)}>{locale === "sw" ? "Si ya yeyote: futa" : "Nobody's: remove them"}</button>
           </div>
@@ -270,6 +273,7 @@ export function FamilyPanel({ api, queue, pack, locale, token, setToken, onSignO
         ) : null
       )}
       {msg && <p className="banner info">{msg}</p>}
+      {children.kind === "ready" && <Classes api={api} locale={locale} pack={pack} profiles={profiles} />}
       <AccountSettings api={api} locale={locale} onSignedOutEverywhere={leave}>
         {consent?.givenAt && (
           <p className="muted">

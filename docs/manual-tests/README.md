@@ -28,6 +28,7 @@ earlier project these practices come from was found by someone clicking after a 
 | [14](14-sentence-builder.md) | Explaining with word tiles instead of typing | 5 |
 | [15](15-explorer-challenges.md) | Explorer challenges to do at home | 5 |
 | [16](16-weekly-card.md) | The parent's weekly card, and sharing it | 7 |
+| [17](17-teacher-classes.md) | A teacher's class, and a parent deciding to join or leave it | 12 |
 | [00](00-walkthrough.md) | The whole product in one go, before every release and demo | 20 |
 
 ## What to report

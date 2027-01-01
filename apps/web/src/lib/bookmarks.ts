@@ -66,6 +66,16 @@ export function saveDone(storage: KeyValueStorage, profileId: string, packId: st
   save(storage, HOME, [...readList(storage, HOME, isDone), { profileId, packId, challengeId }]);
 }
 
+/** The guest turned out to be this child: everything moves, as the answers do. What the child already has of their own stays. */
+export function adoptRecords(storage: KeyValueStorage, guestId: string, profileId: string): void {
+  const places = readList(storage, PLACES, isPlace);
+  for (const p of places) if (p.profileId === guestId && !readPlace(storage, profileId, p.packId, p.missionId)) savePlace(storage, profileId, p.packId, p);
+  const time = readPlay(storage, guestId);
+  if (time && !readPlay(storage, profileId)) savePlay(storage, profileId, time);
+  for (const d of readList(storage, HOME, isDone)) if (d.profileId === guestId) saveDone(storage, profileId, d.packId, d.challengeId);
+  removeRecords(storage, guestId);
+}
+
 /** A learner's data is being deleted from this phone (decision D1). */
 export function removeRecords(storage: KeyValueStorage, profileId: string): void {
   save(storage, PLACES, readList(storage, PLACES, isPlace).filter((p) => p.profileId !== profileId));

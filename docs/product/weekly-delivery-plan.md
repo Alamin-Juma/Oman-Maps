@@ -275,7 +275,8 @@ Do not substitute synthetic speech for the promised recorded narration without a
 
 ### W8 - 4-10 January: basic school and teacher experience
 
-**Depends on D7, W2-W4 and the reviewed class brief.**
+**Depends on D7, W2-W4 and the reviewed class brief.** **Built 1 January 2027** ([brief](../briefs/teacher-classes.md)); the school's
+legal role still waits for counsel, so it stays off for real children.
 - Add the chosen school/class membership model and teacher authentication/access lifecycle.
 - Implement parent-controlled linking, recognisable school/class confirmation, revocable invitations
   and removal, including teacher departure.
@@ -434,7 +435,7 @@ D12-D14 are still open.
 | Weekly teacher review queue; reteach brief | **New**; needs teacher access (D7) | W10 |
 | Parent account, consent, profiles, picture PIN | Account, consent, profiles built; PIN waits for D5 | W3-W4 (unchanged) |
 | Weekly parent mastery card as a WhatsApp/SMS utility template | Summary calculation built; delivery not | W11 |
-| Basic teacher class table | Not built (D7) | W10 |
+| Basic teacher class table | **Built** 1 January 2027; off for real children until the school's legal role is settled (D7) | W10 |
 | "Practice, not assessment" label everywhere | **New** | W9 |
 | Offline-first queue, sync, downloadable packs, backend | Queue, sync, backend built; durable-learning brief covers the rest | W4-W5 |
 | Golden test set (~480 answers, two teachers) and a re-run script | Planned as 50 per rubric (W10); **now 80 per mission, double-marked, with five AI gates** | Collection plan W2+; harness W12 |

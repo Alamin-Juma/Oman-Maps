@@ -170,6 +170,12 @@ they become an only child's by themselves, and with two or more children the par
 Deleting (`DeleteData.tsx`) always asks for the password, waits for the server, then removes this phone's copy
 (`EventQueue.removeLearner`, `removeRecords`, `Family.forget`). A sync that meets a deletion gets 404, never a crash.
 
+### Teacher classes (ADR-0014)
+Any account can make a class and gets a code for parents. Only a parent, with their password, can put a child in it, after reading
+what the teacher will see. The teacher's table shows nicknames and a status per skill, worked out from the answers each time. The
+child's place in the class is the permission: the parent, the teacher, a deleted account or 31 December ends it. Off for real children
+until `SCHOOL_CLASSES_APPROVED=true`. Code: `apps/api/src/classes/`, `apps/web/src/components/Classes.tsx`.
+
 ### Data protection (Kenya)
 We store only: parent email + password hash, consent records, child **nickname + grade + picture-PIN hash**, and learning events.
 No real names, birth dates, photos, location, voice or camera images. Consent to the **current policy version**
