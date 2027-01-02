@@ -34,7 +34,9 @@ describe("Feature: a paper review pack for the teacher", () => {
 
   it("Given a question, then its right answers are marked, and only those", () => {
     const html = reviewSheetHtml(pack);
-    const choices = [...pack.missions.flatMap((m) => m.tasks.flatMap((t) => (t.type === "choice" ? [t] : t.type === "explain" ? [t.followUp] : []))), ...(pack.challenges ?? []).map((c) => c.question)];
+    const choices = [...pack.missions.flatMap((m) => m.tasks.flatMap((t) => (t.type === "choice" ? [t] : t.type === "explain" ? [t.followUp] : []))), ...(pack.challenges ?? []).map((c) => c.question),
+      ...pack.features.flatMap((f) => (f.stops ?? []).map((s) => ({ options: s.options, correctOptionIds: [s.correct] })))];
+    expect(pack.features.some((f) => f.stops)).toBe(true); // also the questions along a river
     expect(html.match(/class="option right"/g)).toHaveLength(choices.reduce((n, c) => n + c.correctOptionIds.length, 0));
     expect(html.match(/class="option"/g)).toHaveLength(choices.reduce((n, c) => n + c.options.length - c.correctOptionIds.length, 0));
   });

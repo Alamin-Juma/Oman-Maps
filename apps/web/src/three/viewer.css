@@ -10,3 +10,9 @@
 .viewer3d-status { min-height: 360px; margin: 0; padding: 110px 20px 20px; color: #1f2a1f; }
 .viewer3d-trip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .viewer3d-trip p { flex: 1 1 220px; margin: 0; font-weight: 600; }
+.viewer3d-question, .viewer3d-options { display: grid; gap: 8px; }
+.viewer3d-question { margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.viewer3d-question p { margin: 0; }
+.viewer3d-options button { text-align: left; white-space: normal; }
+.viewer3d-options .right { border-color: var(--accent); background: var(--good-bg); color: var(--good-ink); opacity: 1; }
+.viewer3d-options .picked { border-color: var(--try-ink); }

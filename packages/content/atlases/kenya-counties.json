@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "kenya-counties",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "country": "KE",
   "title": { "en": "Counties", "sw": "Kaunti" },
   "unit": { "en": "county", "sw": "kaunti" },
@@ -22,12 +22,15 @@
     { "id": "people", "label": { "en": "People (2019 census)", "sw": "Watu (sensa ya 2019)" }, "unit": { "en": "", "sw": "" }, "source": { "name": "Kenya National Bureau of Statistics, 2019 Kenya Population and Housing Census, Volume I, table 2.4", "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-1-Population-By-County-And-Sub-County.pdf" } },
     { "id": "land", "label": { "en": "Land", "sw": "Ardhi" }, "unit": { "en": "square km", "sw": "km za mraba" }, "source": { "name": "Kenya National Bureau of Statistics, 2019 Kenya Population and Housing Census, Volume I, table 2.4", "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-1-Population-By-County-And-Sub-County.pdf" } }
   ],
+  "ratios": [
+    { "id": "crowded", "label": { "en": "People for each square km", "sw": "Watu kwa kila km ya mraba" }, "unit": { "en": "", "sw": "" }, "of": "people", "per": "land" }
+  ],
   "topics": [
-    { "id": "land", "icon": "⛰️", "title": { "en": "The land", "sw": "Ardhi yake" } },
-    { "id": "weather", "icon": "🌦️", "title": { "en": "Weather", "sw": "Hali ya hewa" } },
-    { "id": "work", "icon": "🌾", "title": { "en": "Farming and work", "sw": "Kilimo na kazi" } },
-    { "id": "nature", "icon": "🐘", "title": { "en": "Animals and nature", "sw": "Wanyama na mazingira" } },
-    { "id": "heritage", "icon": "🏛️", "title": { "en": "Places and stories", "sw": "Mahali na hadithi" } },
+    { "id": "land", "icon": "⛰️", "clue": true, "title": { "en": "The land", "sw": "Ardhi yake" } },
+    { "id": "weather", "icon": "🌦️", "clue": true, "title": { "en": "Weather", "sw": "Hali ya hewa" } },
+    { "id": "work", "icon": "🌾", "clue": true, "title": { "en": "Farming and work", "sw": "Kilimo na kazi" } },
+    { "id": "nature", "icon": "🐘", "clue": true, "title": { "en": "Animals and nature", "sw": "Wanyama na mazingira" } },
+    { "id": "heritage", "icon": "🏛️", "clue": true, "title": { "en": "Places and stories", "sw": "Mahali na hadithi" } },
     { "id": "talk", "icon": "💬", "title": { "en": "Talk about it", "sw": "Jadilianeni" } }
   ],
   "regions": [

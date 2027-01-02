@@ -2,13 +2,14 @@
  * E2E (browser, production build): a river's water runs from its source to its mouth, and its sound can be switched off
  * (docs/briefs/moving-rivers.md). The sound is measured where it leaves for the loudspeaker, not read from a label.
  */
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Browser, BrowserContextOptions, Page } from "playwright";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import type { ContentPack } from "@dunialab/content";
 import { isLfsPointer } from "../../../tools/geo/src/images.js";
 import { launchWebglChromium, screenshotPixels } from "../support/browser.js";
 
@@ -137,6 +138,54 @@ describe.skipIf(pointers)("E2E (browser): rivers that move (requires real LFS im
     const second = await picture(page);
     expect(Buffer.compare(Buffer.from(first.rgba), Buffer.from(second.rgba))).toBe(0);
     await shot(page, "river-5-still");
+    expect(errors).toEqual([]);
+  }, 90_000);
+
+  const pack = JSON.parse(readFileSync(join(ROOT, "packages/content/packs/kenya-explorer.json"), "utf8")) as ContentPack;
+  const stops = pack.features.find((f) => f.name.en === "River Tana")!.stops!;
+
+  it("stops on the way to ask, waits for the child, and goes on to the sea", async () => {
+    const page = await openRiver();
+    const box = page.locator(".viewer3d-question");
+    await page.getByRole("button", { name: "Travel with questions" }).click();
+    let last = 0;
+    for (const [i, s] of stops.entries()) {
+      await box.getByText(s.question.en).waitFor({ timeout: 90_000 });
+      await box.getByText(`Question ${i + 1} of ${stops.length}`).waitFor();
+      expect(await box.evaluate((el) => { const b = el.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }), "the question is on the screen").toBe(true);
+      const at = await flow(page);
+      expect(at).toBeGreaterThan(last);
+      await page.waitForTimeout(1_000);
+      expect(await flow(page), "the water waits").toBe(at);
+      last = at;
+      expect(await box.getByRole("button", { name: "Go on" }).count()).toBe(0);
+      if (i === 0) await shot(page, "questions-1-asked");
+      // The first one wrong, to see that the right one is shown.
+      await box.getByRole("button", { name: s.options[i === 0 ? (s.correct + 1) % s.options.length : s.correct]!.en }).click();
+      await box.getByText(i === 0 ? "Not quite." : "Yes!").waitFor();
+      await box.getByText(s.answer.en).waitFor();
+      await box.getByRole("button", { name: `✓ ${s.options[s.correct]!.en}` }).waitFor();
+      await expect.poll(() => box.locator(".banner").evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+      if (i === 0) await shot(page, "questions-2-answered");
+      await page.evaluate(() => scrollTo(0, 0)); // the child looks at the river again
+      await box.getByRole("button", { name: "Go on" }).click();
+      await box.waitFor({ state: "detached" });
+    }
+    await page.getByText("You answered every question on the way.").waitFor({ timeout: 90_000 });
+    expect(await flow(page)).toBe(1);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => JSON.stringify(localStorage.getItem(k)).includes("taskId")))).toEqual([]);
+    expect(errors).toEqual([]);
+  }, 240_000);
+
+  it("with movement switched off, the questions come one after the other", async () => {
+    const page = await openRiver({ reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "Travel with questions" }).click();
+    for (const s of stops) {
+      await page.getByText(s.question.en).waitFor();
+      await page.getByRole("button", { name: s.options[s.correct]!.en }).click();
+      await page.getByRole("button", { name: "Go on" }).click();
+    }
+    await page.getByText("You answered every question on the way.").waitFor();
     expect(errors).toEqual([]);
   }, 90_000);
 });

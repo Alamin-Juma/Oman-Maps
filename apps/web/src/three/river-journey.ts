@@ -54,8 +54,22 @@ export function journeyOf(points: readonly RiverPoint[], toLocal: (p: readonly [
     }
     return [x, z];
   };
+  /** When the water reaches the point of the river nearest to a place. */
+  const progressTo = (place: readonly [number, number]): number => {
+    const [x, z] = toLocal(place);
+    const away = (p: RiverPoint) => { const [px, pz] = toLocal([p[0], p[1]]); return Math.hypot(px - x, pz - z); };
+    const share = points.reduce((best, p) => (away(p) < away(best) ? p : best))[3] / lengthKm;
+    let [lo, hi] = [0, 1];
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      if (gently(mid) < share) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  };
   return {
     lengthKm,
+    progressTo,
     pointAt: (km: number): LonLat => { const p = sample(km); return [p[0], p[1]]; },
     at(progress: number): JourneyMoment {
       const p = Math.max(0, Math.min(1, progress));

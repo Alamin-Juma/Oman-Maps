@@ -60,6 +60,7 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC30 | 2027-01-01 | `web/session-boundary` E2E (CR24: a pending explanation is dropped) | Would wait for a request that is now never sent | The approved brief (`private-answers.md`) says an answer the phone accepts is not sent; the test used one | It misses once with tiles, then writes an answer that needs a second look. A result given to the wrong child would still be saved, so the check keeps its strength |
 | TC31 | 2027-01-01 | `web/private-answers` feature (new the same day, before its first pass) | The "unsure" answer was accepted by the phone | "up there" and "snow" are both evidence in the pack, so the made-up answer was a right one | Another answer, with one piece of evidence |
 | TC32 | 2027-01-02 | `tests/e2e/web/region-atlas.e2e.test.ts` (the helper that taps a region) | The game did not accept Lamu, once; it asks for random counties | The helper tapped the first point it found, 4 pixels from a corner. A probe showed the browser giving that tap to Garissa. A finger aims at the middle | It taps where the region has the most room around it. No check changed |
+| TC33 | 2027-01-02 | `tests/features/content/teacher-review-pack.feature.test.ts` (right answers are marked, and only those) | Found 23 marked answers, expected 19 | As TC27: the four new questions along the river are questions too, and a teacher must see their right answers marked. The test counted only missions and challenges | The count includes them, and the test first checks that the pack has some; it stays exact |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -84,6 +85,22 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2027-01-02 · Four more ways to learn from the map
+- **What and why:** the founder asked for four more features on the map. Colour it by people, land or people for each square km, and compare two counties;
+  guess a county from clues; travel from county to county; and questions on the way down the River Tana ([brief](../briefs/map-games.md)).
+- **Proven by:** feature `mission/travel-the-map`, `content/map-by-numbers`, `web/river-questions` (seen failing first) · unit `packages/mission/test/region-trip`,
+  `packages/content/test/atlas-numbers`, `apps/web/test/{atlas-layout,river-journey}` (written after the code this time, not before) · E2E `web/region-atlas`, `web/rivers-that-move` · sabotage check: yes, six breaks, each caught
+- **Found on the way and fixed:** on a small phone the clues pushed the place being shown off the screen; the first river question came just before the water stopped;
+  a question could appear below the screen; the first fix for that crashed the panel (an effect returned what `scrollIntoView` returns, which newer Chrome makes a promise)
+- **A weak test, found by sabotage:** the small-phone check passed without the fix, because the test had scrolled the page itself. It now starts from the top
+- **Seen with no free memory:** two runs of `web/region-atlas` ended in "memory allocation failed" (0 to 0.5 GB free), and in one of them the travel test timed out. The file then passed 13 of 13, and the travel test 8 of 8 with random trips. No time limit was changed
+- **Not checked:** a real phone. The questions and clues are drafts; whether each clue fits only one county needs a teacher
+- **Files:** `packages/mission/src/region-trip.ts`, `packages/content/src/{atlas,schema,validate,review-sheet}.ts`, `apps/web/src/components/{RegionAtlas,RegionPage}.tsx`, `lib/atlas-layout.ts`, `three/{StopQuestion,Viewer3D}.tsx`, `three/river-journey.ts`, `kenya-counties.json` (0.3.0), `kenya-explorer.json` (0.5.0)
+- **Findings closed:** none
+- **Tests changed after a failure:** TC33
+- **Docs updated:** brief, two older briefs, architecture, technical guide, CLAUDE.md, weekly plan, product definition, guides 22, 23 and 24
+- **Commit:** this one
 
 ### 2027-01-02 · Rivers that move, with sound, and a page about each county
 - **What and why:** two requests of the founder. Opening a river in 3D follows its water from source to mouth, with water sound that can be switched off

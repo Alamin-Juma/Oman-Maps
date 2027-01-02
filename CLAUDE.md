@@ -96,7 +96,8 @@ A change without its ledger entry is not done, whatever the tests say.
 packages/content   pack schema, validator, offline rubric checker, packs/*.json
 packages/mastery   mastery rules, spaced review, weekly summary, fixtures/conformance.json
 packages/mission   tier-agnostic mission session (tasks, one hint, follow-up, events); quick-review question
-                   choice, resume and break rules (fixtures/*.json: change them first, C# will share them)
+                   choice, resume and break rules (fixtures/*.json: change them first, C# will share them);
+                   map games: find-it.ts, region-trip.ts (practice only, no learning event)
 apps/api           NestJS 12 + Drizzle + Postgres; ports: Store, AiGrader; ContentRegistry
 apps/web           React + Vite: Tier C 2D map + parent report
 apps/web/src/three lazy 3D viewer: pure planner, bounded same-origin loader, terrain/water + orbit, rivers that

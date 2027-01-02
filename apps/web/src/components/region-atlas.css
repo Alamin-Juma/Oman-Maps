@@ -35,6 +35,15 @@
 .atlas-topic h3 { font-size: 1rem; }
 .atlas-sources { font-size: .8rem; }
 .atlas-played { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.atlas-figures .other .atlas-bar span { background: #c2691c; }
+.atlas-figures dd + dd { margin-top: 10px; }
+.h0 { fill: #fdf0d5; background: #fdf0d5; } .h1 { fill: #fad7a0; background: #fad7a0; } .h2 { fill: #f2b066; background: #f2b066; } .h3 { fill: #dc8340; background: #dc8340; } .h4 { fill: #b35a1f; background: #b35a1f; }
+.atlas-key { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; }
+.atlas-key span { display: inline-block; width: 18px; height: 18px; margin-right: 6px; border: 1px solid var(--border); border-radius: 4px; vertical-align: -4px; }
+.atlas-clues, .atlas-most, .atlas-trip { margin: 8px 0; padding-left: 22px; display: grid; gap: 8px; }
+.region.visited { fill: #4f9d73; }
+.region.goal { fill: #ef7a45; }
+.atlas-way { fill: none; stroke: #0e2c1c; stroke-width: 4; stroke-dasharray: 2 8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 @media (min-width: 861px) { .region-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; } }
 .atlas-card .chip { min-height: 44px; }
 @keyframes region-in { from { fill-opacity: 0; stroke-width: 12; } }

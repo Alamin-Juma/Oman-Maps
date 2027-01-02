@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ke.g5.sst.kenya-explorer",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "title": { "en": "Kenya Explorer", "sw": "Mvumbuzi wa Kenya" },
   "country": "KE",
   "countryIsoNumeric": "404",
@@ -137,6 +137,56 @@
       "path": [[37.0, -0.7], [37.6, -0.4], [38.2, -0.1], [38.9, -0.5], [39.5, -1.3], [40.0, -2.1], [40.2, -2.5], [40.5, -2.55]],
       "facts": [
         { "en": "The Tana is the longest river in Kenya. It flows from the highlands into the Indian Ocean.", "sw": "Mto Tana ndio mto mrefu zaidi nchini Kenya. Unatiririka kutoka nyanda za juu hadi Bahari Hindi." }
+      ],
+      "stops": [
+        {
+          "id": "highlands",
+          "at": [37.4, -0.83],
+          "question": { "en": "The water starts high up in the hills. Which way will it go?", "sw": "Maji huanzia juu milimani. Yataelekea wapi?" },
+          "options": [
+            { "en": "Up, towards the mountain top", "sw": "Juu, kuelekea kilele cha mlima" },
+            { "en": "Down, towards lower land", "sw": "Chini, kuelekea ardhi ya chini" },
+            { "en": "Nowhere: it stays where it is", "sw": "Hakuna: yanabaki palepale" }
+          ],
+          "correct": 1,
+          "answer": { "en": "Water always runs from high land to low land. So the land decides where a river goes.", "sw": "Maji hutiririka kutoka ardhi ya juu hadi ya chini. Kwa hiyo ardhi huamua mto utaelekea wapi." }
+        },
+        {
+          "id": "dams",
+          "at": [37.9, -0.66],
+          "question": { "en": "People have built big dams across the river here. What do the dams help to make?", "sw": "Watu wamejenga mabwawa makubwa kwenye mto hapa. Mabwawa husaidia kuzalisha nini?" },
+          "options": [
+            { "en": "Electricity", "sw": "Umeme" },
+            { "en": "Salt", "sw": "Chumvi" },
+            { "en": "Snow", "sw": "Theluji" }
+          ],
+          "correct": 0,
+          "answer": { "en": "Water falling inside a dam turns machines that make electricity. The lakes behind the dams also store water.", "sw": "Maji yanayoanguka ndani ya bwawa huzungusha mashine zinazozalisha umeme. Maziwa yaliyo nyuma ya mabwawa pia huhifadhi maji." }
+        },
+        {
+          "id": "dry-land",
+          "at": [39.63, -0.46],
+          "question": { "en": "Very little rain falls here, but there are green farms beside the river. Why?", "sw": "Mvua kidogo sana hunyesha hapa, lakini kuna mashamba ya kijani kando ya mto. Kwa nini?" },
+          "options": [
+            { "en": "Plants there need no water", "sw": "Mimea ya hapo haihitaji maji" },
+            { "en": "The sea is next to the farms", "sw": "Bahari iko kando ya mashamba" },
+            { "en": "Farmers use water from the river", "sw": "Wakulima hutumia maji ya mto" }
+          ],
+          "correct": 2,
+          "answer": { "en": "The river brings water from the rainy highlands. Farmers lead it to their crops. This is called irrigation.", "sw": "Mto huleta maji kutoka nyanda za juu zenye mvua. Wakulima huyapeleka kwenye mazao yao. Huu huitwa umwagiliaji." }
+        },
+        {
+          "id": "flat-land",
+          "at": [40.13, -2.2],
+          "question": { "en": "The land is now low and flat, and the sea is near. What will the river do?", "sw": "Ardhi sasa ni ya chini na tambarare, na bahari iko karibu. Mto utafanya nini?" },
+          "options": [
+            { "en": "Slow down and split into branches", "sw": "Utapungua kasi na kugawanyika katika matawi" },
+            { "en": "Race down a high waterfall", "sw": "Utashuka kasi kwenye maporomoko marefu" },
+            { "en": "Turn back to the hills", "sw": "Utarudi milimani" }
+          ],
+          "correct": 0,
+          "answer": { "en": "On flat land a river slows down, drops its mud and splits into branches. That wet land is called a delta.", "sw": "Kwenye ardhi tambarare mto hupunguza kasi, huacha matope na kugawanyika katika matawi. Ardhi hiyo yenye maji huitwa delta." }
+        }
       ]
     },
     {

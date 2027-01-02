@@ -3,7 +3,7 @@
  * answer checker looks for, in English and Kiswahili, with room to mark corrections. Pure: returns a printable HTML page.
  * `scripts/review-sheet.mjs` writes it to a file.
  */
-import type { RegionAtlas } from "./atlas.js";
+import { cluesOf, type RegionAtlas } from "./atlas.js";
 import { fingerprint } from "./fingerprint.js";
 import type { ChoiceTask, ContentPack, ExplainTask, Feature, LocalizedText, SentenceTask, Task } from "./schema.js";
 
@@ -97,7 +97,8 @@ export function reviewSheetHtml(pack: ContentPack): string {
   const code = contentFingerprint(pack);
   const strands = pack.subStrands.map((s) => `<h3>${esc(s.code)} ${esc(s.title.en)} <small lang="sw">${esc(s.title.sw)}</small></h3>
 ${pack.skills.filter((k) => k.subStrandId === s.id).map((k) => `<section class="task"><p><strong>Learning outcome:</strong> ${esc(k.outcome)}</p>${table(row("What parents read", k.parentLabel) + (k.homeActivity ? row("To do together at home", k.homeActivity) : ""))}${verdict}</section>`).join("")}`).join("");
-  const places = pack.features.map((f) => `<section class="task"><h3>${esc(f.name.en)}</h3>${table(row("Name", f.name) + f.facts.map((x, i) => row(`Fact ${i + 1}`, x)).join(""))}${verdict}</section>`).join("");
+  const places = pack.features.map((f) => `<section class="task"><h3>${esc(f.name.en)}</h3>${table(row("Name", f.name) + f.facts.map((x, i) => row(`Fact ${i + 1}`, x)).join("")
++ (f.stops ?? []).map((s, n) => row(`Question on the way ${n + 1}`, s.question) + s.options.map((o, i) => row(i === s.correct ? "✔ right" : "", o, i === s.correct ? "option right" : "option")).join("") + row("Shown after", s.answer)).join(""))}${verdict}</section>`).join("");
   const missions = pack.missions.map((m, i) => `<h2 class="mission">Mission ${i + 1}: ${esc(m.title.en)}</h2>
 <section class="task">${table(row("Title", m.title) + row("Introduction", m.intro))}<p>About ${m.minutes} minutes.</p>${verdict}</section>
 ${m.tasks.map((task, j) => taskBlock(task, `${i + 1}.${j + 1}`, features)).join("")}`).join("");
@@ -140,10 +141,10 @@ ${decision(code)}
 export function atlasReviewHtml(atlas: RegionAtlas): string {
   const { review } = atlas;
   const code = contentFingerprint(atlas);
-  const regions = [...atlas.regions].sort((a, b) => a.number - b.number).map((r) => `<section class="task"><h3>${r.number}. ${esc(r.name.en)}</h3>
+  const regions = [...atlas.regions].sort((a, b) => a.number - b.number).map((r) => { const clues = new Set(cluesOf(atlas, r.id)); return `<section class="task"><h3>${r.number}. ${esc(r.name.en)}</h3>
 ${table(row("Name", r.name) + row(esc(atlas.townLabel.en), r.town.name) + r.about.map((x) => row("About", x)).join("")
-+ (atlas.topics ?? []).flatMap((topic) => (r.topics?.[topic.id] ?? []).map((x) => row(esc(topic.title.en), x))).join("")
-+ (atlas.figures ?? []).map((f) => { const n = r.figures?.[f.id]; const value = n === undefined ? "" : n.toLocaleString("en"); return row(esc(f.label.en), { en: `${value} ${f.unit.en}`.trim(), sw: `${value} ${f.unit.sw}`.trim() }); }).join(""))}${verdict}</section>`).join("");
++ (atlas.topics ?? []).flatMap((topic) => (r.topics?.[topic.id] ?? []).map((x) => row(esc(topic.title.en) + (topic.clue && clues.has(x) ? " (clue)" : ""), x))).join("")
++ (atlas.figures ?? []).map((f) => { const n = r.figures?.[f.id]; const value = n === undefined ? "" : n.toLocaleString("en"); return row(esc(f.label.en), { en: `${value} ${f.unit.en}`.trim(), sw: `${value} ${f.unit.sw}`.trim() }); }).join(""))}${verdict}</section>`; }).join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teacher review: ${esc(atlas.title.en)}</title>

@@ -45,7 +45,20 @@ export const Feature = z.object({
   /** Optional polyline (rivers, the Rift Valley) for 2D rendering. */
   path: z.array(LonLat).min(2).optional(),
   facts: z.array(LocalizedText).default([]),
+  /** Questions on the way along the path in the 3D view, from its first point to its last. Practice: never assessed. */
+  stops: z.array(z.object({
+    id: Id,
+    /** Beside the path. */
+    at: LonLat,
+    question: LocalizedText,
+    options: z.array(LocalizedText).min(2).max(4),
+    /** The position of the right answer in `options`. */
+    correct: z.number().int().nonnegative(),
+    /** Shown after any answer. */
+    answer: LocalizedText,
+  })).min(1).max(6).optional(),
 });
+export type JourneyStop = NonNullable<z.infer<typeof Feature>["stops"]>[number];
 export type Feature = z.infer<typeof Feature>;
 
 export const SubStrand = z.object({

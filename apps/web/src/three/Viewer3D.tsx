@@ -12,6 +12,7 @@ import { loadScene, type LoadedScene } from "./load.js";
 import { localFrame, lonToTileX, latToTileY, tileXToLon, tileYToLat, type LonLat } from "./geo.js";
 import { journeyOf, stageAt, type RiverStage } from "./river-journey.js";
 import { readSoundOn, saveSoundOn, WaterSound } from "./water-sound.js";
+import { StopQuestion } from "./StopQuestion.js";
 import type { KeyValueStorage } from "../lib/queue.js";
 import { buildGrid, buildRibbon, lakeShapePoints, sampleGrid, smoothLine } from "./terrain.js";
 import "./viewer.css";
@@ -193,15 +194,15 @@ function makeScene(data: LoadedScene) {
 }
 
 /** Following the river's water, looking at its mouth, or seeing all of it. */
-type Trip = { view: "follow" | "whole"; start: number };
+type Trip = { view: "follow" | "whole"; start: number; /** Stop on the way to ask. */ asks: boolean };
 /** Gliding between the whole river and the water, in ms. */
 const GLIDE = 2500;
 /** Looking at all of a river sounds and reads like the middle of it. */
 const WHOLE = 0.55;
 const FOLLOW = { distanceKm: 110, pitchDeg: 38 };
 
-function Scene({ data, locale, trip, still, onFlow, onSelect, container, labelPortal, onError }: {
-  data: LoadedScene; locale: Locale; trip: Trip; still: boolean; onFlow(progress: number): void; onSelect: Props["onSelect"];
+function Scene({ data, locale, trip, stopAt, still, onFlow, onSelect, container, labelPortal, onError }: {
+  data: LoadedScene; locale: Locale; trip: Trip; /** The water waits here, 0 to 1. */ stopAt: number; still: boolean; onFlow(progress: number): void; onSelect: Props["onSelect"];
   container: RefObject<HTMLDivElement | null>; labelPortal: RefObject<HTMLDivElement | null>; onError(): void;
 }) {
   const { plan } = data;
@@ -253,7 +254,9 @@ function Scene({ data, locale, trip, still, onFlow, onSelect, container, labelPo
       if (going.current?.trip !== trip) going.current = { trip, ms: 0, from: camera.position.clone(), fromTarget: now.target.clone(), done: false };
       const go = going.current!;
       if (!go.done) {
+        const asks = trip.view === "follow" && stopAt < 1;
         go.ms += Math.min(delta, 0.1) * 1000; // a slow phone sees all of it, only later
+        if (asks) go.ms = Math.min(go.ms, stopAt * plan.journey!.durationMs);
         const follow = trip.view === "follow";
         const progress = follow ? Math.min(1, go.ms / plan.journey!.durationMs) : 1;
         const at = journey.at(progress);
@@ -313,15 +316,20 @@ const STAGES: Record<RiverStage, (endsIn: "sea" | "lake", sw: boolean) => string
 
 export default function Viewer3D({ pack, featureId, locale, storage, onClose, onSelect }: Props) {
   const sw = locale === "sw";
-  const [trip, setTrip] = useState<Trip>({ view: "follow", start: 0 });
+  const [trip, setTrip] = useState<Trip>({ view: "follow", start: 0, asks: false });
+  /** Questions answered on this journey, and whether the water has reached the next one. */
+  const [answered, setAnswered] = useState(0);
+  const [waiting, setWaiting] = useState(false);
   const [stage, setStage] = useState<RiverStage>("source");
   const [soundOn, setSoundOn] = useState(() => readSoundOn(storage));
   const [voiceOn, setVoiceOn] = useState(false);
   const sound = useRef<WaterSound | null>(null);
   const still = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const stopAt = useRef(Infinity);
   const onFlow = useCallback((progress: number) => {
     sound.current?.flow(progress);
     setStage(stageAt(progress));
+    setWaiting(progress >= stopAt.current - 1e-6);
   }, []);
   const [data, setData] = useState<LoadedScene | null>(null);
   const [error, setError] = useState(false);
@@ -345,6 +353,17 @@ export default function Viewer3D({ pack, featureId, locale, storage, onClose, on
 
   const kind = error ? null : data?.plan.sound ?? null;
   const journey = error ? null : data?.plan.journey ?? null;
+  const stops = error || !featureId ? undefined : data?.plan.feature?.stops;
+  const stopProgress = useMemo(() => {
+    const line = journey && data!.rivers.rivers.find((r) => r.featureId === journey.featureId);
+    if (!stops || !line) return [];
+    const course = journeyOf(line.points, localFrame(data!.plan.focus).toLocal);
+    // Not before the view has glided to the water.
+    return stops.map((s) => Math.max(GLIDE / journey.durationMs, course.progressTo(s.at)));
+  }, [stops, journey, data]);
+  const asking = trip.asks ? stops?.[answered] : undefined;
+  stopAt.current = asking && journey ? stopProgress[answered]! : Infinity;
+  const begin = (asks: boolean) => { setStage("source"); setAnswered(0); setWaiting(false); setTrip({ view: "follow", start: trip.start + 1, asks }); };
   useEffect(() => {
     if (!kind) return;
     try { sound.current = new WaterSound(kind); } catch (cause) { console.warn("No water sound on this phone", cause); return; }
@@ -369,16 +388,22 @@ export default function Viewer3D({ pack, featureId, locale, storage, onClose, on
     {error ? <p className="viewer3d-status" role="alert">{locale === "sw" ? "3D haipatikani kwa ramani hii kwa sasa" : "3D is not available for this map yet"}</p>
       : data ? <div className="viewer3d-canvas"><div className="viewer3d-labels" ref={labelPortal} /><Canvas flat linear dpr={[1, tier === "high" ? 2 : 1.5]}
           gl={{ antialias: tier !== "low", alpha: true, logarithmicDepthBuffer: true }} camera={{ fov: 45, near: 0.1, far: 6000 }}>
-          <Scene data={data} locale={locale} trip={trip} still={still} onFlow={onFlow} onSelect={onSelect} container={container} labelPortal={labelPortal} onError={onError} />
+          <Scene data={data} locale={locale} trip={trip} stopAt={stopAt.current} still={still} onFlow={onFlow} onSelect={onSelect} container={container} labelPortal={labelPortal} onError={onError} />
         </Canvas></div>
       : <p className="viewer3d-status" role="status">{locale === "sw" ? "Inapakia 3D..." : "Loading 3D..."}</p>}
     {data && <section className="viewer3d-card">
       <strong>{t(data.plan.title, locale)}</strong>
       {journey && <div className="viewer3d-trip">
         <p role="status">{STAGES[stage](journey.endsIn, sw)}</p>
-        {trip.view === "follow" && <button onClick={() => setTrip({ view: "whole", start: trip.start + 1 })}>{sw ? "Ona mto wote" : "See the whole river"}</button>}
-        {(trip.view === "whole" || stage === "mouth") && <button className="primary" onClick={() => { setStage("source"); setTrip({ view: "follow", start: trip.start + 1 }); }}>{sw ? "▶ Fuata mto" : "▶ Follow the river"}</button>}
+        {trip.view === "follow" && <button onClick={() => setTrip({ view: "whole", start: trip.start + 1, asks: false })}>{sw ? "Ona mto wote" : "See the whole river"}</button>}
+        {(trip.view === "whole" || stage === "mouth") && <button className="primary" onClick={() => begin(false)}>{sw ? "▶ Fuata mto" : "▶ Follow the river"}</button>}
       </div>}
+      {stops && (!trip.asks
+        ? <button className="primary" onClick={() => begin(true)}>{sw ? "❓ Safiri na maswali" : "❓ Travel with questions"}</button>
+        : asking
+          ? (waiting || !journey) && <StopQuestion key={asking.id} stop={asking} locale={locale} count={sw ? `Swali la ${answered + 1} kati ya ${stops.length}` : `Question ${answered + 1} of ${stops.length}`}
+              onGo={() => { setWaiting(false); setAnswered(answered + 1); }} />
+          : (!journey || stage === "mouth") && <p role="status"><strong>{sw ? "Umefika mwisho wa maswali. Hongera!" : "You answered every question on the way. Well done!"}</strong> <button onClick={() => begin(true)}>{sw ? "Tena" : "Again"}</button></p>)}
       {data.plan.facts.map((fact, i) => <p key={i}>{t(fact, locale)}</p>)}
       {featureId && <Listen key={`${featureId}.${locale}`} src={voice(pack.id, lineId.place(featureId), locale)} locale={locale} onVoice={setVoiceOn} />}
       <p className="muted">{t(data.plan.exaggerationNote, locale)}</p>

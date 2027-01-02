@@ -69,6 +69,8 @@ The founder asked for "so detailed per county and everything one can learn from 
 - Figures: 2019 census, Volume I, table 2.4. Each size was checked against the population density printed beside it, and the totals against the table's.
 - **The sentences are drafts from general knowledge, not from a cited source.** A teacher must check every one.
 
+Later the same day: colours by number, comparing, clues and travel ([map-games](map-games.md)).
+
 ## 7. Definition of done
 
 Manual guide: [22-counties.md](../manual-tests/22-counties.md). Tests: `tests/features/content/region-atlas`,

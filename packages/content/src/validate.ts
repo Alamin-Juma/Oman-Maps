@@ -45,6 +45,16 @@ export function validatePack(input: unknown): ValidationResult {
   dupes("skills", pack.skills.map((s) => s.id));
   dupes("features", pack.features.map((f) => f.id));
   dupes("missions", pack.missions.map((m) => m.id));
+  for (const f of pack.features) {
+    if (!f.stops) continue;
+    const path = `features.${f.id}.stops`;
+    if (!f.path) err(path, "a place with stops needs a path");
+    dupes(path, f.stops.map((s) => s.id));
+    for (const s of f.stops) {
+      if (s.correct >= s.options.length) err(`${path}.${s.id}`, `no such answer: ${s.correct}`);
+      for (const l of ["en", "sw"] as const) if (new Set(s.options.map((o) => o[l])).size < s.options.length) err(`${path}.${s.id}`, "the same answer twice");
+    }
+  }
   const challenges = pack.challenges ?? [];
   dupes("challenges", challenges.map((c) => c.id));
   dupes(

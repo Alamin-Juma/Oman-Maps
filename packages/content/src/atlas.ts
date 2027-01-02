@@ -51,8 +51,10 @@ export const RegionAtlas = z.object({
     id: Id, label: LocalizedText, unit: z.object({ en: z.string(), sw: z.string() }),
     source: z.object({ name: z.string().min(1), url: z.string().startsWith("https://") }),
   })).max(6).optional(),
+  /** Numbers worked out from two figures, such as people for each square kilometre. */
+  ratios: z.array(z.object({ id: Id, label: LocalizedText, unit: z.object({ en: z.string(), sw: z.string() }), of: Id, per: Id })).max(3).optional(),
   /** What every region has words about, in this order. */
-  topics: z.array(z.object({ id: Id, title: LocalizedText, /** A small picture beside the title. */ icon: z.string().max(8).optional() })).max(10).optional(),
+  topics: z.array(z.object({ id: Id, title: LocalizedText, /** A small picture beside the title. */ icon: z.string().max(8).optional(), /** Its words are clues in "which region am I?". */ clue: z.boolean().optional() })).max(10).optional(),
   regions: z.array(AtlasRegion).min(1).max(200),
 });
 export type RegionAtlas = z.infer<typeof RegionAtlas>;
@@ -85,10 +87,31 @@ export function regionAt(shapes: RegionShapes, at: readonly [number, number]): s
   return null;
 }
 
+export interface ShownFigure { id: string; label: LocalizedText; unit: { en: string; sw: string } }
+/** Every number to show about a region: those copied from a source, then those worked out from them. */
+export const allFigures = (atlas: RegionAtlas): ShownFigure[] => [...(atlas.figures ?? []), ...(atlas.ratios ?? [])];
+
+export function figureValue(atlas: RegionAtlas, figureId: string, regionId: string): number {
+  const own = atlas.regions.find((r) => r.id === regionId)?.figures ?? {};
+  const ratio = atlas.ratios?.find((r) => r.id === figureId);
+  return ratio ? (own[ratio.of] ?? 0) / (own[ratio.per] ?? 1) : (own[figureId] ?? 0);
+}
+
 /** A region's place when the largest is first; equal figures share a place. */
 export function rankOf(atlas: RegionAtlas, figureId: string, regionId: string): number {
-  const own = atlas.regions.find((r) => r.id === regionId)?.figures?.[figureId] ?? 0;
-  return 1 + atlas.regions.filter((r) => (r.figures?.[figureId] ?? 0) > own).length;
+  const own = figureValue(atlas, figureId, regionId);
+  return 1 + atlas.regions.filter((r) => figureValue(atlas, figureId, r.id) > own).length;
+}
+
+const CLUES = 2;
+/** The words about a region that do not give away its name or its town, in any language. The last topics are the most telling, so they come first. */
+export function cluesOf(atlas: RegionAtlas, regionId: string): LocalizedText[] {
+  const region = atlas.regions.find((r) => r.id === regionId)!;
+  const names = [region.name, region.town.name].flatMap((n) => [n.en, n.sw]);
+  const telling = [...names, ...names.flatMap((n) => n.split(/[\s-]+/)).filter((w) => w.length >= 4)]; // with its capital: "river" is no name
+  const givesAway = (text: string) => telling.some((w) => ` ${text.replace(/[^\p{L}\p{N}'-]+/gu, " ")} `.includes(` ${w} `));
+  const topics = (atlas.topics ?? []).filter((t) => t.clue).reverse();
+  return [...topics.flatMap((t) => region.topics?.[t.id] ?? []), ...region.about].filter((w) => !givesAway(w.en) && !givesAway(w.sw));
 }
 
 export interface AtlasValidation {
@@ -113,11 +136,17 @@ export function validateAtlas(atlasInput: unknown, shapesInput: unknown): AtlasV
   }
   const ids = new Set<string>();
   const numbers = new Set<number>();
+  const figureIds = (atlas.figures ?? []).map((f) => f.id);
+  for (const { id, of, per } of atlas.ratios ?? []) {
+    if (allFigures(atlas).filter((f) => f.id === id).length > 1) err("ratios", `"${id}" is used twice`);
+    for (const needed of [of, per]) if (!figureIds.includes(needed)) err("ratios", `"${id}" needs the figure "${needed}", which the atlas does not list`);
+  }
   for (const r of atlas.regions) {
     if (ids.has(r.id)) err("regions", `duplicate id "${r.id}"`);
     if (numbers.has(r.number)) err("regions", `number ${r.number} is used twice`);
     ids.add(r.id);
     numbers.add(r.number);
+    if (atlas.topics?.some((t) => t.clue) && cluesOf(atlas, r.id).length < CLUES) err(`regions.${r.id}`, `"${r.id}" needs two clues that do not say its name or its town`);
     const lists = [
       { wanted: atlas.topics, has: r.topics, one: "words for" },
       { wanted: atlas.figures, has: r.figures, one: "figure" },

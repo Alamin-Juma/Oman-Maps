@@ -158,7 +158,7 @@ feature("a map of a country's regions", () => {
 
   scenario("the code knows no region by name", async ({ then }) => {
     const names = (json("kenya-counties.json") as RegionAtlas).regions.map((r) => r.id).filter((id) => id.length > 4);
-    const files = ["packages/content/src/atlas.ts", "packages/mission/src/find-it.ts", "apps/web/src/components/RegionAtlas.tsx", "apps/web/src/lib/atlas-selection.ts", "scripts/region-shapes.mjs"];
+    const files = ["packages/content/src/atlas.ts", "packages/mission/src/find-it.ts", "packages/mission/src/region-trip.ts", "apps/web/src/components/RegionAtlas.tsx", "apps/web/src/components/RegionPage.tsx", "apps/web/src/three/StopQuestion.tsx", "apps/web/src/lib/atlas-selection.ts", "scripts/region-shapes.mjs"];
     for (const f of files) {
       const path = new URL(`../../../${f}`, import.meta.url);
       await then(`${f} names none`, () => {

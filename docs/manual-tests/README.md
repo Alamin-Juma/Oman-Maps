@@ -35,7 +35,8 @@ earlier project these practices come from was found by someone clicking after a 
 | [20](20-fair-marking.md) | Does the app mark explanations as fairly as two teachers? | 5 |
 | [21](21-narration.md) | Listening to the lessons, and the script for the voice artists | 10 |
 | [22](22-counties.md) | The map of all 47 counties, a page about each, and the game "find it" | 12 |
-| [23](23-moving-rivers.md) | Rivers that move in 3D, with the sound of water | 5 |
+| [23](23-moving-rivers.md) | Rivers that move in 3D, with the sound of water, and questions on the way | 8 |
+| [24](24-map-games.md) | Colour the map, compare two counties, guess from clues, travel across the country | 12 |
 | [00](00-walkthrough.md) | The whole product in one go, before every release and demo | 20 |
 
 ## What to report

@@ -45,4 +45,4 @@ No schema, API or asset change, and nothing new to download.
 
 ## 7. Not built
 
-Stops with questions on the way, and a storyteller (Journey of the Tana, W13-W15). Frame rate on a cheap phone has not been measured.
+Stops with questions came the same day: [map-games](map-games.md). Not built: a storyteller (Journey of the Tana, W13-W15). Frame rate on a cheap phone has not been measured.

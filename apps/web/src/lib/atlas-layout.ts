@@ -89,3 +89,23 @@ export function drawRegions(shapes: RegionShapes, project: (at: Point) => Point)
     };
   });
 }
+
+export const SHADES = 5;
+/** Up to five shades with about as many regions in each; equal numbers share a shade. `ranges` is the key, lightest first. */
+export function fiveSteps(values: Readonly<Record<string, number>>): { stepOf: Record<string, number>; ranges: [number, number][] } {
+  const order = Object.entries(values).sort((a, b) => a[1] - b[1]);
+  const shades = Math.min(SHADES, new Set(Object.values(values)).size);
+  const stepOf: Record<string, number> = {};
+  const ranges: [number, number][] = [];
+  let share = -1;
+  order.forEach(([id, value], i) => {
+    const own = Math.floor((i * shades) / order.length);
+    if (i === 0 || (own !== share && value !== order[i - 1]![1])) {
+      share = own;
+      ranges.push([value, value]);
+    }
+    ranges.at(-1)![1] = value;
+    stepOf[id] = ranges.length - 1;
+  });
+  return { stepOf, ranges };
+}

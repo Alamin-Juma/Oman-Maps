@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import type { RegionShapes } from "@dunialab/content";
-import { centresOf, drawRegions, namesThatFit } from "../src/lib/atlas-layout.js";
+import { centresOf, drawRegions, fiveSteps, namesThatFit } from "../src/lib/atlas-layout.js";
 import { waterOf } from "../src/lib/river-lines.js";
 
 const real = JSON.parse(readFileSync(new URL("../../../packages/content/atlases/shapes/kenya-counties.json", import.meta.url), "utf8")) as RegionShapes;
@@ -20,6 +20,22 @@ describe("drawing a map of regions", () => {
   });
   it("draws every ring, closed", () => {
     for (const r of drawn) expect(r.d.match(/Z/g)).toHaveLength(real.regions[r.id]!.rings.length);
+  });
+});
+
+describe("colouring a map by a number", () => {
+  const values = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`r${i}`, i * i]));
+  const { stepOf, ranges } = fiveSteps(values);
+  it("a bigger number is never lighter, and each range holds its own numbers", () => {
+    for (let i = 1; i < 12; i++) expect(stepOf[`r${i}`]!).toBeGreaterThanOrEqual(stepOf[`r${i - 1}`]!);
+    for (const [id, v] of Object.entries(values)) {
+      const [from, to] = ranges[stepOf[id]!]!;
+      expect(v >= from && v <= to, id).toBe(true);
+    }
+  });
+  it("equal numbers get the same colour", () => {
+    const same = fiveSteps({ a: 1, b: 5, c: 5, d: 5, e: 5, f: 5, g: 9 });
+    expect(new Set(["b", "c", "d", "e", "f"].map((id) => same.stepOf[id])).size).toBe(1);
   });
 });
 

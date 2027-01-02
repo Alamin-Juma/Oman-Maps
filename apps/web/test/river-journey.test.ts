@@ -18,6 +18,12 @@ describe("journeyOf", () => {
     expect(j.at(0.5)).toMatchObject({ km: 50, heightKm: 0.5 });
     expect([j.at(-1).km, j.at(2).km]).toEqual([0, 100]);
   });
+  it("knows when the water reaches a place, also one beside the river or beyond its ends", () => {
+    const j = journeyOf(east, flat);
+    expect(j.at(j.progressTo([0.5, 0.1])).km).toBeCloseTo(50, 3);
+    expect(j.progressTo([-3, 0])).toBeCloseTo(0, 5);
+    expect(j.progressTo([9, 0])).toBe(1);
+  });
   it("survives two points at the same distance", () => {
     const j = journeyOf([[0, 0, 5, 0, 0], [0, 0, 5, 0, 0], [1, 0, 0, 100, 1]], flat);
     expect(Object.values(j.at(0)).every(Number.isFinite)).toBe(true);

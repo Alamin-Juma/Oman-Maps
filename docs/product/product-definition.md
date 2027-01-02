@@ -452,7 +452,7 @@ The next 30 days are about removing uncertainty cheaply before writing much code
 - **A generator** that makes each pack's terrain, rivers and lakes from open map data, with licences checked for commercial use.
 - **The Kenya Explorer 3D files:** Mount Kenya, Kilimanjaro, Mount Elgon, the Rift Valley, Lake Victoria, Lake Turkana, and the River Tana traced from the highlands to the Indian Ocean.
 - **The viewer** that opens them when a child taps a place.
-- **Moving rivers** (2 January 2027, founder's request): opening a river follows its water to the sea, with the sound of water, which anyone can switch off. The questions and the storyteller of the Journey of the Tana are not built.
+- **Moving rivers** (2 January 2027, founder's request): opening a river follows its water to the sea, with the sound of water, which anyone can switch off. It can also stop at four places to ask the child what comes next. The storyteller, and ending in the child's own explanation, are not built.
 
 The same generated terrain will feed the Unity tiers later. Details: `docs/briefs/3d-explorer.md`.
 
@@ -514,7 +514,7 @@ These combine the 3D map with what the product already has: the curriculum mappi
 | One phone teaches the class | The teacher's phone shares the lesson pack with the children's phones over Wi-Fi Direct or Bluetooth, with no internet | Phones and data costs (risk 3); schools without connectivity | Lesson content only. Moving learner progress between phones needs an updated impact assessment first |
 | Full teacher class view | Builds on the basic class mastery table that is already in the MVP: which skills the class has mastered, who needs help, what to reteach (one suggestion with a warm-up is already built), ready for the lesson | "Do teachers want it?" gate; school sales | Uses the existing learning events only; needs the school and class model decided first |
 | Parent weekly message | Already in the MVP. In the parent's language, with one activity to do together | "Will parents pay?" gate | No change |
-| Map of all counties (**built**, January 2027) | The child taps any of the 47 counties to learn about it, or plays "find it". Practice only: it is Grade 4 work, so it is never part of the Grade 5 skills or any report | Engagement; revision | What the child found stays on the phone. The child's own county is never asked |
+| Map of all counties (**built**, January 2027) | The child taps any of the 47 counties to learn about it, colours the map by people or land, compares two counties, or plays "find it", "clues" or "travel". Practice only: it is Grade 4 work, so it is never part of the Grade 5 skills or any report | Engagement; revision | What the child found stays on the phone. The child's own county is never asked |
 | Your county on the map | Lessons start from the child's own county, chosen by the parent or teacher from a list | Engagement; local relevance | No GPS: the county is chosen, not detected. Record it in the impact assessment |
 | Colour your own map | The child colours the printed map and the 3D appears in their colours | Novelty fades (risk 1); the printed object pulls children back | The camera image is processed on the phone and never leaves it |
 | Point your phone | Which way Mount Kenya is from where the child stands, and how far | Engagement | Needs the phone's location, which the data rules exclude today. Only if location stays on the phone, is never stored or sent, and after legal review |
