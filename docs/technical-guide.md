@@ -164,6 +164,11 @@ matches the pack's text today, so a changed sentence drops its old recording by 
 opening a mission fetches its recordings for later without a connection. `npm run narration` writes the voice artists' script and lists what is
 missing or unusable ([brief](briefs/narration.md)).
 
+**Map of regions** ([brief](briefs/region-atlas.md)): `packages/content/atlases/` holds one atlas per country (what a region is called, its
+number, town and facts) and `shapes/` the generated outlines. To add a country: write the atlas with the address and SHA-256 of an open
+boundary file, run `node scripts/region-shapes.mjs <atlas id>`, then `npm run validate:content`. The game "find it" (`packages/mission/src/find-it.ts`)
+is practice: it makes no learning event.
+
 ### Content packs (the extension point)
 A pack is a JSON file: country, grade, subject, strand, sub-strands, skills (with curriculum outcome and parent label),
 map features (coordinates, facts, narration keys), missions and tasks (choice, locate, explain), rubrics, hints,

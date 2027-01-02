@@ -3,6 +3,7 @@
  * answer checker looks for, in English and Kiswahili, with room to mark corrections. Pure: returns a printable HTML page.
  * `scripts/review-sheet.mjs` writes it to a file.
  */
+import type { RegionAtlas } from "./atlas.js";
 import { fingerprint } from "./fingerprint.js";
 import type { ChoiceTask, ContentPack, ExplainTask, Feature, LocalizedText, SentenceTask, Task } from "./schema.js";
 
@@ -10,7 +11,7 @@ import type { ChoiceTask, ContentPack, ExplainTask, Feature, LocalizedText, Sent
  * Identifies exactly what a teacher checked. Any change to the lessons changes it; recording the approval does
  * not. It detects accidental edits; it is not a security signature.
  */
-export function contentFingerprint(pack: ContentPack): string {
+export function contentFingerprint(pack: ContentPack | RegionAtlas): string {
   const { review: _review, ...content } = pack;
   return fingerprint(content);
 }
@@ -72,6 +73,24 @@ function taskBlock(task: Task, number: string, features: ReadonlyMap<string, Fea
 }
 
 /** @returns a complete HTML page, ready to print on A4. */
+const STYLE = `@page{size:A4;margin:14mm}
+body{font:11pt/1.45 "Segoe UI",system-ui,sans-serif;color:#1a1a1a;max-width:190mm;margin:0 auto;padding:8px}
+h1{font-size:20pt;margin:0 0 4px}h2{font-size:15pt;margin:28px 0 8px;border-bottom:2px solid #1f7a4d;padding-bottom:4px}h3{font-size:12pt;margin:12px 0 6px}
+h2,h3{break-after:avoid}h2.mission{break-before:page}small{font-weight:400;color:#555}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 8px}th,td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+thead th{background:#eef4ef}th:first-child{width:22%;font-weight:600;font-size:9.5pt}tr{break-inside:avoid}
+.right th,.right td{background:#e2f4e8;font-weight:600}
+.task{margin:0 0 14px}.verdict{margin:6px 0 0;display:flex;align-items:flex-end;gap:4px;break-before:avoid}.line{flex:1;border-bottom:1px solid #444;height:1.5em}
+.blank{border-bottom:1px solid #444;height:1.9em;margin:0}.ask{font-weight:600;margin-bottom:0}
+.note{background:#fff4d6;border:1px solid #d9b95b;padding:8px 12px}.sign{break-inside:avoid}.sign td{height:2.6em}
+`;
+
+const decision = (code: string) => `<h2 class="mission">Your decision</h2>
+<p>☐ Approved as it is &nbsp; ☐ Approved once my changes are made &nbsp; ☐ Not ready: please talk to me first</p>
+<p class="ask">Anything missing, or anything else we should know?</p><p class="blank"></p><p class="blank"></p><p class="blank"></p>
+<table class="sign"><tbody><tr><th>Name</th><td></td></tr><tr><th>Subject and grades taught</th><td></td></tr><tr><th>Date</th><td></td></tr><tr><th>Signature</th><td></td></tr></tbody></table>
+<p>This decision is for content code <strong>${code}</strong> only. If the lessons change, the code changes and the changed parts are checked again.</p>`;
+
 export function reviewSheetHtml(pack: ContentPack): string {
   const features = new Map(pack.features.map((f) => [f.id, f]));
   const approved = pack.review.status === "approved";
@@ -95,17 +114,7 @@ ${table(row("Likely mix-up", w.mixUp) + w.steps.map((x, i) => row(`Step ${i + 1}
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teacher review: ${esc(pack.title.en)}</title>
 <style>
-@page{size:A4;margin:14mm}
-body{font:11pt/1.45 "Segoe UI",system-ui,sans-serif;color:#1a1a1a;max-width:190mm;margin:0 auto;padding:8px}
-h1{font-size:20pt;margin:0 0 4px}h2{font-size:15pt;margin:28px 0 8px;border-bottom:2px solid #1f7a4d;padding-bottom:4px}h3{font-size:12pt;margin:12px 0 6px}
-h2,h3{break-after:avoid}h2.mission{break-before:page}small{font-weight:400;color:#555}
-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 8px}th,td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-thead th{background:#eef4ef}th:first-child{width:22%;font-weight:600;font-size:9.5pt}tr{break-inside:avoid}
-.right th,.right td{background:#e2f4e8;font-weight:600}
-.task{margin:0 0 14px}.verdict{margin:6px 0 0;display:flex;align-items:flex-end;gap:4px;break-before:avoid}.line{flex:1;border-bottom:1px solid #444;height:1.5em}
-.blank{border-bottom:1px solid #444;height:1.9em;margin:0}.ask{font-weight:600;margin-bottom:0}
-.note{background:#fff4d6;border:1px solid #d9b95b;padding:8px 12px}.sign{break-inside:avoid}.sign td{height:2.6em}
-</style></head><body>
+${STYLE}</style></head><body>
 <h1>${esc(pack.title.en)}: teacher review</h1>
 <p>Grade ${pack.grade} · ${esc(pack.subject)} · Strand ${esc(pack.strand.code)}: ${esc(pack.strand.title.en)} (<span lang="sw">${esc(pack.strand.title.sw)}</span>; <span lang="sw">${esc(pack.title.sw)}</span>)</p>
 <p>Version ${esc(pack.version)} · Content code <strong>${code}</strong></p>
@@ -122,11 +131,29 @@ ${approved ? "" : `<p class="note"><strong>These lessons are not yet approved fo
 ${missions}
 ${challenges ? `<h2 class="mission">To do at home</h2>${challenges}` : ""}
 ${warmUps ? `<h2 class="mission">Warm-ups for teachers</h2><p>Is this the mistake your pupils really make? Would you do this in class?</p>${warmUps}` : ""}
-<h2 class="mission">Your decision</h2>
-<p>☐ Approved as it is &nbsp; ☐ Approved once my changes are made &nbsp; ☐ Not ready: please talk to me first</p>
-<p class="ask">Anything missing, or anything else we should know?</p><p class="blank"></p><p class="blank"></p><p class="blank"></p>
-<table class="sign"><tbody><tr><th>Name</th><td></td></tr><tr><th>Subject and grades taught</th><td></td></tr><tr><th>Date</th><td></td></tr><tr><th>Signature</th><td></td></tr></tbody></table>
-<p>This decision is for content code <strong>${code}</strong> only. If the lessons change, the code changes and the changed parts are checked again.</p>
+${decision(code)}
+</body></html>
+`;
+}
+
+/** The same for a map of a country's regions: every word a child reads when a region is tapped. */
+export function atlasReviewHtml(atlas: RegionAtlas): string {
+  const { review } = atlas;
+  const code = contentFingerprint(atlas);
+  const regions = [...atlas.regions].sort((a, b) => a.number - b.number).map((r) => `<section class="task"><h3>${r.number}. ${esc(r.name.en)}</h3>
+${table(row("Name", r.name) + row(esc(atlas.townLabel.en), r.town.name) + r.about.map((x) => row("About", x)).join(""))}${verdict}</section>`).join("");
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher review: ${esc(atlas.title.en)}</title>
+<style>
+${STYLE}</style></head><body>
+<h1>${esc(atlas.title.en)}: teacher review</h1>
+<p>${atlas.regions.length} places to tap on the map · Version ${esc(atlas.version)} · Content code <strong>${code}</strong></p>
+${review.status === "approved" ? "" : `<p class="note"><strong>These words are not yet approved for children.</strong></p>`}
+${review.notes ? `<p><strong>Please look closely at:</strong> ${esc(review.notes)}</p>` : ""}
+<p>For each place, tick <strong>Good</strong>, or tick <strong>Change</strong> and write what it should say. Is each fact true today? Would your pupils understand it? Is the Kiswahili natural?</p>
+<h2>${esc(atlas.title.en)} <small lang="sw">${esc(atlas.title.sw)}</small></h2>${regions}
+${decision(code)}
 </body></html>
 `;
 }

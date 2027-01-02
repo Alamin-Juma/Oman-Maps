@@ -85,6 +85,7 @@ erDiagram
 | Child's real name, date of birth, photo | Not needed for learning; ODPC guidance asks for minimal data |
 | Location, device identifiers | Not needed; a parent's sign-in stores no device name or address either |
 | Camera frames | Map recognition happens on the device |
+| Regions a child found on the map | Kept on the phone only, per child, and removed with the child. Never the child's own region |
 | Voice recordings | Narration is pre-recorded; children never record |
 | Mastery status | **Derived** from `learning_events` every time (event sourcing), so it can never drift |
 | Explanation text | Not stored in the MVP. The AI-vs-teacher agreement study needs a separate, consented, time-limited dataset (see DPIA) |

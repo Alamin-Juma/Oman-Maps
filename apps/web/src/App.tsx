@@ -30,8 +30,10 @@ import { expiryApplies, SessionScope } from "./lib/session.js";
 import { resetTokenIn } from "./lib/account.js";
 import { ResetPassword } from "./components/ResetPassword.js";
 import { registerOfflineShell } from "./lib/offline.js";
+import ATLASES from "virtual:dunialab-atlases";
 
 const Viewer3D = lazy(() => import("./three/Viewer3D.js"));
+const RegionAtlas = lazy(() => import("./components/RegionAtlas.js"));
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ??
   // In development the page's own server passes API calls on, so a phone on the same Wi-Fi can sign in too.
@@ -51,6 +53,8 @@ export function App() {
   const [asking, setAsking] = useState<string | null>(null);
   const [selected, setSelected] = useState<Feature | null>(null);
   const [view3d, setView3d] = useState<{ featureId: string | null } | null>(null);
+  /** The map of the country's regions is open. */
+  const [regionsOpen, setRegionsOpen] = useState(false);
   const [device] = useState(device3d);
   /** The last answer on the map, while a mission is open. */
   const [moment, setMoment] = useState<MapMoment | null>(null);
@@ -190,11 +194,13 @@ export function App() {
   const signInScope = session.current;
   const events = queue.all(pack.id, activeProfileId);
   void version;
+  const atlas = ATLASES.find((a) => a.country === pack.country);
   // Spaced review (register P1): worked out from the answers every time, never stored as a flag.
   const today = childsToday();
   const due = reviewTasks(pack, events, today);
   const startPlaying = (next: Play) => {
     setView3d(null); // questions on the map need the 2D map
+    setRegionsOpen(false);
     setSelected(null);
     setMoment(null);
     setMastered([]);
@@ -286,14 +292,15 @@ export function App() {
         </div>
         <div className="row">
           {PACKS.length > 1 && (
-            <select aria-label={locale === "sw" ? "Kifurushi cha masomo" : "Lesson pack"} value={pack.id} onChange={(e) => { setPackId(e.target.value); setPlay(null); setMoment(null); setMastered([]); setSelected(null); setView3d(null); }}>
+            <select aria-label={locale === "sw" ? "Kifurushi cha masomo" : "Lesson pack"} value={pack.id} onChange={(e) => { setPackId(e.target.value); setPlay(null); setMoment(null); setMastered([]); setSelected(null); setView3d(null); setRegionsOpen(false); }}>
               {PACKS.map((p) => <option key={p.id} value={p.id}>{t(p.title, locale)} · Grade {p.grade}</option>)}
             </select>
           )}
           <button className="chip" onClick={() => setLocale(locale === "en" ? "sw" : "en")} aria-label="language">
             {locale === "en" ? "Kiswahili" : "English"}
           </button>
-          {supports3d(device) && !play && <button className="chip" onClick={() => setView3d({ featureId: null })}>3D</button>}
+          {supports3d(device) && !play && <button className="chip" onClick={() => { setRegionsOpen(false); setView3d({ featureId: null }); }}>3D</button>}
+          {atlas && !play && <button className={regionsOpen ? "chip on" : "chip"} aria-pressed={regionsOpen} onClick={() => { setView3d(null); setSelected(null); setRegionsOpen(!regionsOpen); }}>{t(atlas.title, locale)}</button>}
           <button
             className={cameraCheck ? "chip on" : "chip"}
             onClick={() => setCameraCheck((v) => !v)}
@@ -326,7 +333,11 @@ export function App() {
 
       <main className="layout">
         <div className="map-wrap">
-          {view3d ? <ThreeBoundary key={`${pack.id}:${view3d.featureId ?? "all"}`} locale={locale} onClose={() => setView3d(null)}>
+          {regionsOpen && atlas ? <ThreeBoundary key={atlas.country} locale={locale} message={locale === "sw" ? "Ramani hii haikufunguka. Jaribu tena ukiwa na mtandao." : "This map did not open. Try again when you have a connection."} onClose={() => setRegionsOpen(false)}>
+            <Suspense fallback={<section className="panel"><p role="status">{locale === "sw" ? "Inafungua ramani..." : "Opening the map..."}</p></section>}>
+              <RegionAtlas key={activeProfileId} load={atlas.load} locale={locale} learnerId={activeProfileId} storage={storage} onClose={() => setRegionsOpen(false)} />
+            </Suspense>
+          </ThreeBoundary> : view3d ? <ThreeBoundary key={`${pack.id}:${view3d.featureId ?? "all"}`} locale={locale} onClose={() => setView3d(null)}>
             <Suspense fallback={<section className="panel"><p role="status">{locale === "sw" ? "Inapakia 3D..." : "Loading 3D..."}</p>
               <button onClick={() => setView3d(null)}>{locale === "sw" ? "Rudi kwenye ramani" : "Back to map"}</button></section>}>
               <Viewer3D pack={pack} featureId={view3d.featureId} locale={locale} onClose={() => setView3d(null)}

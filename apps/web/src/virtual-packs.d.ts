@@ -19,3 +19,10 @@ declare module "virtual:dunialab-river-lines" {
   const lines: Record<string, import("./lib/river-lines.js").RiverLines>;
   export default lines;
 }
+
+/** Maps of a country's regions that this build offers; the words and outlines are fetched by `load` (vite.config.ts). */
+declare module "virtual:dunialab-atlases" {
+  import type { LocalizedText, RegionAtlas, RegionShapes } from "@dunialab/content";
+  const atlases: { country: string; title: LocalizedText; load(): Promise<{ atlas: RegionAtlas; shapes: RegionShapes; water: { lakes: [number, number][][]; rivers: [number, number][][] } }> }[];
+  export default atlases;
+}

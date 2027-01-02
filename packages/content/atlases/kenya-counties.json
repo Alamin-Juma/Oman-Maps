@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "id": "kenya-counties",
+  "version": "0.1.0",
+  "country": "KE",
+  "title": { "en": "Counties", "sw": "Kaunti" },
+  "unit": { "en": "county", "sw": "kaunti" },
+  "townLabel": { "en": "County town", "sw": "Mji mkuu wa kaunti" },
+  "review": {
+    "status": "draft",
+    "reviewedBy": null,
+    "notes": "Every fact and both languages need a teacher. County towns to check: Laikipia (Rumuruti or Nanyuki), Kirinyaga (Kerugoya or Kutus), Taita Taveta (Mwatate or Wundanyi), Vihiga (Mbale). Check how the northern border is drawn (the Ilemi area)."
+  },
+  "source": {
+    "name": "geoBoundaries gbOpen KEN ADM1, from RCMRD",
+    "licence": "Public Domain",
+    "url": "https://www.geoboundaries.org/data/snapshots/64c2d8ecd0fe8481558ab931dbeeb8a5f74353ee79406e3b10576d22fb4e03ed/gbOpen/KEN/ADM1/geoBoundaries-KEN-ADM1.geojson",
+    "sha256": "6ec0c78cadfb36002a4eb2e11fe7f10a29e1a5a17d5cb5528ec91dfaaf2173d4",
+    "nameProperty": "shapeName"
+  },
+  "regions": [
+    {
+      "id": "mombasa",
+      "number": 1,
+      "name": { "en": "Mombasa", "sw": "Mombasa" },
+      "town": {
+        "name": { "en": "Mombasa", "sw": "Mombasa" },
+        "at": [39.668, -4.055]
+      },
+      "about": [
+        { "en": "Mombasa is Kenya's biggest port. Its old centre is an island in the Indian Ocean.", "sw": "Mombasa ndiyo bandari kubwa zaidi ya Kenya. Mji wake wa kale uko kwenye kisiwa katika Bahari ya Hindi." }
+      ]
+    },
+    {
+      "id": "kwale",
+      "number": 2,
+      "name": { "en": "Kwale", "sw": "Kwale" },
+      "town": {
+        "name": { "en": "Kwale", "sw": "Kwale" },
+        "at": [39.46, -4.174]
+      },
+      "about": [
+        { "en": "Kwale is on the south coast. It has the green Shimba Hills and long sandy beaches.", "sw": "Kwale iko pwani ya kusini. Ina Milima ya Shimba yenye kijani kibichi na fukwe ndefu za mchanga." }
+      ]
+    },
+    {
+      "id": "kilifi",
+      "number": 3,
+      "name": { "en": "Kilifi", "sw": "Kilifi" },
+      "town": {
+        "name": { "en": "Kilifi", "sw": "Kilifi" },
+        "at": [39.845, -3.622]
+      },
+      "about": [
+        { "en": "At Gedi, in Kilifi, you can walk through the ruins of an old Swahili town near the sea.", "sw": "Huko Gedi, Kilifi, unaweza kutembea kwenye magofu ya mji wa kale wa Waswahili karibu na bahari." }
+      ]
+    },
+    {
+      "id": "tana-river",
+      "number": 4,
+      "name": { "en": "Tana River", "sw": "Tana River" },
+      "town": {
+        "name": { "en": "Hola", "sw": "Hola" },
+        "at": [40.03, -1.5]
+      },
+      "about": [
+        { "en": "This county is named after the River Tana, Kenya's longest river, which flows through it to the sea.", "sw": "Kaunti hii imepewa jina la Mto Tana, mto mrefu zaidi nchini Kenya, unaopita hapa kuelekea baharini." }
+      ]
+    },
+    {
+      "id": "lamu",
+      "number": 5,
+      "name": { "en": "Lamu", "sw": "Lamu" },
+      "town": {
+        "name": { "en": "Lamu", "sw": "Lamu" },
+        "at": [40.902, -2.269]
+      },
+      "about": [
+        { "en": "Lamu has many islands. Lamu Old Town is one of the oldest Swahili towns where people still live.", "sw": "Lamu ina visiwa vingi. Mji wa Kale wa Lamu ni mmoja wa miji ya kale zaidi ya Waswahili ambako watu bado wanaishi." }
+      ]
+    },
+    {
+      "id": "taita-taveta",
+      "number": 6,
+      "name": { "en": "Taita Taveta", "sw": "Taita Taveta" },
+      "town": {
+        "name": { "en": "Mwatate", "sw": "Mwatate" },
+        "at": [38.378, -3.505]
+      },
+      "about": [
+        { "en": "The cool Taita Hills rise above hot, dry plains. Much of the county is in Tsavo, where elephants live.", "sw": "Milima ya Taita yenye baridi imeinuka juu ya nyanda zenye joto na ukavu. Sehemu kubwa ya kaunti iko Tsavo, wanakoishi ndovu." }
+      ]
+    },
+    {
+      "id": "garissa",
+      "number": 7,
+      "name": { "en": "Garissa", "sw": "Garissa" },
+      "town": {
+        "name": { "en": "Garissa", "sw": "Garissa" },
+        "at": [39.658, -0.457]
+      },
+      "about": [
+        { "en": "Garissa is hot, dry and mostly flat. The River Tana flows along its western side.", "sw": "Garissa ina joto, ni kavu na sehemu kubwa ni tambarare. Mto Tana unapita upande wake wa magharibi." }
+      ]
+    },
+    {
+      "id": "wajir",
+      "number": 8,
+      "name": { "en": "Wajir", "sw": "Wajir" },
+      "town": {
+        "name": { "en": "Wajir", "sw": "Wajir" },
+        "at": [40.057, 1.747]
+      },
+      "about": [
+        { "en": "Wajir is flat and dry. People get water from wells and keep camels, cattle and goats.", "sw": "Wajir ni tambarare na kavu. Watu hupata maji kutoka visimani na hufuga ngamia, ng'ombe na mbuzi." }
+      ]
+    },
+    {
+      "id": "mandera",
+      "number": 9,
+      "name": { "en": "Mandera", "sw": "Mandera" },
+      "town": {
+        "name": { "en": "Mandera", "sw": "Mandera" },
+        "at": [41.853, 3.932]
+      },
+      "about": [
+        { "en": "Mandera is the north-east corner of Kenya, where it meets Ethiopia and Somalia.", "sw": "Mandera ni pembe ya kaskazini-mashariki ya Kenya, inapokutana na Ethiopia na Somalia." }
+      ]
+    },
+    {
+      "id": "marsabit",
+      "number": 10,
+      "name": { "en": "Marsabit", "sw": "Marsabit" },
+      "town": {
+        "name": { "en": "Marsabit", "sw": "Marsabit" },
+        "at": [37.99, 2.335]
+      },
+      "about": [
+        { "en": "Mount Marsabit is a green, forested mountain in the middle of dry land. The Chalbi Desert is here too.", "sw": "Mlima Marsabit ni mlima wenye msitu wa kijani katikati ya nchi kavu. Jangwa la Chalbi pia liko hapa." }
+      ]
+    },
+    {
+      "id": "isiolo",
+      "number": 11,
+      "name": { "en": "Isiolo", "sw": "Isiolo" },
+      "town": {
+        "name": { "en": "Isiolo", "sw": "Isiolo" },
+        "at": [37.583, 0.354]
+      },
+      "about": [
+        { "en": "The River Ewaso Ng'iro crosses this dry county. Elephants and zebras come to it to drink.", "sw": "Mto Ewaso Ng'iro unapita katika kaunti hii kavu. Ndovu na pundamilia huja hapo kunywa maji." }
+      ]
+    },
+    {
+      "id": "meru",
+      "number": 12,
+      "name": { "en": "Meru", "sw": "Meru" },
+      "town": {
+        "name": { "en": "Meru", "sw": "Meru" },
+        "at": [37.65, 0.047]
+      },
+      "about": [
+        { "en": "Meru is on the north-eastern side of Mount Kenya. Farmers grow tea, coffee and bananas.", "sw": "Meru iko upande wa kaskazini-mashariki wa Mlima Kenya. Wakulima hulima chai, kahawa na ndizi." }
+      ]
+    },
+    {
+      "id": "tharaka-nithi",
+      "number": 13,
+      "name": { "en": "Tharaka-Nithi", "sw": "Tharaka-Nithi" },
+      "sourceName": "Tharaka",
+      "town": {
+        "name": { "en": "Kathwana", "sw": "Kathwana" },
+        "at": [37.867, -0.317]
+      },
+      "about": [
+        { "en": "The land falls from the high, cool slopes of Mount Kenya to hot, dry lowlands near the River Tana.", "sw": "Ardhi hushuka kutoka miteremko ya juu yenye baridi ya Mlima Kenya hadi nyanda za chini zenye joto karibu na Mto Tana." }
+      ]
+    },
+    {
+      "id": "embu",
+      "number": 14,
+      "name": { "en": "Embu", "sw": "Embu" },
+      "town": {
+        "name": { "en": "Embu", "sw": "Embu" },
+        "at": [37.457, -0.533]
+      },
+      "about": [
+        { "en": "Embu reaches from Mount Kenya down to the River Tana, where dams are used to make electricity.", "sw": "Embu inaanzia Mlima Kenya hadi Mto Tana, ambako mabwawa hutumiwa kuzalisha umeme." }
+      ]
+    },
+    {
+      "id": "kitui",
+      "number": 15,
+      "name": { "en": "Kitui", "sw": "Kitui" },
+      "town": {
+        "name": { "en": "Kitui", "sw": "Kitui" },
+        "at": [38.011, -1.367]
+      },
+      "about": [
+        { "en": "Kitui is hot and dry for much of the year. Many farmers grow green grams, which need little water.", "sw": "Kitui ina joto na ukavu kwa sehemu kubwa ya mwaka. Wakulima wengi hulima ndengu, zinazohitaji maji kidogo." }
+      ]
+    },
+    {
+      "id": "machakos",
+      "number": 16,
+      "name": { "en": "Machakos", "sw": "Machakos" },
+      "town": {
+        "name": { "en": "Machakos", "sw": "Machakos" },
+        "at": [37.263, -1.518]
+      },
+      "about": [
+        { "en": "Machakos is hilly. Farmers cut steps, called terraces, into the hillsides so the rain does not wash the soil away.", "sw": "Machakos ina vilima. Wakulima huchimba matuta kwenye miteremko ili mvua isibebe udongo." }
+      ]
+    },
+    {
+      "id": "makueni",
+      "number": 17,
+      "name": { "en": "Makueni", "sw": "Makueni" },
+      "town": {
+        "name": { "en": "Wote", "sw": "Wote" },
+        "at": [37.633, -1.783]
+      },
+      "about": [
+        { "en": "Makueni is known for its sweet mangoes. The Chyulu Hills, made by volcanoes, are in the south.", "sw": "Makueni inajulikana kwa maembe yake matamu. Milima ya Chyulu, iliyotokana na volkano, iko kusini." }
+      ]
+    },
+    {
+      "id": "nyandarua",
+      "number": 18,
+      "name": { "en": "Nyandarua", "sw": "Nyandarua" },
+      "town": {
+        "name": { "en": "Ol Kalou", "sw": "Ol Kalou" },
+        "at": [36.378, -0.273]
+      },
+      "about": [
+        { "en": "Nyandarua is high, cool land beside the Aberdare Range. Farmers grow many potatoes here.", "sw": "Nyandarua ni nchi ya juu yenye baridi kando ya Safu za Aberdare. Wakulima hulima viazi vingi hapa." }
+      ]
+    },
+    {
+      "id": "nyeri",
+      "number": 19,
+      "name": { "en": "Nyeri", "sw": "Nyeri" },
+      "town": {
+        "name": { "en": "Nyeri", "sw": "Nyeri" },
+        "at": [36.95, -0.42]
+      },
+      "about": [
+        { "en": "Nyeri lies between two high places: Mount Kenya and the Aberdare Range.", "sw": "Nyeri iko kati ya sehemu mbili za juu: Mlima Kenya na Safu za Aberdare." }
+      ]
+    },
+    {
+      "id": "kirinyaga",
+      "number": 20,
+      "name": { "en": "Kirinyaga", "sw": "Kirinyaga" },
+      "town": {
+        "name": { "en": "Kerugoya", "sw": "Kerugoya" },
+        "at": [37.28, -0.5]
+      },
+      "about": [
+        { "en": "Kirinyaga is on the southern side of Mount Kenya. At Mwea, farmers flood their fields to grow rice.", "sw": "Kirinyaga iko upande wa kusini wa Mlima Kenya. Huko Mwea, wakulima hujaza mashamba maji ili kulima mpunga." }
+      ]
+    },
+    {
+      "id": "muranga",
+      "number": 21,
+      "name": { "en": "Murang'a", "sw": "Murang'a" },
+      "town": {
+        "name": { "en": "Murang'a", "sw": "Murang'a" },
+        "at": [37.153, -0.721]
+      },
+      "about": [
+        { "en": "Many rivers run down from the Aberdare Range. Tea and coffee grow on the ridges between them.", "sw": "Mito mingi hutiririka kutoka Safu za Aberdare. Chai na kahawa hukua kwenye matuta yaliyo kati ya mito hiyo." }
+      ]
+    },
+    {
+      "id": "kiambu",
+      "number": 22,
+      "name": { "en": "Kiambu", "sw": "Kiambu" },
+      "town": {
+        "name": { "en": "Kiambu", "sw": "Kiambu" },
+        "at": [36.83, -1.171]
+      },
+      "about": [
+        { "en": "Kiambu is next to Nairobi. Tea and coffee grow well in its cool, high land.", "sw": "Kiambu iko karibu na Nairobi. Chai na kahawa hustawi katika nchi yake ya juu yenye baridi." }
+      ]
+    },
+    {
+      "id": "turkana",
+      "number": 23,
+      "name": { "en": "Turkana", "sw": "Turkana" },
+      "town": {
+        "name": { "en": "Lodwar", "sw": "Lodwar" },
+        "at": [35.597, 3.119]
+      },
+      "about": [
+        { "en": "Lake Turkana, the biggest desert lake in the world, is on its eastern side.", "sw": "Ziwa Turkana, ziwa kubwa zaidi duniani lililo jangwani, liko upande wake wa mashariki." }
+      ]
+    },
+    {
+      "id": "west-pokot",
+      "number": 24,
+      "name": { "en": "West Pokot", "sw": "Pokot Magharibi" },
+      "town": {
+        "name": { "en": "Kapenguria", "sw": "Kapenguria" },
+        "at": [35.119, 1.239]
+      },
+      "about": [
+        { "en": "West Pokot has high mountains and deep valleys. The Turkwel Dam makes electricity from river water.", "sw": "Pokot Magharibi ina milima mirefu na mabonde ya kina. Bwawa la Turkwel huzalisha umeme kwa maji ya mto." }
+      ]
+    },
+    {
+      "id": "samburu",
+      "number": 25,
+      "name": { "en": "Samburu", "sw": "Samburu" },
+      "town": {
+        "name": { "en": "Maralal", "sw": "Maralal" },
+        "at": [36.7, 1.097]
+      },
+      "about": [
+        { "en": "Most of Samburu is dry. Many families keep cattle, goats and camels and move to find grass and water.", "sw": "Sehemu kubwa ya Samburu ni kavu. Familia nyingi hufuga ng'ombe, mbuzi na ngamia, na huhama kutafuta nyasi na maji." }
+      ]
+    },
+    {
+      "id": "trans-nzoia",
+      "number": 26,
+      "name": { "en": "Trans Nzoia", "sw": "Trans Nzoia" },
+      "town": {
+        "name": { "en": "Kitale", "sw": "Kitale" },
+        "at": [35.003, 1.016]
+      },
+      "about": [
+        { "en": "Trans Nzoia is beside Mount Elgon. So much maize grows here that people call it a food basket.", "sw": "Trans Nzoia iko kando ya Mlima Elgon. Mahindi mengi hulimwa hapa hivi kwamba watu huiita ghala la chakula." }
+      ]
+    },
+    {
+      "id": "uasin-gishu",
+      "number": 27,
+      "name": { "en": "Uasin Gishu", "sw": "Uasin Gishu" },
+      "town": {
+        "name": { "en": "Eldoret", "sw": "Eldoret" },
+        "at": [35.27, 0.514]
+      },
+      "about": [
+        { "en": "Uasin Gishu is a high, flat plateau where farmers grow maize and wheat.", "sw": "Uasin Gishu ni uwanda wa juu ulio tambarare ambako wakulima hulima mahindi na ngano." }
+      ]
+    },
+    {
+      "id": "elgeyo-marakwet",
+      "number": 28,
+      "name": { "en": "Elgeyo-Marakwet", "sw": "Elgeyo-Marakwet" },
+      "town": {
+        "name": { "en": "Iten", "sw": "Iten" },
+        "at": [35.508, 0.673]
+      },
+      "about": [
+        { "en": "From the top of a steep cliff at Iten you look down into the Kerio Valley. Many champion runners train here.", "sw": "Kutoka juu ya mwinuko mkali huko Iten unaona Bonde la Kerio chini. Wakimbiaji wengi mabingwa hufanya mazoezi hapa." }
+      ]
+    },
+    {
+      "id": "nandi",
+      "number": 29,
+      "name": { "en": "Nandi", "sw": "Nandi" },
+      "town": {
+        "name": { "en": "Kapsabet", "sw": "Kapsabet" },
+        "at": [35.105, 0.204]
+      },
+      "about": [
+        { "en": "The Nandi Hills are green with tea. Many of Kenya's great runners were born here.", "sw": "Milima ya Nandi ni ya kijani kwa sababu ya chai. Wakimbiaji wengi mashuhuri wa Kenya walizaliwa hapa." }
+      ]
+    },
+    {
+      "id": "baringo",
+      "number": 30,
+      "name": { "en": "Baringo", "sw": "Baringo" },
+      "town": {
+        "name": { "en": "Kabarnet", "sw": "Kabarnet" },
+        "at": [35.743, 0.492]
+      },
+      "about": [
+        { "en": "Lake Baringo and Lake Bogoria are here, in the Rift Valley. Hot springs steam beside Lake Bogoria.", "sw": "Ziwa Baringo na Ziwa Bogoria ziko hapa, katika Bonde la Ufa. Chemchemi za maji moto hutoa mvuke kando ya Ziwa Bogoria." }
+      ]
+    },
+    {
+      "id": "laikipia",
+      "number": 31,
+      "name": { "en": "Laikipia", "sw": "Laikipia" },
+      "town": {
+        "name": { "en": "Rumuruti", "sw": "Rumuruti" },
+        "at": [36.538, 0.27]
+      },
+      "about": [
+        { "en": "Laikipia is a wide, high plain of grass beside Mount Kenya. Rhinos and elephants live here.", "sw": "Laikipia ni uwanda mpana wa juu wenye nyasi kando ya Mlima Kenya. Vifaru na ndovu huishi hapa." }
+      ]
+    },
+    {
+      "id": "nakuru",
+      "number": 32,
+      "name": { "en": "Nakuru", "sw": "Nakuru" },
+      "town": {
+        "name": { "en": "Nakuru", "sw": "Nakuru" },
+        "at": [36.07, -0.29]
+      },
+      "about": [
+        { "en": "Nakuru is in the Rift Valley. It has Lake Nakuru, Lake Naivasha and Menengai, a huge volcanic crater.", "sw": "Nakuru iko katika Bonde la Ufa. Ina Ziwa Nakuru, Ziwa Naivasha na Menengai, kreta kubwa ya volkano." }
+      ]
+    },
+    {
+      "id": "narok",
+      "number": 33,
+      "name": { "en": "Narok", "sw": "Narok" },
+      "town": {
+        "name": { "en": "Narok", "sw": "Narok" },
+        "at": [35.871, -1.085]
+      },
+      "about": [
+        { "en": "The Maasai Mara is here. Every year, great herds of wildebeest cross the River Mara.", "sw": "Maasai Mara iko hapa. Kila mwaka, makundi makubwa ya nyumbu huvuka Mto Mara." }
+      ]
+    },
+    {
+      "id": "kajiado",
+      "number": 34,
+      "name": { "en": "Kajiado", "sw": "Kajiado" },
+      "town": {
+        "name": { "en": "Kajiado", "sw": "Kajiado" },
+        "at": [36.783, -1.85]
+      },
+      "about": [
+        { "en": "Elephants walk in Amboseli, with Mount Kilimanjaro behind them in Tanzania. Lake Magadi is full of salt.", "sw": "Ndovu hutembea Amboseli, na nyuma yao ni Mlima Kilimanjaro ulio Tanzania. Ziwa Magadi limejaa chumvi." }
+      ]
+    },
+    {
+      "id": "kericho",
+      "number": 35,
+      "name": { "en": "Kericho", "sw": "Kericho" },
+      "town": {
+        "name": { "en": "Kericho", "sw": "Kericho" },
+        "at": [35.284, -0.369]
+      },
+      "about": [
+        { "en": "Rain falls in most months, so tea grows very well. Kericho has some of Kenya's biggest tea farms.", "sw": "Mvua hunyesha karibu kila mwezi, hivyo chai hustawi sana. Kericho ina baadhi ya mashamba makubwa zaidi ya chai Kenya." }
+      ]
+    },
+    {
+      "id": "bomet",
+      "number": 36,
+      "name": { "en": "Bomet", "sw": "Bomet" },
+      "town": {
+        "name": { "en": "Bomet", "sw": "Bomet" },
+        "at": [35.341, -0.782]
+      },
+      "about": [
+        { "en": "Tea grows in Bomet's cool, high land. Streams from its forests feed the River Mara.", "sw": "Chai hukua katika nchi ya juu yenye baridi ya Bomet. Vijito kutoka misitu yake huingia Mto Mara." }
+      ]
+    },
+    {
+      "id": "kakamega",
+      "number": 37,
+      "name": { "en": "Kakamega", "sw": "Kakamega" },
+      "town": {
+        "name": { "en": "Kakamega", "sw": "Kakamega" },
+        "at": [34.752, 0.284]
+      },
+      "about": [
+        { "en": "Kakamega Forest is a tropical rainforest full of monkeys, birds and butterflies.", "sw": "Msitu wa Kakamega ni msitu wa mvua wa kitropiki wenye nyani, ndege na vipepeo wengi." }
+      ]
+    },
+    {
+      "id": "vihiga",
+      "number": 38,
+      "name": { "en": "Vihiga", "sw": "Vihiga" },
+      "town": {
+        "name": { "en": "Mbale", "sw": "Mbale" },
+        "at": [34.72, 0.082]
+      },
+      "about": [
+        { "en": "Vihiga is one of Kenya's smallest counties. It is hilly and green, with many farms close together.", "sw": "Vihiga ni mojawapo ya kaunti ndogo zaidi Kenya. Ina vilima na kijani kibichi, na mashamba mengi yaliyo karibu." }
+      ]
+    },
+    {
+      "id": "bungoma",
+      "number": 39,
+      "name": { "en": "Bungoma", "sw": "Bungoma" },
+      "town": {
+        "name": { "en": "Bungoma", "sw": "Bungoma" },
+        "at": [34.56, 0.564]
+      },
+      "about": [
+        { "en": "Bungoma reaches up Mount Elgon. Farmers grow maize and sugar cane on the lower land.", "sw": "Bungoma inafika kwenye Mlima Elgon. Wakulima hulima mahindi na miwa katika sehemu za chini." }
+      ]
+    },
+    {
+      "id": "busia",
+      "number": 40,
+      "name": { "en": "Busia", "sw": "Busia" },
+      "town": {
+        "name": { "en": "Busia", "sw": "Busia" },
+        "at": [34.113, 0.461]
+      },
+      "about": [
+        { "en": "Busia is on the border with Uganda. Many lorries cross here with goods. In the south it touches Lake Victoria.", "sw": "Busia iko mpakani na Uganda. Malori mengi huvuka hapa na bidhaa. Upande wa kusini inafika Ziwa Viktoria." }
+      ]
+    },
+    {
+      "id": "siaya",
+      "number": 41,
+      "name": { "en": "Siaya", "sw": "Siaya" },
+      "town": {
+        "name": { "en": "Siaya", "sw": "Siaya" },
+        "at": [34.288, 0.061]
+      },
+      "about": [
+        { "en": "Siaya is beside Lake Victoria. The River Yala makes a big swamp here before it reaches the lake.", "sw": "Siaya iko kando ya Ziwa Viktoria. Mto Yala hufanya kinamasi kikubwa hapa kabla ya kufika ziwani." }
+      ]
+    },
+    {
+      "id": "kisumu",
+      "number": 42,
+      "name": { "en": "Kisumu", "sw": "Kisumu" },
+      "town": {
+        "name": { "en": "Kisumu", "sw": "Kisumu" },
+        "at": [34.762, -0.092]
+      },
+      "about": [
+        { "en": "Kisumu is Kenya's biggest port on Lake Victoria. Boats carry people, fish and goods.", "sw": "Kisumu ndiyo bandari kubwa zaidi ya Kenya kwenye Ziwa Viktoria. Boti hubeba watu, samaki na bidhaa." }
+      ]
+    },
+    {
+      "id": "homa-bay",
+      "number": 43,
+      "name": { "en": "Homa Bay", "sw": "Homa Bay" },
+      "town": {
+        "name": { "en": "Homa Bay", "sw": "Homa Bay" },
+        "at": [34.457, -0.532]
+      },
+      "about": [
+        { "en": "Homa Bay has a long shore on Lake Victoria, and islands such as Rusinga and Mfangano.", "sw": "Homa Bay ina ufuo mrefu wa Ziwa Viktoria, na visiwa kama Rusinga na Mfangano." }
+      ]
+    },
+    {
+      "id": "migori",
+      "number": 44,
+      "name": { "en": "Migori", "sw": "Migori" },
+      "town": {
+        "name": { "en": "Migori", "sw": "Migori" },
+        "at": [34.473, -1.063]
+      },
+      "about": [
+        { "en": "Migori is in the south-west corner of Kenya, between Lake Victoria and Tanzania.", "sw": "Migori iko pembe ya kusini-magharibi ya Kenya, kati ya Ziwa Viktoria na Tanzania." }
+      ]
+    },
+    {
+      "id": "kisii",
+      "number": 45,
+      "name": { "en": "Kisii", "sw": "Kisii" },
+      "town": {
+        "name": { "en": "Kisii", "sw": "Kisii" },
+        "at": [34.767, -0.677]
+      },
+      "about": [
+        { "en": "Kisii has green hills where bananas and tea grow. Artists here carve soft soapstone.", "sw": "Kisii ina vilima vya kijani ambako ndizi na chai hukua. Wasanii wa hapa huchonga mawe laini ya sabuni." }
+      ]
+    },
+    {
+      "id": "nyamira",
+      "number": 46,
+      "name": { "en": "Nyamira", "sw": "Nyamira" },
+      "town": {
+        "name": { "en": "Nyamira", "sw": "Nyamira" },
+        "at": [34.935, -0.563]
+      },
+      "about": [
+        { "en": "Nyamira is a small, cool county of green hills. Rain falls in most months, and tea and bananas grow well.", "sw": "Nyamira ni kaunti ndogo yenye baridi na vilima vya kijani. Mvua hunyesha karibu kila mwezi, na chai na ndizi hustawi." }
+      ]
+    },
+    {
+      "id": "nairobi",
+      "number": 47,
+      "name": { "en": "Nairobi", "sw": "Nairobi" },
+      "town": {
+        "name": { "en": "Nairobi", "sw": "Nairobi" },
+        "at": [36.82, -1.286]
+      },
+      "about": [
+        { "en": "Nairobi is the capital city of Kenya. It has a national park where lions live close to the city.", "sw": "Nairobi ndiyo mji mkuu wa Kenya. Ina mbuga ya taifa ambako simba huishi karibu na jiji." }
+      ]
+    }
+  ]
+}

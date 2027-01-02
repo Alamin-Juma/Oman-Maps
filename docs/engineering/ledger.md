@@ -84,6 +84,20 @@ positive controls added to existing scenarios.
 
 ## 2. Entries
 
+### 2027-01-02 · A map of all 47 counties
+- **What and why:** the founder asked for all counties, tap and learn. A region atlas is a content drop: words by hand, outlines generated from an
+  open boundary file (geoBoundaries, public domain). Tap to learn, zoom and drag, and "find it", where a wrong tap answers with a compass direction
+  ([brief](../briefs/region-atlas.md)).
+- **Proven by:** feature `content/region-atlas`, `mission/find-it` (seen failing first) · unit `map-zoom`, `region-record`, `atlas-layout` · E2E `web/region-atlas` ·
+  sabotage check: yes, seven guards broken, each caught
+- **Files:** `packages/content/src/atlas.ts`, `packages/content/atlases/`, `packages/mission/src/find-it.ts`, `scripts/region-shapes.mjs`,
+  `apps/web/src/components/RegionAtlas.tsx`, `apps/web/src/lib/{map-zoom,atlas-layout,atlas-selection,bookmarks,river-lines}.ts`, `apps/web/vite.config.ts`
+- **Found by the tests:** a town placed in the sea (Kilifi); "not saved" was not shown, because the app's storage answers `false` instead of failing
+- **Findings closed:** none
+- **Tests changed after a failure:** none
+- **Docs updated:** technical guide, architecture, data model, CLAUDE.md, weekly plan, product definition, manual guide 22
+- **Commit:** this one
+
 ### 2027-01-02 · Listening to the lessons
 - **What and why:** a Listen button reads questions, hints, answers, introductions and places aloud, where a person has recorded those exact words ([brief](../briefs/narration.md), P3). `npm run narration` writes the voice artists' script. Content version 0.4.1 (the unused `narrationKey` is gone; no word changed).
 - **Proven by:** feature `content/narration` (seen failing first) · unit: none beyond these, which test the pure functions directly · E2E `web/narration` (the browser's own player reports that it plays; also without a connection) · sabotage check: yes (a recording of other words, sound after the child went on, a phone saving data: each turned a test red)

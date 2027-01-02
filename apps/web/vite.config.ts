@@ -2,9 +2,10 @@ import { defineConfig, loadEnv, type Plugin, type ResolvedConfig, type ProxyOpti
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Assets3dManifest, judgeClips, SOUND_TYPES, validatePack, type ContentPack } from "@dunialab/content";
+import { Assets3dManifest, judgeClips, SOUND_TYPES, validateAtlas, validatePack, type AtlasValidation, type ContentPack } from "@dunialab/content";
 import { deploymentProblem, selectPacks } from "./src/lib/pack-selection.js";
-import { riverLines, type RiverLines } from "./src/lib/river-lines.js";
+import { selectAtlases } from "./src/lib/atlas-selection.js";
+import { riverLines, waterOf, type RiverLines } from "./src/lib/river-lines.js";
 import { serviceWorkerSource, shellFiles, shellVersion } from "./src/lib/offline-shell.js";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
@@ -107,6 +108,60 @@ function narration(): Plugin {
       const all: Record<string, Record<string, string>> = {};
       for (const pack of selectPacks(await loadValidatedPacks(), { production, allowDraft }).packs) all[pack.id] = await usableClips(pack);
       return `export default ${JSON.stringify(all)};`;
+    },
+  };
+}
+
+/** Degrees between two points of a shore on a map of regions: clear when a child goes close. */
+const WATER_DETAIL = 0.012;
+const ATLASES_DIR = join(repoRoot, "packages", "content", "atlases");
+
+/**
+ * Maps of a country's regions (docs/briefs/region-atlas.md). The page itself only learns that there is one; its words and
+ * outlines are a file of their own, fetched when a child opens it and kept for offline use like the rest of the app.
+ */
+function regionAtlases(): Plugin {
+  const list = "virtual:dunialab-atlases";
+  const one = "virtual:dunialab-atlas/";
+  let production = false;
+  let allowDraft = false;
+  async function offered(): Promise<Required<Pick<AtlasValidation, "atlas" | "shapes">>[]> {
+    const all: Required<Pick<AtlasValidation, "atlas" | "shapes">>[] = [];
+    for (const file of (await readdir(ATLASES_DIR)).filter((f) => f.endsWith(".json")).sort()) {
+      const [atlas, shapes] = await Promise.all([join(ATLASES_DIR, file), join(ATLASES_DIR, "shapes", file)].map(async (f) => JSON.parse(await readFile(f, "utf8"))));
+      const result = validateAtlas(atlas, shapes);
+      if (!result.atlas || !result.shapes) throw new Error(`Invalid region atlas ${file}; run "npm run validate:content":\n  ${result.issues.map((i) => `${i.path}: ${i.message}`).join("\n  ")}`);
+      all.push({ atlas: result.atlas, shapes: result.shapes });
+    }
+    const { packs } = selectPacks(await loadValidatedPacks(), { production, allowDraft });
+    const chosen = selectAtlases(all.map((a) => a.atlas), packs, { production, allowDraft });
+    return all.filter((a) => chosen.includes(a.atlas));
+  }
+  return {
+    name: "dunialab-region-atlases",
+    configResolved(config) {
+      production = config.isProduction;
+      allowDraft = draftOptIn(config);
+    },
+    resolveId: (id) => (id === list || id.startsWith(one) ? `\0${id}` : undefined),
+    async load(id) {
+      if (id === `\0${list}`) {
+        const entries = (await offered()).map(({ atlas }) => `{country:${JSON.stringify(atlas.country)},title:${JSON.stringify(atlas.title)},load:()=>import(${JSON.stringify(one + atlas.id)})}`);
+        return `export default [${entries.join(",")}];`;
+      }
+      if (!id.startsWith(`\0${one}`)) return undefined;
+      const found = (await offered()).find(({ atlas }) => id === `\0${one}${atlas.id}`);
+      if (!found) return undefined;
+      // The lakes and rivers we already have for this country.
+      const water = { lakes: [] as [number, number][][], rivers: [] as [number, number][][] };
+      for (const pack of selectPacks(await loadValidatedPacks(), { production, allowDraft }).packs.filter((p) => p.country === found.atlas.country)) {
+        const [lakes, rivers] = await Promise.all(["lakes.json", "rivers.json"].map((f) => readFile(join(ASSETS_DIR, pack.id, "3d", f), "utf8").then(JSON.parse).catch(() => null)));
+        const more = waterOf(lakes, rivers, WATER_DETAIL);
+        water.lakes.push(...more.lakes);
+        water.rivers.push(...more.rivers);
+      }
+      const { notes: _teachers, ...review } = found.atlas.review;
+      return `export const atlas = ${JSON.stringify({ ...found.atlas, review })};\nexport const shapes = ${JSON.stringify(found.shapes)};\nexport const water = ${JSON.stringify(water)};`;
     },
   };
 }
@@ -244,7 +299,7 @@ const apiProxy: ProxyOptions = {
 };
 
 export default defineConfig({
-  plugins: [react(), validatedPacks(), narration(), realRiverLines(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
+  plugins: [react(), validatedPacks(), narration(), realRiverLines(), regionAtlases(), contentAssets(), offlineShell(), ...(phone ? [basicSsl()] : [])],
   server: { port: 5173, proxy: { "/v1": apiProxy }, ...(phone ? { host: true } : {}) },
   build: { target: "es2022", sourcemap: true },
   test: { include: ["test/**/*.test.ts"] },

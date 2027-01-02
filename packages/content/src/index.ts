@@ -12,3 +12,4 @@ export * from "./review-sheet.js";
 export * from "./marking.js";
 export * from "./narration.js";
 export * from "./fingerprint.js";
+export * from "./atlas.js";

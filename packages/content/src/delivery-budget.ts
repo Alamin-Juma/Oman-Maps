@@ -24,6 +24,8 @@ export const DELIVERY_BUDGET = {
   narrationClipBytes: 150_000,
   /** All recordings of one mission in one language, fetched when the mission is opened. */
   missionNarrationBytes: 1 * BYTES_PER_MB,
+  /** One map of a country's regions with its words and outlines, fetched after the first page (docs/briefs/region-atlas.md). */
+  regionAtlasGzipBytes: 60_000,
   /** Total Git LFS size at which the agent must stop and ask the founder (brief §8). */
   lfsStopAndAskBytes: 50 * BYTES_PER_MB,
 } as const;

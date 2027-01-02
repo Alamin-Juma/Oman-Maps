@@ -1,0 +1,27 @@
+/* A map of regions (docs/briefs/region-atlas.md). Every colour keeps dark text readable. */
+.atlas-top, .atlas-below { padding: 12px 14px; display: grid; gap: 8px; }
+.atlas h2, .atlas h3, .atlas p { margin: 0; }
+.atlas-ask { display: grid; gap: 8px; }
+.atlas-asked { color: var(--accent); }
+.atlas-frame { position: relative; }
+.atlas-map { display: block; width: 100%; height: auto; overflow: hidden; }
+.atlas-view { transform-origin: 0 0; transition: transform 700ms var(--glide); }
+.moving .atlas-view { transition: none; }
+.atlas-water { pointer-events: none; }
+.atlas-lake { fill: #5ba3d0; fill-opacity: .85; }
+.atlas-river { fill: none; stroke: #3b8fc4; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.atlas-zoom { position: absolute; bottom: 10px; left: 10px; display: grid; gap: 6px; }
+.atlas-zoom button { width: 44px; padding: 0; font-size: 1.4rem; line-height: 1; box-shadow: 0 2px 8px #0002; }
+.region { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; }
+.c0 { fill: #b9dba0; } .c1 { fill: #f4d58d; } .c2 { fill: #a9cfe8; } .c3 { fill: #f0b9a2; } .c4 { fill: #cdbfe6; }
+.region:hover { filter: brightness(1.06); }
+.region:focus-visible { stroke: #1f2a1f; stroke-width: 3; }
+.region.wrong { fill: #e9a90c; }
+.region-mark { fill: #1f7a4d; fill-opacity: .55; stroke: #0e4a2c; stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; animation: region-in var(--slow) var(--out); }
+.region-mark.here { animation: region-here 900ms ease-in-out 3; }
+.region-name { font-weight: 600; fill: #1f2a1f; stroke: #ffffffd9; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.region-town { fill: #1f2a1f; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.atlas-card { display: grid; gap: 8px; scroll-margin: 12px; }
+.atlas-card .chip { min-height: 44px; }
+@keyframes region-in { from { fill-opacity: 0; stroke-width: 12; } }
+@keyframes region-here { 50% { fill-opacity: .1; stroke-width: 9; } }

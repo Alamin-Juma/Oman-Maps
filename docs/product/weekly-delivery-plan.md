@@ -604,6 +604,7 @@ Other product ideas remain a gated backlog, rather than fictitious weekly promis
 |---|---|
 | Remaining Grade 5 sub-strands | Teacher confirms demand and mapping; build location/position and weather/climate content, with packaged seasonal examples and sliders where needed |
 | Grade 6 East Africa | Approved content budget and measured reuse; new pack, translation, narration, review and device/asset-budget checks |
+| Map of all counties | **Built 2 January 2027** at the founder's request ([brief](../briefs/region-atlas.md)): tap and learn, and the game "find it". The words wait for a teacher |
 | Parent-selected county | Learning value demonstrated and DPIA updated; no automatic GPS collection |
 | Colour your own map | On-device capture/colour-transfer feasibility, print/lighting tests, then a bounded learner trial; no camera upload |
 | Point your phone | Explicit change to the current location rule plus legal/DPIA review; prove on-device, non-stored location handling before any rollout |

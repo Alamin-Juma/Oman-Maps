@@ -28,6 +28,7 @@ import {
 } from "@dunialab/content";
 import type { AttemptEvent } from "@dunialab/mastery";
 import type { Position } from "./resume.js";
+import { shuffled } from "./shuffle.js";
 
 export type Phase = "task" | "hint" | "follow-up" | "done";
 
@@ -271,16 +272,6 @@ export class MissionSession {
     this.index += 1;
     this.phase = this.index >= this.mission.tasks.length ? "done" : "task";
   }
-}
-
-/** A fair shuffle (Fisher-Yates) of a copy. */
-function shuffled<T>(items: readonly T[], random: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
 }
 
 function sameSet(a: string[], b: string[]): boolean {
