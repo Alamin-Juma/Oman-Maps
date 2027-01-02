@@ -72,7 +72,7 @@ not as a claim that the full suite was rerun for this documentation task. "Built
 - R5 (server-to-device recovery) and R6 (mission resume) remain unfinished.
 - The [Unity project](../../apps/unity/README.md) has core mastery/tier selection and AR scaffolding,
   not a delivered learner app.
-- The product's "first three phases built" means phases **0, 1 and 2**. Phase 3 Show river is not built.
+- The product's "first three phases built" means phases **0, 1 and 2**. Phase 3 Show river was built on 2 January 2027.
 - A weekly summary calculation is not yet scheduled SMS/WhatsApp delivery with a suggested activity.
 
 ### The six existing missions to finish, not replace
@@ -456,7 +456,7 @@ D12-D14 are still open.
 | W10 (was W8) | 18-24 Jan | Basic teacher class table (D7), plus the weekly teacher review queue and the reteach brief (built from mastery data; the AI only rewords it, with a template fallback) |
 | W11 (was W9) | 25-31 Jan | Parent mastery card as a utility template with one home activity; scheduled delivery |
 | W12 (was W10) | 1-7 Feb | Evaluation: the golden-set harness re-run on every prompt, rubric or model change; the five AI gates; two providers compared on the first 50 hand-written answers for agreement and cost per check |
-| **W13-W15 (new)** | 8-28 Feb | The Journey of the Tana: Show river animation and camera follow with a reduced-motion version, predict-before-reveal pauses, narration, ending in the child's explanation (the former G1-G4, compressed) |
+| **W13-W15 (new)** | 8-28 Feb | The Journey of the Tana: ~~Show river animation and camera follow with a reduced-motion version~~ (built 2 January 2027, with water sound), predict-before-reveal pauses, narration, ending in the child's explanation (the former G1-G4, compressed) |
 | **W16-W17 (new)** | 1-14 Mar | Slice the land: a child-drawn transect and height profile, in at least one mission (the former G5-G6) |
 | W18-W19 (was W11) | 15-28 Mar | Web release candidate and operational rehearsal |
 | W20-W23 (was W12-W15) | 29 Mar-25 Apr | Unity: mission runner, offline and sync, Tier B, Tier A |
@@ -589,7 +589,7 @@ Re-estimate at each block; no engineering work starts just because its tentative
 
 | Proposed build block | Feature breakdown | Exit gate |
 |---|---|---|
-| G1-G2 | Complete Show river: source-to-mouth animation, camera follow, reduced-motion alternative; optional device-appropriate visual polish | Real-phone frame rate and delivery budgets; no mission depends on 3D |
+| G1-G2 (**built 2 January 2027**, [brief](../briefs/moving-rivers.md); real-phone frame rate still to measure) | Complete Show river: source-to-mouth animation, camera follow, reduced-motion alternative; optional device-appropriate visual polish | Real-phone frame rate and delivery budgets; no mission depends on 3D |
 | G3-G4 | Journey of the Tana: teacher-approved narration, prediction pauses and explanation; integrate into or explicitly revise the six-mission structure | Reviewed learning outcome, offline playback and no unapproved seventh mission |
 | G5-G6 | Slice the land: a child-selected transect and height profile; layer visibility only where the task needs it | Correct scale/units, usable touch interaction and a tested learning task |
 | G7-G8 | "How it happened" Rift Valley story, then other landforms only if justified | Teacher-approved explanation sequence and measured learner comprehension |
@@ -604,7 +604,7 @@ Other product ideas remain a gated backlog, rather than fictitious weekly promis
 |---|---|
 | Remaining Grade 5 sub-strands | Teacher confirms demand and mapping; build location/position and weather/climate content, with packaged seasonal examples and sliders where needed |
 | Grade 6 East Africa | Approved content budget and measured reuse; new pack, translation, narration, review and device/asset-budget checks |
-| Map of all counties | **Built 2 January 2027** at the founder's request ([brief](../briefs/region-atlas.md)): tap and learn, and the game "find it". The words wait for a teacher |
+| Map of all counties | **Built 2 January 2027** at the founder's request ([brief](../briefs/region-atlas.md)): tap and learn, a detailed page for each county, and the game "find it". The words wait for a teacher |
 | Parent-selected county | Learning value demonstrated and DPIA updated; no automatic GPS collection |
 | Colour your own map | On-device capture/colour-transfer feasibility, print/lighting tests, then a bounded learner trial; no camera upload |
 | Point your phone | Explicit change to the current location rule plus legal/DPIA review; prove on-device, non-stored location handling before any rollout |

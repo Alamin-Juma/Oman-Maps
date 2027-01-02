@@ -55,6 +55,7 @@ export function App() {
   const [view3d, setView3d] = useState<{ featureId: string | null } | null>(null);
   /** The map of the country's regions is open. */
   const [regionsOpen, setRegionsOpen] = useState(false);
+  const [regionSide, setRegionSide] = useState<HTMLElement | null>(null);
   const [device] = useState(device3d);
   /** The last answer on the map, while a mission is open. */
   const [moment, setMoment] = useState<MapMoment | null>(null);
@@ -335,12 +336,12 @@ export function App() {
         <div className="map-wrap">
           {regionsOpen && atlas ? <ThreeBoundary key={atlas.country} locale={locale} message={locale === "sw" ? "Ramani hii haikufunguka. Jaribu tena ukiwa na mtandao." : "This map did not open. Try again when you have a connection."} onClose={() => setRegionsOpen(false)}>
             <Suspense fallback={<section className="panel"><p role="status">{locale === "sw" ? "Inafungua ramani..." : "Opening the map..."}</p></section>}>
-              <RegionAtlas key={activeProfileId} load={atlas.load} locale={locale} learnerId={activeProfileId} storage={storage} onClose={() => setRegionsOpen(false)} />
+              <RegionAtlas key={activeProfileId} load={atlas.load} locale={locale} learnerId={activeProfileId} storage={storage} side={regionSide} onClose={() => setRegionsOpen(false)} />
             </Suspense>
           </ThreeBoundary> : view3d ? <ThreeBoundary key={`${pack.id}:${view3d.featureId ?? "all"}`} locale={locale} onClose={() => setView3d(null)}>
             <Suspense fallback={<section className="panel"><p role="status">{locale === "sw" ? "Inapakia 3D..." : "Loading 3D..."}</p>
               <button onClick={() => setView3d(null)}>{locale === "sw" ? "Rudi kwenye ramani" : "Back to map"}</button></section>}>
-              <Viewer3D pack={pack} featureId={view3d.featureId} locale={locale} onClose={() => setView3d(null)}
+              <Viewer3D pack={pack} featureId={view3d.featureId} locale={locale} storage={storage} onClose={() => setView3d(null)}
                 onSelect={(featureId) => setView3d({ featureId })} />
             </Suspense>
           </ThreeBoundary> : <>
@@ -359,7 +360,9 @@ export function App() {
           </>}
         </div>
 
-        <aside className="side">
+        {/* A region's own page takes the place of the lessons, which wait behind it. */}
+        {regionsOpen && <aside className="region-side" ref={setRegionSide} />}
+        <aside className="side" hidden={regionsOpen}>
           {family.children.length > 0 && (asking !== null || (!profile && !play)) ? (
             <WhoIsPlaying family={family} api={api} locale={locale} asking={asking} onAsk={setAsking} onOpened={openChild} />
           ) : profile && !play && (

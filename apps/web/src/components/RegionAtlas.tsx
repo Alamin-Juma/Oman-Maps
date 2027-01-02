@@ -3,8 +3,9 @@
  * Everything it says about a place comes from the atlas. Practice only: nothing here counts as an answer in a report.
  */
 import type { GeoPermissibleObjects } from "d3-geo";
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Pointer } from "react";
-import type { Locale, LocalizedText, RegionAtlas as Atlas, RegionShapes } from "@dunialab/content";
+import { rankOf, type Locale, type LocalizedText, type RegionAtlas as Atlas, type RegionShapes } from "@dunialab/content";
 import { chooseRound, FindIt, recordFound, type Compass, type TapResult } from "@dunialab/mission";
 import basemap from "../assets/basemap.json";
 import { boundsOf, centresOf, drawRegions, namesThatFit } from "../lib/atlas-layout.js";
@@ -35,6 +36,8 @@ interface Props {
   locale: Locale;
   learnerId: string;
   storage: KeyValueStorage;
+  /** Where the words about a region go: beside the map, or under it on a phone. */
+  side: HTMLElement | null;
   onClose(): void;
 }
 
@@ -57,7 +60,7 @@ export default function RegionAtlas({ load, ...rest }: Props) {
   );
 }
 
-function AtlasMap({ atlas, shapes, water, locale, learnerId, storage, onClose }: Omit<Props, "load"> & Data) {
+function AtlasMap({ atlas, shapes, water, locale, learnerId, storage, side, onClose }: Omit<Props, "load"> & Data) {
   const sw = locale === "sw";
   const t = (text: LocalizedText) => text[locale];
   const regions = useMemo(() => new Map(atlas.regions.map((r) => [r.id, r])), [atlas]);
@@ -91,7 +94,7 @@ function AtlasMap({ atlas, shapes, water, locale, learnerId, storage, onClose }:
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  const card = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const names = new Set(atlas.regions.filter((r) => record.found.includes(r.id)).map((r) => r.id));
   const look = (id: string) => setView(focusOn(drawn.find((r) => r.id === id)!.box, size));
   const select = (id: string | null) => {
@@ -100,8 +103,9 @@ function AtlasMap({ atlas, shapes, water, locale, learnerId, storage, onClose }:
     if (id) look(id);
   };
   useEffect(() => {
-    if (selected) card.current?.scrollIntoView({ block: "nearest" });
-  }, [selected]);
+    if (side) side.scrollTop = 0;
+    if (selected) heading.current?.scrollIntoView({ block: "nearest" });
+  }, [selected, side]);
 
   const play = () => {
     setSelected(null);
@@ -262,24 +266,50 @@ function AtlasMap({ atlas, shapes, water, locale, learnerId, storage, onClose }:
         </div>
       </div>
 
-      {!game && <div className="atlas-below">
-        {region && (
-          <section ref={card} className="atlas-card" aria-label={t(region.name)}>
-            <h3>{t(region.name)}</h3>
-            <p className="muted">{t(atlas.unit).replace(/^./, (c) => c.toUpperCase())} {sw ? "namba" : "number"} {region.number} · {t(atlas.townLabel)}: {t(region.town.name)}</p>
-            {region.about.map((a, i) => <p key={i}>{t(a)}</p>)}
-            <p className="muted">{sw ? "Majirani zake:" : "Its neighbours:"}</p>
-            <div className="row">{shapes.regions[region.id]!.neighbours.map((n) => <button key={n} className="chip" onClick={() => select(n)}>{t(regions.get(n)!.name)}</button>)}</div>
-          </section>
-        )}
-        <label className="field">{sw ? "Au chagua kwenye orodha" : "Or choose from the list"}
-          <select value={selected ?? ""} onChange={(e) => select(e.target.value || null)}>
-            <option value="">{sw ? "Ramani nzima" : "The whole map"}</option>
-            {byName.map((r) => <option key={r.id} value={r.id}>{t(r.name)}</option>)}
-          </select>
-        </label>
-        <p className="muted">{sw ? "Mipaka" : "Borders"}: {atlas.source.name} ({atlas.source.licence})</p>
-      </div>}
+      {side && createPortal(game ? (
+        <section className="panel atlas-side">
+          <h2>{sw ? "Mchezo huu" : "This game"}</h2>
+          {game.results.length === 0 ? <p className="muted">{sw ? "Uliyopata yataonekana hapa." : "What you find will show here."}</p>
+            : <ul className="atlas-played">{game.results.map((r) => <li key={r.id}>{r.found ? "✓" : "↻"} {t(regions.get(r.id)!.name)}</li>)}</ul>}
+        </section>
+      ) : (
+        <section className="panel atlas-side">
+          {region ? (
+            <article className="atlas-card" aria-label={t(region.name)}>
+              <h2 ref={heading}>{t(region.name)}</h2>
+              <p className="muted">{t(atlas.unit).replace(/^./, (c) => c.toUpperCase())} {sw ? "namba" : "number"} {region.number} · {t(atlas.townLabel)}: {t(region.town.name)}</p>
+              {region.about.map((a, i) => <p key={i} className="atlas-lead">{t(a)}</p>)}
+              {atlas.figures && <dl className="atlas-figures">{atlas.figures.map((f) => {
+                const value = region.figures![f.id]!;
+                const most = Math.max(...atlas.regions.map((r) => r.figures![f.id]!));
+                return <div key={f.id}>
+                  <dt>{t(f.label)}</dt>
+                  <dd><strong>{value.toLocaleString("en")} {f.unit[locale]}</strong>
+                    <span className="atlas-bar" aria-hidden="true"><span style={{ width: `${(value / most) * 100}%` }} /></span>
+                    <small>{sw ? `Nafasi ya ${rankOf(atlas, f.id, region.id)} kati ya ${atlas.regions.length}, kuanzia zaidi` : `Place ${rankOf(atlas, f.id, region.id)} of ${atlas.regions.length}, from the most`}</small></dd>
+                </div>;
+              })}</dl>}
+              {atlas.topics?.map((topic) => <section key={topic.id} className="atlas-topic">
+                <h3>{topic.icon && <span aria-hidden="true">{topic.icon} </span>}{t(topic.title)}</h3>
+                {region.topics![topic.id]!.map((words, i) => <p key={i}>{t(words)}</p>)}
+              </section>)}
+              <p className="muted">{sw ? "Majirani zake:" : "Its neighbours:"}</p>
+              <div className="row">{shapes.regions[region.id]!.neighbours.map((n) => <button key={n} className="chip" onClick={() => select(n)}>{t(regions.get(n)!.name)}</button>)}</div>
+            </article>
+          ) : <>
+            <h2>{sw ? `Chagua ${t(atlas.unit)}` : `Choose a ${t(atlas.unit)}`}</h2>
+            <p>{sw ? "Gusa mahali popote kwenye ramani ujifunze kupahusu." : "Tap anywhere on the map to learn about that place."}</p>
+          </>}
+          <label className="field">{sw ? "Au chagua kwenye orodha" : "Or choose from the list"}
+            <select value={selected ?? ""} onChange={(e) => select(e.target.value || null)}>
+              <option value="">{sw ? "Ramani nzima" : "The whole map"}</option>
+              {byName.map((r) => <option key={r.id} value={r.id}>{t(r.name)}</option>)}
+            </select>
+          </label>
+          <p className="muted atlas-sources">{sw ? "Mipaka" : "Borders"}: {atlas.source.name} ({atlas.source.licence}).
+            {[...new Set(atlas.figures?.map((f) => f.source.name))].map((name) => <span key={name}> {sw ? "Takwimu" : "Figures"}: {name}.</span>)}</p>
+        </section>
+      ), side)}
     </div>
   );
 }

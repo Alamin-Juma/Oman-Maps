@@ -3,7 +3,7 @@
 **Test it by hand:** [02-map-and-3d](../manual-tests/02-map-and-3d.md).
 **For:** an AI coding agent (Fable) working autonomously in this repo.
 **From:** the founder (product) and the previous engineering session.
-**Status:** Phases 0-2 implemented; Phase 3 is next. Review the viewer on a real phone before
+**Status:** Phases 0-3 implemented (Phase 3: [moving-rivers](moving-rivers.md), 2 January 2027). Review the viewer on a real phone before
 proceeding. Stop at every human checkpoint marked 🧑.
 
 ---
@@ -240,6 +240,7 @@ Also produce **preview PNGs** (hillshade with the river overlaid) in `content-as
 - **Bundle test:** the initial JS chunk does not grow, and the 3D chunk is lazy.
 
 ### Phase 3: Show river (the showpiece)
+- **Implemented 2027-01-02**, as [moving-rivers](moving-rivers.md) describes. The founder still needs to watch it on a real phone.
 - A **Show river** action on river features. The water front sweeps from source to mouth. Expose its progress as a `data-flow-progress` attribute on the canvas container so tests can watch it. The camera follows, and the scene ends with the river mouth and the ocean in view.
 - Water material: a scrolling flow normal map, with width that grows downstream, plus slight foam at the mouth.
 - **E2E:**

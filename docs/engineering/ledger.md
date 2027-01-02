@@ -59,6 +59,7 @@ shown to be wrong, and every such change is listed here with its evidence, so it
 | TC29 | 2027-01-01 | `apps/api/test/classes.test.ts` (same mastery rules as the phone; new the same day, before its first pass) | Three right answers on three days gave "practising", expected "mastered" | The product rule needs an accepted explanation too (`requireExplanation`); the made-up answers had none | One of them is an explanation |
 | TC30 | 2027-01-01 | `web/session-boundary` E2E (CR24: a pending explanation is dropped) | Would wait for a request that is now never sent | The approved brief (`private-answers.md`) says an answer the phone accepts is not sent; the test used one | It misses once with tiles, then writes an answer that needs a second look. A result given to the wrong child would still be saved, so the check keeps its strength |
 | TC31 | 2027-01-01 | `web/private-answers` feature (new the same day, before its first pass) | The "unsure" answer was accepted by the phone | "up there" and "snow" are both evidence in the pack, so the made-up answer was a right one | Another answer, with one piece of evidence |
+| TC32 | 2027-01-02 | `tests/e2e/web/region-atlas.e2e.test.ts` (the helper that taps a region) | The game did not accept Lamu, once; it asks for random counties | The helper tapped the first point it found, 4 pixels from a corner. A probe showed the browser giving that tap to Garissa. A finger aims at the middle | It taps where the region has the most room around it. No check changed |
 
 ### Re-audit of TC1-TC9 (19-21 November 2026)
 
@@ -83,6 +84,22 @@ positive controls added to existing scenarios.
 ---
 
 ## 2. Entries
+
+### 2027-01-02 · Rivers that move, with sound, and a page about each county
+- **What and why:** two requests of the founder. Opening a river in 3D follows its water from source to mouth, with water sound that can be switched off
+  and stays off ([brief](../briefs/moving-rivers.md)). Tapping a county puts a page about it in place of the lessons: people and size from the 2019
+  census, six topics in two languages, its neighbours ([brief](../briefs/region-atlas.md)).
+- **Proven by:** feature `web/rivers-that-move`, `content/region-atlas` (seen failing first) · unit `apps/web/test/river-journey` · E2E `web/rivers-that-move`
+  (sound measured where it leaves for the loudspeaker), `web/region-atlas`, `web/narration`, `web/see-in-3d` · sabotage check: yes, five guards broken, each caught
+- **Found by looking at the pictures, with every test green:** the land buried most of the river; the sea covered low land at the coast (there before this change);
+  a river did not fit on an upright phone. All fixed; the coast and the fit now have tests
+- **Seen once, not explained:** the new narration test ("makes way for the voice") failed on its first run and passed in every run since. It now first checks that the voice is playing
+- **Not checked:** frame rate and sound on a real phone. The county sentences are drafts without a cited source and need a teacher
+- **Files:** `apps/web/src/three/{river-journey,water-sound,plan,terrain}.ts`, `Viewer3D.tsx`, `components/{RegionAtlas,Listen}.tsx`, `App.tsx`, `packages/content/src/{atlas,review-sheet}.ts`, `packages/content/atlases/kenya-counties.json` (0.2.0)
+- **Findings closed:** none
+- **Tests changed after a failure:** TC32
+- **Docs updated:** both briefs, 3D brief, architecture, technical guide, CLAUDE.md, weekly plan, product definition, guides 02, 22 and 23
+- **Commit:** this one
 
 ### 2027-01-02 · A map of all 47 counties
 - **What and why:** the founder asked for all counties, tap and learn. A region atlas is a content drop: words by hand, outlines generated from an

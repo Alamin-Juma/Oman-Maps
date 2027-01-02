@@ -10,6 +10,8 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { clipName, narrationLines, validatePack } from "@dunialab/content";
+import { isLfsPointer } from "../../../tools/geo/src/images.js";
+import { launchWebglChromium } from "../support/browser.js";
 import { wav } from "../../features/support/wav.js";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
@@ -29,6 +31,7 @@ describe("E2E (browser): listening to the lessons", () => {
     // The long ones cannot end by themselves while a test waits for them to be stopped.
     const record = (id: string, locale: "en" | "sw", seconds: number) => writeFileSync(join(recordings, clipName(line(id), locale, "wav")), wav(seconds));
     record("place.mount-kenya", "en", 0.4);
+    record("place.tana-river", "en", 18);
     record("mission.m1-broken-map", "en", 18);
     record("question.m1-t1-title", "en", 18);
     record("question.m1-t1-title", "sw", 18);
@@ -114,6 +117,42 @@ describe("E2E (browser): listening to the lessons", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.context().close();
   });
+
+  it.skipIf(isLfsPointer(join(root, "content-assets", pack.id, "3d/patches/mount-kenya/h.webp")))("the sound of a river in 3D makes way for the voice", async () => {
+    const webgl = await launchWebglChromium();
+    try {
+      const page = await (await webgl.newContext({ viewport: { width: 400, height: 800 } })).newPage();
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "deviceMemory", { value: 4, configurable: true });
+        const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
+        AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
+          if (to instanceof AudioDestinationNode) {
+            const meter = to.context.createAnalyser();
+            connect.call(this, meter);
+            (window as unknown as { meter: AnalyserNode }).meter = meter;
+          }
+          return connect.call(this, to);
+        } as typeof AudioNode.prototype.connect;
+      });
+      const water = () => page.evaluate(() => {
+        const { meter } = window as unknown as { meter?: AnalyserNode };
+        if (!meter || meter.context.state !== "running") return 0;
+        const wave = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(wave);
+        return Math.max(...wave.map(Math.abs));
+      });
+      await page.goto(web.resolvedUrls!.local[0]!);
+      await page.getByRole("button", { name: "River Tana", exact: true }).click();
+      await page.getByRole("button", { name: "See in 3D", exact: true }).click();
+      await page.locator('[data-scene-ready="true"]').waitFor({ timeout: 60_000 });
+      await expect.poll(water).toBeGreaterThan(0.01);
+      await page.getByRole("button", { name: "Listen" }).click();
+      await page.getByRole("button", { name: "Stop" }).waitFor(); // the voice really is reading
+      await expect.poll(water).toBe(0);
+      await page.getByRole("button", { name: "Stop" }).click();
+      await expect.poll(water).toBeGreaterThan(0.01);
+    } finally { await webgl.close(); }
+  }, 120_000);
 
   it("a mission opened once can be listened to without a connection", async () => {
     const page = await open();

@@ -1,5 +1,5 @@
 /* A map of regions (docs/briefs/region-atlas.md). Every colour keeps dark text readable. */
-.atlas-top, .atlas-below { padding: 12px 14px; display: grid; gap: 8px; }
+.atlas-top { padding: 12px 14px; display: grid; gap: 8px; }
 .atlas h2, .atlas h3, .atlas p { margin: 0; }
 .atlas-ask { display: grid; gap: 8px; }
 .atlas-asked { color: var(--accent); }
@@ -21,7 +21,21 @@
 .region-mark.here { animation: region-here 900ms ease-in-out 3; }
 .region-name { font-weight: 600; fill: #1f2a1f; stroke: #ffffffd9; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
 .region-town { fill: #1f2a1f; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
-.atlas-card { display: grid; gap: 8px; scroll-margin: 12px; }
+.atlas-side, .atlas-card { display: grid; gap: 10px; }
+.atlas-side h2, .atlas-side h3, .atlas-side p, .atlas-side dl, .atlas-side dd { margin: 0; }
+.atlas-card h2 { scroll-margin: 12px 0 90px; font-size: 1.5rem; }
+.atlas-lead { font-size: 1.08rem; }
+.atlas-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.atlas-figures > div { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.atlas-figures dt, .atlas-figures small { color: var(--muted); font-size: .85rem; }
+.atlas-figures strong { font-size: 1.15rem; }
+.atlas-bar { display: block; height: 8px; margin: 6px 0; border-radius: 4px; background: var(--line); overflow: hidden; }
+.atlas-bar span { display: block; height: 100%; min-width: 3px; border-radius: 4px; background: var(--accent); }
+.atlas-topic { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px; }
+.atlas-topic h3 { font-size: 1rem; }
+.atlas-sources { font-size: .8rem; }
+.atlas-played { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+@media (min-width: 861px) { .region-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; } }
 .atlas-card .chip { min-height: 44px; }
 @keyframes region-in { from { fill-opacity: 0; stroke-width: 12; } }
 @keyframes region-here { 50% { fill-opacity: .1; stroke-width: 9; } }

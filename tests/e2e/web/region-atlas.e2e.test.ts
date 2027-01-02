@@ -53,16 +53,23 @@ describe("E2E (browser): a map of the country's regions", () => {
     await page.getByRole("button", { name: "Play: find it" }).waitFor();
   };
   const region = (page: Page, id: string) => page.locator(`path[data-id="${id}"]`);
-  /** Taps where the region really is on the screen, as a finger does. */
+  /** Taps where the region really is on the screen, and where it has most room around, as a finger does. */
   async function tap(page: Page, id: string) {
     await page.waitForTimeout(750); // the map has stopped moving
     const at = await region(page, id).evaluate((el: SVGPathElement) => {
       const box = el.getBoundingClientRect();
+      const inside = (x: number, y: number) => document.elementFromPoint(x, y) === el;
+      const room = (x: number, y: number) => {
+        let r = 0;
+        while (r < 24 && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => inside(x + dx! * (r + 1), y + dy! * (r + 1)))) r++;
+        return r;
+      };
+      let best: { at: readonly [number, number]; room: number } | null = null;
       for (let i = 1; i < 30; i++) for (let j = 1; j < 30; j++) {
-        const [x, y] = [box.left + (box.width * i) / 30, box.top + (box.height * j) / 30];
-        if (document.elementFromPoint(x, y) === el) return [x, y] as const;
+        const at = [box.left + (box.width * i) / 30, box.top + (box.height * j) / 30] as const;
+        if (inside(...at) && (!best || room(...at) > best.room)) best = { at, room: room(...at) };
       }
-      return null;
+      return best?.at ?? null;
     });
     if (!at) throw new Error(`${id} cannot be tapped where it is`);
     await page.touchscreen.tap(at[0], at[1]);
@@ -96,6 +103,43 @@ describe("E2E (browser): a map of the country's regions", () => {
     await page.getByRole("button", { name: "Rudi kwenye ramani" }).click();
     await page.locator("svg.map").waitFor();
   });
+
+  it("the details take the place of the lessons beside the map, in both languages, and the lessons come back", async () => {
+    const page = await open({ viewport: { width: 1280, height: 900 }, hasTouch: false });
+    const lessons = page.getByRole("heading", { name: "Missions" });
+    await lessons.waitFor(); // it is there to begin with
+    await openAtlas(page);
+    expect(await lessons.isVisible()).toBe(false);
+    await page.getByText("Choose a county").waitFor();
+    await region(page, "turkana").focus();
+    await page.keyboard.press("Enter");
+    const card = page.locator(".atlas-card");
+    const turkana = atlas.regions.find((r) => r.id === "turkana")!;
+    for (const topic of atlas.topics!) {
+      await card.getByRole("heading", { name: topic.title.en }).waitFor();
+      await card.getByText(turkana.topics![topic.id]![0]!.en).waitFor();
+    }
+    await card.getByText("926,976").waitFor();
+    await card.getByText("68,232.9 square km").waitFor();
+    await card.getByText("Place 2 of 47, from the most").waitFor();
+    const [map, side] = [(await page.locator(".atlas-map").boundingBox())!, (await card.boundingBox())!];
+    expect(side.x).toBeGreaterThan(map.x + map.width);
+    await page.waitForTimeout(750);
+    await shot(page, "atlas-10-details-laptop");
+    await page.getByRole("button", { name: "language" }).click();
+    await card.getByText(turkana.topics!["nature"]![0]!.sw).waitFor();
+    await card.getByText("Nafasi ya 2 kati ya 47").waitFor();
+    await page.getByRole("button", { name: "language" }).click();
+    // Another region starts from the top of its page.
+    await page.locator(".region-side").evaluate((el) => { el.scrollTop = 400; });
+    await page.getByLabel("Or choose from the list").selectOption({ label: "Nairobi" });
+    await expect.poll(() => page.locator(".region-side").evaluate((el) => el.scrollTop)).toBe(0);
+    await page.getByRole("button", { name: "Play: find it" }).click();
+    expect(await card.count()).toBe(0); // the page would give answers away
+    await page.getByRole("button", { name: "Stop the game" }).click();
+    await page.getByRole("button", { name: "Back to map" }).click();
+    await lessons.waitFor();
+  }, 40_000);
 
   it("a region too small for a finger is reached by going closer, by dragging and from the list", async () => {
     const page = await open();

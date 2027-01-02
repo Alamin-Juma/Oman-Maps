@@ -24,7 +24,7 @@ Wait for `DuniaLab API on :3000`, then open http://localhost:5173 in a **new pri
 | 5 | Press **Map data** | The credits for the map data (Copernicus) | ☐ |
 | 6 | Press **Whole map** | The whole country in 3D | ☐ |
 | 7 | Press **Back to map** | The flat map again | ☐ |
-| 8 | Tap **River Tana**, then **See in 3D** | The river in its landscape | ☐ |
+| 8 | Tap **River Tana**, then **See in 3D** | The river runs through its landscape ([guide 23](23-moving-rivers.md) tests this) | ☐ |
 | 9 | Go back to the map and press **3D** at the top of the page | The whole country in 3D | ☐ |
 
 ## Must not happen

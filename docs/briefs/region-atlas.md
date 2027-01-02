@@ -59,6 +59,16 @@ Shape: **a new content file format** (`RegionAtlas`) and a generated outline fil
 New: `packages/content/atlases/<id>.json` and `packages/content/atlases/shapes/<id>.json`, read by the web app only. Packs, events and
 the API are unchanged. Outlines: geoBoundaries gbOpen (source RCMRD), marked Public Domain by the publisher.
 
+### Added 2 January 2027: a page about each region
+
+The founder asked for "so detailed per county and everything one can learn from them", in place of the lessons on the right.
+
+- The atlas lists **figures** (each with its source) and **topics**; every region must have all of them, or `npm run validate:content` refuses it.
+- A region's place ("2 of 47") is counted from the figures, never typed.
+- The page is hidden during the game, because it would give answers away.
+- Figures: 2019 census, Volume I, table 2.4. Each size was checked against the population density printed beside it, and the totals against the table's.
+- **The sentences are drafts from general knowledge, not from a cited source.** A teacher must check every one.
+
 ## 7. Definition of done
 
 Manual guide: [22-counties.md](../manual-tests/22-counties.md). Tests: `tests/features/content/region-atlas`,
@@ -67,4 +77,5 @@ Manual guide: [22-counties.md](../manual-tests/22-counties.md). Tests: `tests/fe
 ## 8. For the teacher
 
 Check every fact and both languages (`npm run review:sheet` makes the sheet). The county towns that people disagree about are
-Laikipia, Kirinyaga, Taita Taveta and Vihiga. Check also how the northern border is drawn (the Ilemi area).
+Laikipia, Kirinyaga, Taita Taveta and Vihiga. Look closely at sentences about peoples and their history
+(Murang'a, Nandi, Siaya, Nyamira, Narok), and at facts that change, such as the two northern white rhinos. Check also how the northern border is drawn (the Ilemi area).

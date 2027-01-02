@@ -19,6 +19,10 @@ export const AtlasRegion = z.object({
   sourceName: z.string().min(1).optional(),
   town: z.object({ name: LocalizedText, at: LonLat }),
   about: z.array(LocalizedText).min(1).max(3),
+  /** The value of each of the atlas's figures. */
+  figures: z.record(Id, z.number().positive()).optional(),
+  /** What there is to learn here, for each of the atlas's topics. */
+  topics: z.record(Id, z.array(LocalizedText).min(1).max(4)).optional(),
 });
 export type AtlasRegion = z.infer<typeof AtlasRegion>;
 
@@ -42,6 +46,13 @@ export const RegionAtlas = z.object({
     sha256: Sha256,
     nameProperty: z.string().min(1),
   }),
+  /** Numbers every region has, such as its size, each with the source it was copied from. */
+  figures: z.array(z.object({
+    id: Id, label: LocalizedText, unit: z.object({ en: z.string(), sw: z.string() }),
+    source: z.object({ name: z.string().min(1), url: z.string().startsWith("https://") }),
+  })).max(6).optional(),
+  /** What every region has words about, in this order. */
+  topics: z.array(z.object({ id: Id, title: LocalizedText, /** A small picture beside the title. */ icon: z.string().max(8).optional() })).max(10).optional(),
   regions: z.array(AtlasRegion).min(1).max(200),
 });
 export type RegionAtlas = z.infer<typeof RegionAtlas>;
@@ -74,6 +85,12 @@ export function regionAt(shapes: RegionShapes, at: readonly [number, number]): s
   return null;
 }
 
+/** A region's place when the largest is first; equal figures share a place. */
+export function rankOf(atlas: RegionAtlas, figureId: string, regionId: string): number {
+  const own = atlas.regions.find((r) => r.id === regionId)?.figures?.[figureId] ?? 0;
+  return 1 + atlas.regions.filter((r) => (r.figures?.[figureId] ?? 0) > own).length;
+}
+
 export interface AtlasValidation {
   ok: boolean;
   atlas?: RegionAtlas;
@@ -101,6 +118,14 @@ export function validateAtlas(atlasInput: unknown, shapesInput: unknown): AtlasV
     if (numbers.has(r.number)) err("regions", `number ${r.number} is used twice`);
     ids.add(r.id);
     numbers.add(r.number);
+    const lists = [
+      { wanted: atlas.topics, has: r.topics, one: "words for" },
+      { wanted: atlas.figures, has: r.figures, one: "figure" },
+    ];
+    for (const { wanted = [], has = {}, one } of lists) {
+      for (const w of wanted) if (!Object.hasOwn(has, w.id)) err(`regions.${r.id}`, `"${r.id}" has no ${one} "${w.id}"`);
+      for (const id of Object.keys(has)) if (!wanted.some((w) => w.id === id)) err(`regions.${r.id}`, `"${r.id}" has ${one === "figure" ? "a figure" : one} "${id}", which the atlas does not list`);
+    }
     if (!Object.hasOwn(shapes.regions, r.id)) err(`regions.${r.id}`, `"${r.id}" has no outline`);
     else if (regionAt(shapes, r.town.at) !== r.id) err(`regions.${r.id}.town`, `the town is not inside "${r.id}"`);
   }

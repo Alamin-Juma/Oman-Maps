@@ -447,11 +447,12 @@ The next 30 days are about removing uncertainty cheaply before writing much code
 
 **Status.** Proposed, not yet approved. Nothing in this section changes the fixed MVP scope. Each item starts only after the pilot gates in "Metrics, go/no-go gates and kill criteria" say go. Each is judged by one test: does it help a child learn, or a teacher teach? Being impressive is not enough.
 
-**Where the build is.** The 3D Explorer adds a real 3D view to the web app (Tier C) ahead of the AR tiers. Its first three phases are built:
+**Where the build is.** The 3D Explorer adds a real 3D view to the web app (Tier C) ahead of the AR tiers. Its first four phases are built:
 
 - **A generator** that makes each pack's terrain, rivers and lakes from open map data, with licences checked for commercial use.
 - **The Kenya Explorer 3D files:** Mount Kenya, Kilimanjaro, Mount Elgon, the Rift Valley, Lake Victoria, Lake Turkana, and the River Tana traced from the highlands to the Indian Ocean.
 - **The viewer** that opens them when a child taps a place.
+- **Moving rivers** (2 January 2027, founder's request): opening a river follows its water to the sea, with the sound of water, which anyone can switch off. The questions and the storyteller of the Journey of the Tana are not built.
 
 The same generated terrain will feed the Unity tiers later. Details: `docs/briefs/3d-explorer.md`.
 

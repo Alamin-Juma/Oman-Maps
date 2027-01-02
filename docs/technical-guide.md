@@ -167,7 +167,8 @@ missing or unusable ([brief](briefs/narration.md)).
 **Map of regions** ([brief](briefs/region-atlas.md)): `packages/content/atlases/` holds one atlas per country (what a region is called, its
 number, town and facts) and `shapes/` the generated outlines. To add a country: write the atlas with the address and SHA-256 of an open
 boundary file, run `node scripts/region-shapes.mjs <atlas id>`, then `npm run validate:content`. The game "find it" (`packages/mission/src/find-it.ts`)
-is practice: it makes no learning event.
+is practice: it makes no learning event. `figures` (each with its source) and `topics` are listed once in the atlas and required of every region;
+`rankOf` counts a region's place. The page about a region is drawn beside the map, over the lessons, which stay loaded behind it.
 
 ### Content packs (the extension point)
 A pack is a JSON file: country, grade, subject, strand, sub-strands, skills (with curriculum outcome and parent label),
@@ -260,6 +261,8 @@ static river ribbons. Animated "Show river" is Phase 3; offline caching is Phase
    The land rises; drag to orbit and pinch/scroll to zoom.
 2. Use **Whole map** or the header **3D** for the country view. Labels open other places.
    Mountains and the valley use HD patches; lakes use regional terrain; rivers use the overview.
+   Opening a river follows its water from source to mouth ([brief](briefs/moving-rivers.md)). `journeyOf` gives the camera,
+   `data-flow-progress` and `data-trip` let tests watch it. `WaterSound` makes the sound from filtered noise, with no files.
 3. **Map data** shows the source licence notices; **Back to map** returns to 2D.
    Starting a mission also closes 3D. Missing WebGL2 or at most 1 GB reported memory hides
    the 3D controls. Reduced-motion preferences skip the rise and flight.

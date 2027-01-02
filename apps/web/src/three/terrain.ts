@@ -121,9 +121,23 @@ export function sampleGrid(heights: Float32Array, size: number, u: number, v: nu
 export interface RibbonArrays {
   positions: Float32Array;
   heightsKm: Float32Array;
-  /** Distance along the line, km (for flow animation later). */
+  /** Distance along the line, km. */
   along: Float32Array;
+  /** -1 on one bank, 1 on the other. */
+  side: Float32Array;
   indices: Uint32Array;
+}
+
+type LinePoint = readonly [number, number, number, number, number];
+
+/** The same line without its smallest bends, which a wide ribbon cannot follow without folding over itself. Distances stay. */
+export function smoothLine(points: readonly LinePoint[], reach: number): LinePoint[] {
+  return points.map((p, i) => {
+    const r = Math.min(reach, i, points.length - 1 - i); // the ends stay where they are
+    const near = points.slice(i - r, i + r + 1);
+    const mean = (k: 0 | 1 | 2) => near.reduce((sum, q) => sum + q[k], 0) / near.length;
+    return r === 0 ? p : [mean(0), mean(1), mean(2), p[3], p[4]];
+  });
 }
 
 /**
@@ -143,6 +157,7 @@ export function buildRibbon(
   const positions = new Float32Array(n * 2 * 3);
   const heightsKm = new Float32Array(n * 2);
   const along = new Float32Array(n * 2);
+  const side = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
     const prev = local[Math.max(0, i - 1)]!;
     const next = local[Math.min(n - 1, i + 1)]!;
@@ -157,13 +172,14 @@ export function buildRibbon(
     positions.set([x - dz * half, 0, z + dx * half, x + dz * half, 0, z - dx * half], i * 6);
     heightsKm[i * 2] = heightsKm[i * 2 + 1] = (points[i]![2] + liftMetres) / 1000;
     along[i * 2] = along[i * 2 + 1] = points[i]![3];
+    side.set([-1, 1], i * 2);
   }
   const tris: number[] = [];
   for (let i = 0; i < n - 1; i++) {
     const a = i * 2;
     tris.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
   }
-  return { positions, heightsKm, along, indices: Uint32Array.from(tris) };
+  return { positions, heightsKm, along, side, indices: Uint32Array.from(tris) };
 }
 
 /** A lake outline in the local frame as a flat shape's points ([x, -z] so it can be laid down with rotateX(-90°)). */

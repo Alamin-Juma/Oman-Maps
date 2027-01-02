@@ -15,6 +15,7 @@ import {
   type RiversFile,
   type TerrainPatch,
 } from "@dunialab/content";
+import type { WaterKind } from "./water-sound.js";
 import { KM_PER_DEG_LAT, haversineKm, kmPerDegLon, latToTileY, lonToTileX, tileXToLon, tileYToLat, type LonLat } from "./geo.js";
 
 export type QualityTier = "low" | "medium" | "high";
@@ -46,6 +47,8 @@ export const has3d = (f: Feature) => f.kind !== "map-element";
 /** Vertical exaggeration per view (brief §3.3: about x3 for the country, about x1.5 close up). */
 const EXAGGERATION = { overview: 3, region: 2, patch: 1.5 } as const;
 const RISE_MS = 1800;
+/** Following a river: long enough to see the land change, short enough to watch to the end. */
+const JOURNEY_MS = { perKm: 32, min: 12_000, max: 26_000 };
 /** Regional tiles loaded at most, per tier (each is about 0.4 MB). */
 const MAX_TILES: Record<QualityTier, number> = { low: 4, medium: 9, high: 16 };
 /** Use every n-th height sample when building meshes. */
@@ -79,6 +82,10 @@ export interface ScenePlan {
   camera: { distanceKm: number; pitchDeg: number; headingDeg: number };
   lakeIds: string[];
   riverIds: string[];
+  /** Follow this river's water from its source to its mouth; null when this is not a river, or movement is switched off. */
+  journey: { featureId: string; durationMs: number; endsIn: "sea" | "lake" } | null;
+  /** The water heard here. */
+  sound: WaterKind | null;
   labels: SceneLabel[];
   /** Shown in the information card: the pack's approved facts, word for word. */
   title: LocalizedText;
@@ -171,10 +178,19 @@ export function planScene(input: PlanInput): ScenePlan {
     },
     lakeIds,
     riverIds,
+    journey: riverSummary && !input.reducedMotion
+      ? { featureId: riverSummary.featureId, durationMs: Math.min(JOURNEY_MS.max, Math.max(JOURNEY_MS.min, riverSummary.lengthKm * JOURNEY_MS.perKm)), endsIn: riverSummary.endsIn }
+      : null,
+    sound: riverSummary ? `river-to-${riverSummary.endsIn}` : lakeSummary ? "lake" : feature?.kind === "coast" || feature?.kind === "ocean" ? "sea" : null,
     labels,
     title: feature?.name ?? pack.title,
     facts: feature?.facts ?? [],
   };
+}
+
+/** How far back the camera goes so that the whole country or river fits, also on a phone held upright. `aspect` is width / height. */
+export function distanceFor(plan: ScenePlan, aspect: number): number {
+  return plan.camera.distanceKm * (plan.mode === "overview" ? Math.max(1, 1.2 / aspect) : 1);
 }
 
 /** The files a plan needs (relative to the manifest), in the order to fetch them. */

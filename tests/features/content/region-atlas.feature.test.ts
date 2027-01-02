@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { expect } from "vitest";
-import { atlasReviewHtml, DELIVERY_BUDGET, regionAt, validateAtlas, type RegionAtlas, type RegionShapes } from "@dunialab/content";
+import { atlasReviewHtml, DELIVERY_BUDGET, rankOf, regionAt, validateAtlas, type RegionAtlas, type RegionShapes } from "@dunialab/content";
 import { selectAtlases } from "../../../apps/web/src/lib/atlas-selection.js";
 import { feature, scenario } from "../support/gherkin.js";
 
@@ -79,6 +79,60 @@ feature("a map of a country's regions", () => {
     await then("neighbours that disagree", () => expect(problems((x) => { x.shapes.regions["west"]!.neighbours = []; })).toContain('"east" says "west" is a neighbour'));
     await then("outlines made from another boundary file", () => expect(problems((x) => { x.shapes.sha256 = "1".repeat(64); })).toContain("region-shapes"));
     await then("a missing Kiswahili word", () => expect(problems((x) => { x.atlas.regions[0]!.name.sw = ""; })).toContain("regions.0.name.sw"));
+  });
+
+  scenario("a region can be learnt about in depth: figures with their source, and the same topics for each", async ({ given, when, then, and }) => {
+    const rich = () => {
+      const x = madeUp();
+      x.atlas.figures = [{ id: "people", label: both("People"), unit: both(""), source: { name: "Census", url: "https://example.org/census.pdf" } }];
+      x.atlas.topics = [{ id: "weather", title: both("Weather") }];
+      for (const r of x.atlas.regions) { r.figures = { people: r.number * 100 }; r.topics = { weather: [both("It rains.")] }; }
+      return x;
+    };
+    const wrong = (change: (x: ReturnType<typeof rich>) => void) => { const x = rich(); change(x); return validateAtlas(x.atlas, x.shapes).issues.map((i) => `${i.path} ${i.message}`).join("; "); };
+    await given("an atlas with a figure and a topic, which is fine", () => expect(wrong(() => {})).toBe(""));
+    await when("one region lacks what the others have, it is refused", () => {
+      expect(wrong((x) => { x.atlas.regions[0]!.topics = {}; })).toContain('"west" has no words for "weather"');
+      expect(wrong((x) => { x.atlas.regions[0]!.figures = {}; })).toContain('"west" has no figure "people"');
+    });
+    await then("words or figures nobody announced are refused too", () => {
+      expect(wrong((x) => { x.atlas.regions[0]!.topics!["food"] = [both("Maize.")]; })).toContain('"west" has words for "food"');
+      expect(wrong((x) => { x.atlas.regions[0]!.figures!["cows"] = 3; })).toContain('"west" has a figure "cows"');
+    });
+    await and("the place among all regions is counted from the figures, never typed", () => {
+      const { atlas } = rich();
+      expect(atlas.regions.map((r) => rankOf(atlas, "people", r.id))).toEqual([2, 1]);
+      atlas.regions[0]!.figures = { people: 200 };
+      expect(atlas.regions.map((r) => rankOf(atlas, "people", r.id))).toEqual([1, 1]);
+    });
+    await and("the teacher's sheet has them all, with the source", () => {
+      for (const words of ["Weather", "It rains.", "People", "200", "Census"]) expect(atlasReviewHtml(rich().atlas)).toContain(words);
+    });
+  });
+
+  scenario("every county can be learnt about in depth, with the census's own figures", async ({ given, then, and }) => {
+    const atlas = json("kenya-counties.json") as RegionAtlas;
+    await given("figures and topics for every county", () => {
+      expect(atlas.topics!.length).toBeGreaterThanOrEqual(6);
+      expect(atlas.figures!.map((f) => f.id)).toEqual(["people", "land"]);
+    });
+    await then("they add up to the totals the 2019 census prints", () => {
+      const sum = (id: string) => atlas.regions.reduce((total, r) => total + r.figures![id]!, 0);
+      expect(sum("people")).toBe(47_564_296);
+      expect(Math.abs(sum("land") - 580_876.3)).toBeLessThan(2);
+      const of = (id: string, figure: string) => rankOf(atlas, figure, id);
+      expect([of("nairobi", "people"), of("lamu", "people"), of("marsabit", "land"), of("mombasa", "land")]).toEqual([1, 47, 1, 47]);
+    });
+    await and("no two counties share a sentence, so nothing was copied by mistake", () => {
+      for (const locale of ["en", "sw"] as const) {
+        const all = atlas.regions.flatMap((r) => [...r.about, ...Object.values(r.topics!).flat()].map((w) => w[locale]));
+        expect(all.filter((w, i) => all.indexOf(w) !== i)).toEqual([]);
+      }
+    });
+    await and("the sentences are short enough for a ten-year-old", () => {
+      const long = atlas.regions.flatMap((r) => Object.values(r.topics!).flat()).flatMap((w) => w.en.split(/(?<=[.?!])\s/)).filter((s) => s.split(/\s+/).length > 24);
+      expect(long).toEqual([]);
+    });
   });
 
   scenario("drafts never reach children, and a pack only gets the atlas of its own country", async ({ given, then }) => {

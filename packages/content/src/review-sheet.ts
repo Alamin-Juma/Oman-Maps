@@ -141,7 +141,9 @@ export function atlasReviewHtml(atlas: RegionAtlas): string {
   const { review } = atlas;
   const code = contentFingerprint(atlas);
   const regions = [...atlas.regions].sort((a, b) => a.number - b.number).map((r) => `<section class="task"><h3>${r.number}. ${esc(r.name.en)}</h3>
-${table(row("Name", r.name) + row(esc(atlas.townLabel.en), r.town.name) + r.about.map((x) => row("About", x)).join(""))}${verdict}</section>`).join("");
+${table(row("Name", r.name) + row(esc(atlas.townLabel.en), r.town.name) + r.about.map((x) => row("About", x)).join("")
++ (atlas.topics ?? []).flatMap((topic) => (r.topics?.[topic.id] ?? []).map((x) => row(esc(topic.title.en), x))).join("")
++ (atlas.figures ?? []).map((f) => { const n = r.figures?.[f.id]; const value = n === undefined ? "" : n.toLocaleString("en"); return row(esc(f.label.en), { en: `${value} ${f.unit.en}`.trim(), sw: `${value} ${f.unit.sw}`.trim() }); }).join(""))}${verdict}</section>`).join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teacher review: ${esc(atlas.title.en)}</title>
@@ -152,6 +154,7 @@ ${STYLE}</style></head><body>
 ${review.status === "approved" ? "" : `<p class="note"><strong>These words are not yet approved for children.</strong></p>`}
 ${review.notes ? `<p><strong>Please look closely at:</strong> ${esc(review.notes)}</p>` : ""}
 <p>For each place, tick <strong>Good</strong>, or tick <strong>Change</strong> and write what it should say. Is each fact true today? Would your pupils understand it? Is the Kiswahili natural?</p>
+${(atlas.figures ?? []).map((f) => `<p>${esc(f.label.en)}: ${esc(f.source.name)}, ${esc(f.source.url)}</p>`).join("")}
 <h2>${esc(atlas.title.en)} <small lang="sw">${esc(atlas.title.sw)}</small></h2>${regions}
 ${decision(code)}
 </body></html>

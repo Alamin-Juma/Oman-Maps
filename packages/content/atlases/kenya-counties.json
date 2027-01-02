@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "kenya-counties",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "country": "KE",
   "title": { "en": "Counties", "sw": "Kaunti" },
   "unit": { "en": "county", "sw": "kaunti" },
@@ -9,7 +9,7 @@
   "review": {
     "status": "draft",
     "reviewedBy": null,
-    "notes": "Every fact and both languages need a teacher. County towns to check: Laikipia (Rumuruti or Nanyuki), Kirinyaga (Kerugoya or Kutus), Taita Taveta (Mwatate or Wundanyi), Vihiga (Mbale). Check how the northern border is drawn (the Ilemi area)."
+    "notes": "Every fact and both languages need a teacher. County towns to check: Laikipia (Rumuruti or Nanyuki), Kirinyaga (Kerugoya or Kutus), Taita Taveta (Mwatate or Wundanyi), Vihiga (Mbale). Facts that can change: the two northern white rhinos (Laikipia). Words to check in Kiswahili: animal names (korongo is used for the crane and for the roan antelope; nyani, mbega, nzohe) and the sentences about peoples and their history (Murang'a, Nandi, Siaya, Nyamira, Narok). Check how the northern border is drawn (the Ilemi area)."
   },
   "source": {
     "name": "geoBoundaries gbOpen KEN ADM1, from RCMRD",
@@ -18,6 +18,18 @@
     "sha256": "6ec0c78cadfb36002a4eb2e11fe7f10a29e1a5a17d5cb5528ec91dfaaf2173d4",
     "nameProperty": "shapeName"
   },
+  "figures": [
+    { "id": "people", "label": { "en": "People (2019 census)", "sw": "Watu (sensa ya 2019)" }, "unit": { "en": "", "sw": "" }, "source": { "name": "Kenya National Bureau of Statistics, 2019 Kenya Population and Housing Census, Volume I, table 2.4", "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-1-Population-By-County-And-Sub-County.pdf" } },
+    { "id": "land", "label": { "en": "Land", "sw": "Ardhi" }, "unit": { "en": "square km", "sw": "km za mraba" }, "source": { "name": "Kenya National Bureau of Statistics, 2019 Kenya Population and Housing Census, Volume I, table 2.4", "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-1-Population-By-County-And-Sub-County.pdf" } }
+  ],
+  "topics": [
+    { "id": "land", "icon": "⛰️", "title": { "en": "The land", "sw": "Ardhi yake" } },
+    { "id": "weather", "icon": "🌦️", "title": { "en": "Weather", "sw": "Hali ya hewa" } },
+    { "id": "work", "icon": "🌾", "title": { "en": "Farming and work", "sw": "Kilimo na kazi" } },
+    { "id": "nature", "icon": "🐘", "title": { "en": "Animals and nature", "sw": "Wanyama na mazingira" } },
+    { "id": "heritage", "icon": "🏛️", "title": { "en": "Places and stories", "sw": "Mahali na hadithi" } },
+    { "id": "talk", "icon": "💬", "title": { "en": "Talk about it", "sw": "Jadilianeni" } }
+  ],
   "regions": [
     {
       "id": "mombasa",
@@ -29,7 +41,16 @@
       },
       "about": [
         { "en": "Mombasa is Kenya's biggest port. Its old centre is an island in the Indian Ocean.", "sw": "Mombasa ndiyo bandari kubwa zaidi ya Kenya. Mji wake wa kale uko kwenye kisiwa katika Bahari ya Hindi." }
-      ]
+      ],
+      "figures": { "people": 1208333, "land": 219.9 },
+      "topics": {
+        "land": [{ "en": "The old town is on an island. Two sea creeks run around it, and bridges, a causeway and a ferry join it to the land.", "sw": "Mji wa kale uko kwenye kisiwa. Vijito viwili vya bahari vinauzunguka, na madaraja na feri hukiunganisha na nchi kavu." }],
+        "weather": [{ "en": "Hot and damp all year, with a breeze from the sea. The most rain falls in April and May.", "sw": "Joto na unyevu mwaka mzima, pamoja na upepo kutoka baharini. Mvua nyingi hunyesha Aprili na Mei." }],
+        "work": [{ "en": "Big ships bring goods here, and trains and lorries carry them inland. Many people work at the port, in hotels and in fishing.", "sw": "Meli kubwa huleta bidhaa hapa, na treni na malori huzipeleka bara. Watu wengi hufanya kazi bandarini, hotelini na katika uvuvi." }],
+        "nature": [{ "en": "Mangrove trees grow in the salty creeks. Small fish hide among their roots, and coral grows under the sea.", "sw": "Mikoko hukua kwenye vijito vya maji ya chumvi. Samaki wadogo hujificha kwenye mizizi yake, na matumbawe hukua chini ya bahari." }],
+        "heritage": [{ "en": "Fort Jesus was built by the Portuguese more than 400 years ago to guard the harbour. Today it is a museum.", "sw": "Ngome ya Yesu ilijengwa na Wareno zaidi ya miaka 400 iliyopita ili kulinda bandari. Leo ni jumba la makumbusho." }],
+        "talk": [{ "en": "What things in your home may have come to Kenya on a ship?", "sw": "Ni vitu gani nyumbani kwenu huenda vilikuja Kenya kwa meli?" }]
+      }
     },
     {
       "id": "kwale",
@@ -41,7 +62,16 @@
       },
       "about": [
         { "en": "Kwale is on the south coast. It has the green Shimba Hills and long sandy beaches.", "sw": "Kwale iko pwani ya kusini. Ina Milima ya Shimba yenye kijani kibichi na fukwe ndefu za mchanga." }
-      ]
+      ],
+      "figures": { "people": 866820, "land": 8267.1 },
+      "topics": {
+        "land": [{ "en": "White beaches lie along the sea. Behind them the land rises to the Shimba Hills, and further inland it is dry.", "sw": "Fukwe nyeupe ziko kando ya bahari. Nyuma yake ardhi huinuka hadi Milima ya Shimba, na mbali zaidi bara ni pakavu." }],
+        "weather": [{ "en": "The coast is warm and damp. The Shimba Hills are cooler and often misty, and the west gets little rain.", "sw": "Pwani kuna joto na unyevu. Milima ya Shimba ni baridi kidogo na mara nyingi ina ukungu, na magharibi hupata mvua kidogo." }],
+        "work": [{ "en": "Farmers grow coconuts, cashew nuts and maize. Others fish, or work in the hotels at Diani beach.", "sw": "Wakulima hupanda minazi, mikorosho na mahindi. Wengine huvua samaki, au hufanya kazi katika hoteli za ufuo wa Diani." }],
+        "nature": [{ "en": "The Shimba Hills are the home of the sable antelope, which has long, curved horns. Elephants live in the forest too.", "sw": "Milima ya Shimba ni makao ya palahala, swala mwenye pembe ndefu zilizopinda. Tembo pia wanaishi msituni humo." }],
+        "heritage": [{ "en": "Some old forests near the sea, called kayas, are sacred places. People have protected their trees for hundreds of years.", "sw": "Baadhi ya misitu ya kale karibu na bahari, iitwayo kaya, ni mahali patakatifu. Watu wamelinda miti yake kwa mamia ya miaka." }],
+        "talk": [{ "en": "Why might people decide that nobody may cut the trees in a forest?", "sw": "Kwa nini watu wanaweza kuamua kwamba mtu yeyote asikate miti ya msitu fulani?" }]
+      }
     },
     {
       "id": "kilifi",
@@ -53,7 +83,16 @@
       },
       "about": [
         { "en": "At Gedi, in Kilifi, you can walk through the ruins of an old Swahili town near the sea.", "sw": "Huko Gedi, Kilifi, unaweza kutembea kwenye magofu ya mji wa kale wa Waswahili karibu na bahari." }
-      ]
+      ],
+      "figures": { "people": 1453787, "land": 12539.7 },
+      "topics": {
+        "land": [{ "en": "This is a long stretch of coast with creeks and beaches. The River Galana, also called Sabaki, meets the sea near Malindi.", "sw": "Hili ni eneo refu la pwani lenye vijito na fukwe. Mto Galana, unaoitwa pia Sabaki, huingia baharini karibu na Malindi." }],
+        "weather": [{ "en": "Warm and damp beside the sea, and much drier inland. Most rain falls from April to June.", "sw": "Kuna joto na unyevu kando ya bahari, na ukavu zaidi bara. Mvua nyingi hunyesha kuanzia Aprili hadi Juni." }],
+        "work": [{ "en": "People grow coconuts, cashew nuts, mangoes and cassava. They also catch fish, and make salt from sea water.", "sw": "Watu hupanda minazi, mikorosho, miembe na mihogo. Pia huvua samaki, na hutengeneza chumvi kutoka kwa maji ya bahari." }],
+        "nature": [{ "en": "In the Arabuko Sokoke Forest lives a tiny animal with a long nose, the golden-rumped sengi. Sea turtles lay their eggs at Watamu.", "sw": "Katika Msitu wa Arabuko Sokoke anaishi mnyama mdogo mwenye pua ndefu aitwaye sengi. Kasa wa baharini hutaga mayai Watamu." }],
+        "heritage": [{ "en": "At Malindi stands a stone pillar put there by the sailor Vasco da Gama, who came from Portugal more than 500 years ago.", "sw": "Huko Malindi kuna nguzo ya mawe iliyowekwa na baharia Vasco da Gama, aliyekuja kutoka Ureno zaidi ya miaka 500 iliyopita." }],
+        "talk": [{ "en": "How can the sun turn sea water into salt? Try it with a saucer.", "sw": "Jua linawezaje kugeuza maji ya bahari kuwa chumvi? Jaribu kwa kutumia kisahani." }]
+      }
     },
     {
       "id": "tana-river",
@@ -65,7 +104,16 @@
       },
       "about": [
         { "en": "This county is named after the River Tana, Kenya's longest river, which flows through it to the sea.", "sw": "Kaunti hii imepewa jina la Mto Tana, mto mrefu zaidi nchini Kenya, unaopita hapa kuelekea baharini." }
-      ]
+      ],
+      "figures": { "people": 315943, "land": 37950.5 },
+      "topics": {
+        "land": [{ "en": "Most of the land is low and flat. Near the sea the river splits into many branches and makes a wide, wet delta.", "sw": "Sehemu kubwa ya ardhi ni ya chini na tambarare. Karibu na bahari mto hugawanyika katika matawi mengi na kuunda delta pana yenye maji." }],
+        "weather": [{ "en": "Hot, with little rain. When heavy rain falls far away in the highlands, the river can flood here.", "sw": "Kuna joto na mvua kidogo. Mvua kubwa ikinyesha mbali kwenye nyanda za juu, mto unaweza kufurika hapa." }],
+        "work": [{ "en": "People herd cattle and goats on the dry land. Near the river farmers grow mangoes, rice, maize and bananas.", "sw": "Watu hufuga ng'ombe na mbuzi kwenye ardhi kavu. Karibu na mto wakulima hupanda miembe, mpunga, mahindi na migomba." }],
+        "nature": [{ "en": "Two rare monkeys live only in the forests beside this river: the Tana red colobus and the Tana mangabey.", "sw": "Aina mbili za nyani adimu, mbega mwekundu wa Tana na mangabey wa Tana, huishi kwenye misitu iliyo kando ya mto huu pekee duniani." }],
+        "heritage": [{ "en": "The Tana Delta is known around the world for its water birds. Thousands of them feed and nest there.", "sw": "Delta ya Tana inajulikana duniani kwa ndege wake wa majini. Maelfu yao hula na kutengeneza viota huko." }],
+        "talk": [{ "en": "A flood can hurt people and also help farmers. How can both be true?", "sw": "Mafuriko yanaweza kudhuru watu na pia kusaidia wakulima. Inawezekanaje yote mawili yawe kweli?" }]
+      }
     },
     {
       "id": "lamu",
@@ -77,7 +125,16 @@
       },
       "about": [
         { "en": "Lamu has many islands. Lamu Old Town is one of the oldest Swahili towns where people still live.", "sw": "Lamu ina visiwa vingi. Mji wa Kale wa Lamu ni mmoja wa miji ya kale zaidi ya Waswahili ambako watu bado wanaishi." }
-      ]
+      ],
+      "figures": { "people": 143920, "land": 6253.3 },
+      "topics": {
+        "land": [{ "en": "The county is part islands and part mainland. Lamu, Manda and Pate are the biggest islands.", "sw": "Kaunti hii ina visiwa na sehemu ya bara. Lamu, Manda na Pate ndivyo visiwa vikubwa zaidi." }],
+        "weather": [{ "en": "Hot and damp, with steady sea winds. The winds change direction during the year, and sailing boats have used them for centuries.", "sw": "Kuna joto na unyevu, pamoja na pepo za bahari. Pepo hubadili mwelekeo katika mwaka, na mashua za matanga zimezitumia kwa karne nyingi." }],
+        "work": [{ "en": "People fish, build wooden boats called dhows, farm, and welcome visitors. A large new port has opened on the mainland.", "sw": "Watu huvua samaki, hujenga majahazi ya mbao, hulima, na hukaribisha wageni. Bandari mpya kubwa imefunguliwa upande wa bara." }],
+        "nature": [{ "en": "Long mangrove forests line the shore, and sea turtles and dugongs live in the water. A dugong is a large, gentle animal that eats sea grass.", "sw": "Misitu mirefu ya mikoko iko ufuoni, na kasa na nguva huishi majini. Nguva ni mnyama mkubwa mpole anayekula nyasi za baharini." }],
+        "heritage": [{ "en": "The streets of Lamu Old Town are so narrow that people walk or ride donkeys. Many houses have beautifully carved wooden doors.", "sw": "Mitaa ya Mji wa Kale wa Lamu ni myembamba hivi kwamba watu hutembea au hupanda punda. Nyumba nyingi zina milango ya mbao iliyochongwa vizuri." }],
+        "talk": [{ "en": "What would change in your town if there were donkeys and no cars?", "sw": "Nini kingebadilika katika mji wenu kama kungekuwa na punda bila magari?" }]
+      }
     },
     {
       "id": "taita-taveta",
@@ -89,7 +146,16 @@
       },
       "about": [
         { "en": "The cool Taita Hills rise above hot, dry plains. Much of the county is in Tsavo, where elephants live.", "sw": "Milima ya Taita yenye baridi imeinuka juu ya nyanda zenye joto na ukavu. Sehemu kubwa ya kaunti iko Tsavo, wanakoishi ndovu." }
-      ]
+      ],
+      "figures": { "people": 340671, "land": 17152.0 },
+      "topics": {
+        "land": [{ "en": "Steep hills stand like islands above flat, dry plains. Near the border with Tanzania are Lake Jipe and Lake Chala.", "sw": "Milima yenye miteremko mikali imesimama kama visiwa juu ya tambarare kavu. Karibu na mpaka wa Tanzania kuna Ziwa Jipe na Ziwa Chala." }],
+        "weather": [{ "en": "The hills are cool and catch the clouds, so they get more rain. The plains below are hot and dry.", "sw": "Milimani kuna baridi na mawingu, kwa hiyo hupata mvua zaidi. Tambarare za chini zina joto na ukavu." }],
+        "work": [{ "en": "Farmers grow vegetables, beans and maize on the hills, and bananas at Taveta. Sisal is grown on the plains, and people dig for gemstones.", "sw": "Wakulima hupanda mboga, maharagwe na mahindi milimani, na migomba huko Taveta. Mkonge hupandwa tambarare, na watu huchimba vito vya thamani." }],
+        "nature": [{ "en": "Tsavo has large herds of elephants, red from the dust they throw on their backs. Clear water bubbles up at Mzima Springs, where hippos live.", "sw": "Tsavo ina makundi makubwa ya tembo, wekundu kwa vumbi wanalojirushia mgongoni. Maji safi hububujika kwenye Chemchemi za Mzima, ambako viboko huishi." }],
+        "heritage": [{ "en": "Soldiers fought here in the First World War, more than 100 years ago. You can still see where they dug in near Taveta.", "sw": "Wanajeshi walipigana hapa katika Vita vya Kwanza vya Dunia, zaidi ya miaka 100 iliyopita. Bado unaweza kuona mahali walipojichimbia karibu na Taveta." }],
+        "talk": [{ "en": "Why is the top of a hill cooler than the plain below it?", "sw": "Kwa nini kilele cha mlima kina baridi kuliko tambarare iliyo chini yake?" }]
+      }
     },
     {
       "id": "garissa",
@@ -101,7 +167,16 @@
       },
       "about": [
         { "en": "Garissa is hot, dry and mostly flat. The River Tana flows along its western side.", "sw": "Garissa ina joto, ni kavu na sehemu kubwa ni tambarare. Mto Tana unapita upande wake wa magharibi." }
-      ]
+      ],
+      "figures": { "people": 841353, "land": 44736.0 },
+      "topics": {
+        "land": [{ "en": "The land is low and nearly flat, covered with thorny bushes and sand. The River Tana is the only river here that flows all year.", "sw": "Ardhi ni ya chini na karibu tambarare, yenye vichaka vya miiba na mchanga. Mto Tana ndio mto pekee hapa unaotiririka mwaka mzima." }],
+        "weather": [{ "en": "Very hot, with little rain. Some years the rain hardly comes at all, and grass and water are hard to find.", "sw": "Kuna joto kali na mvua kidogo. Miaka mingine mvua karibu haiji kabisa, na nyasi na maji huwa vigumu kupata." }],
+        "work": [{ "en": "Most families keep camels, cattle and goats, and Garissa town has a large animal market. Farms beside the river grow fruit and vegetables.", "sw": "Familia nyingi hufuga ngamia, ng'ombe na mbuzi, na mji wa Garissa una soko kubwa la mifugo. Mashamba kando ya mto hukuza matunda na mboga." }],
+        "nature": [{ "en": "The hirola, one of the rarest antelopes in the world, lives in this part of Kenya. Giraffes walk close to Garissa town.", "sw": "Hirola, mmoja wa swala adimu zaidi duniani, anaishi sehemu hii ya Kenya. Twiga hutembea karibu na mji wa Garissa." }],
+        "heritage": [{ "en": "The strong sun is useful too. A large field of solar panels near Garissa town turns sunlight into electricity.", "sw": "Jua kali lina faida pia. Uwanja mkubwa wa paneli za sola karibu na mji wa Garissa hugeuza mwanga wa jua kuwa umeme." }],
+        "talk": [{ "en": "How many things at home could run on power from the sun?", "sw": "Ni vitu vingapi nyumbani vinavyoweza kutumia nguvu za jua?" }]
+      }
     },
     {
       "id": "wajir",
@@ -113,7 +188,16 @@
       },
       "about": [
         { "en": "Wajir is flat and dry. People get water from wells and keep camels, cattle and goats.", "sw": "Wajir ni tambarare na kavu. Watu hupata maji kutoka visimani na hufuga ngamia, ng'ombe na mbuzi." }
-      ]
+      ],
+      "figures": { "people": 781263, "land": 56773.1 },
+      "topics": {
+        "land": [{ "en": "A wide plain with hardly a hill. In the rainy season water collects in low places, and then it dries up again.", "sw": "Tambarare pana isiyo na vilima vingi. Wakati wa mvua maji hukusanyika mahali pa chini, kisha hukauka tena." }],
+        "weather": [{ "en": "Hot all year. Rain is rare, and it may fall heavily in one place and not at all in the next.", "sw": "Kuna joto mwaka mzima. Mvua ni adimu, na inaweza kunyesha sana mahali pamoja na isinyeshe kabisa mahali pengine." }],
+        "work": [{ "en": "Herding is the main work. Camels give milk even when it is very dry, and the milk is sold in town.", "sw": "Ufugaji ndiyo kazi kuu. Ngamia hutoa maziwa hata wakati wa ukavu mkubwa, na maziwa hayo huuzwa mjini." }],
+        "nature": [{ "en": "Giraffes, ostriches and small antelopes live in the bush. They can go a long time with very little water.", "sw": "Twiga, mbuni na swala wadogo huishi vichakani. Wanaweza kukaa muda mrefu kwa maji kidogo sana." }],
+        "heritage": [{ "en": "Wajir grew up around its wells. For hundreds of years herders have brought their animals here to drink.", "sw": "Wajir ilikua kuzunguka visima vyake. Kwa mamia ya miaka wafugaji wameleta mifugo yao hapa kunywa maji." }],
+        "talk": [{ "en": "A camel can walk for days without drinking. What helps it do that?", "sw": "Ngamia anaweza kutembea kwa siku kadhaa bila kunywa maji. Ni nini humsaidia?" }]
+      }
     },
     {
       "id": "mandera",
@@ -125,7 +209,16 @@
       },
       "about": [
         { "en": "Mandera is the north-east corner of Kenya, where it meets Ethiopia and Somalia.", "sw": "Mandera ni pembe ya kaskazini-mashariki ya Kenya, inapokutana na Ethiopia na Somalia." }
-      ]
+      ],
+      "figures": { "people": 867457, "land": 25939.8 },
+      "topics": {
+        "land": [{ "en": "Dry plains with rocky hills in the west and north. The River Daua marks the border with Ethiopia.", "sw": "Tambarare kavu zenye vilima vya mawe magharibi na kaskazini. Mto Daua ndio mpaka na Ethiopia." }],
+        "weather": [{ "en": "One of the hottest and driest places in Kenya. Rain comes in two short seasons.", "sw": "Ni mojawapo ya maeneo yenye joto na ukavu zaidi nchini Kenya. Mvua huja katika misimu miwili mifupi." }],
+        "work": [{ "en": "People keep camels, goats, sheep and cattle. Along the river they grow onions, melons, mangoes and bananas.", "sw": "Watu hufuga ngamia, mbuzi, kondoo na ng'ombe. Kando ya mto hupanda vitunguu, matikiti, miembe na migomba." }],
+        "nature": [{ "en": "Crocodiles live in the River Daua. Malka Mari, beside the river, is one of Kenya's quietest and furthest national parks.", "sw": "Mamba huishi katika Mto Daua. Malka Mari, kando ya mto huo, ni mojawapo ya hifadhi za taifa tulivu na za mbali zaidi nchini Kenya." }],
+        "heritage": [{ "en": "Three countries meet near Mandera town, so traders there use goods, money and languages from all three.", "sw": "Nchi tatu hukutana karibu na mji wa Mandera, kwa hiyo wafanyabiashara hutumia bidhaa, pesa na lugha za nchi zote tatu." }],
+        "talk": [{ "en": "What would be interesting about living where three countries meet?", "sw": "Ni nini kingevutia kuhusu kuishi mahali nchi tatu zinapokutana?" }]
+      }
     },
     {
       "id": "marsabit",
@@ -137,7 +230,16 @@
       },
       "about": [
         { "en": "Mount Marsabit is a green, forested mountain in the middle of dry land. The Chalbi Desert is here too.", "sw": "Mlima Marsabit ni mlima wenye msitu wa kijani katikati ya nchi kavu. Jangwa la Chalbi pia liko hapa." }
-      ]
+      ],
+      "figures": { "people": 459785, "land": 70944.1 },
+      "topics": {
+        "land": [{ "en": "This is Kenya's largest county. It reaches from Lake Turkana, over desert and old volcanoes, to the border with Ethiopia.", "sw": "Hii ndiyo kaunti kubwa zaidi ya Kenya. Inaanzia Ziwa Turkana, kupitia jangwa na volkano za kale, hadi mpaka wa Ethiopia." }],
+        "weather": [{ "en": "The low land is hot, dry and very windy. Up on Mount Marsabit it is cool, and mist often covers the trees.", "sw": "Maeneo ya chini yana joto, ukavu na upepo mwingi. Juu ya Mlima Marsabit kuna baridi, na ukungu mara nyingi hufunika miti." }],
+        "work": [{ "en": "Most people herd camels, goats and sheep. Some fish in the lake, and hundreds of tall wind turbines make electricity near it.", "sw": "Watu wengi hufuga ngamia, mbuzi na kondoo. Wengine huvua ziwani, na mamia ya mitambo mirefu ya upepo huzalisha umeme karibu nalo." }],
+        "nature": [{ "en": "Elephants drink at lakes that lie inside old craters on the mountain. Many crocodiles live in Lake Turkana.", "sw": "Tembo hunywa maji kwenye maziwa yaliyo ndani ya kreta za kale mlimani. Mamba wengi huishi katika Ziwa Turkana." }],
+        "heritage": [{ "en": "At Koobi Fora, by the lake, scientists have found bones and stone tools of people who lived more than a million years ago.", "sw": "Huko Koobi Fora, kando ya ziwa, wanasayansi wamepata mifupa na zana za mawe za watu walioishi zaidi ya miaka milioni moja iliyopita." }],
+        "talk": [{ "en": "Why is a windy place good for making electricity?", "sw": "Kwa nini mahali penye upepo panafaa kwa kuzalisha umeme?" }]
+      }
     },
     {
       "id": "isiolo",
@@ -149,7 +251,16 @@
       },
       "about": [
         { "en": "The River Ewaso Ng'iro crosses this dry county. Elephants and zebras come to it to drink.", "sw": "Mto Ewaso Ng'iro unapita katika kaunti hii kavu. Ndovu na pundamilia huja hapo kunywa maji." }
-      ]
+      ],
+      "figures": { "people": 268002, "land": 25350.6 },
+      "topics": {
+        "land": [{ "en": "Mostly flat, dry land with a few rocky hills. Small springs of clear water come out of the ground.", "sw": "Sehemu kubwa ni tambarare kavu yenye vilima vichache vya mawe. Chemchemi ndogo za maji safi hutoka ardhini." }],
+        "weather": [{ "en": "Hot and dry for most of the year, with warm nights. The land nearest the highlands gets a little more rain.", "sw": "Kuna joto na ukavu sehemu kubwa ya mwaka, na usiku huwa na joto. Eneo lililo karibu na nyanda za juu hupata mvua zaidi kidogo." }],
+        "work": [{ "en": "Herding cattle, goats and camels is the main work. Main roads from the north meet in Isiolo town, so trade is important.", "sw": "Kufuga ng'ombe, mbuzi na ngamia ndiyo kazi kuu. Barabara kuu za kaskazini hukutana mjini Isiolo, kwa hiyo biashara ni muhimu." }],
+        "nature": [{ "en": "Buffalo Springs and Shaba reserves have Grevy's zebras, which have very thin stripes, and giraffes with a pattern like a net.", "sw": "Hifadhi za Buffalo Springs na Shaba zina pundamilia wa Grevy, wenye mistari myembamba sana, na twiga wenye madoa kama wavu." }],
+        "heritage": [{ "en": "Isiolo is often called the gateway to the north, because travellers to northern Kenya pass through it.", "sw": "Isiolo mara nyingi huitwa lango la kaskazini, kwa sababu wasafiri wanaoenda kaskazini mwa Kenya hupitia hapo." }],
+        "talk": [{ "en": "What would you pack for a long journey across dry land?", "sw": "Ungebeba nini kwa safari ndefu katika nchi kavu?" }]
+      }
     },
     {
       "id": "meru",
@@ -161,7 +272,16 @@
       },
       "about": [
         { "en": "Meru is on the north-eastern side of Mount Kenya. Farmers grow tea, coffee and bananas.", "sw": "Meru iko upande wa kaskazini-mashariki wa Mlima Kenya. Wakulima hulima chai, kahawa na ndizi." }
-      ]
+      ],
+      "figures": { "people": 1545714, "land": 7006.3 },
+      "topics": {
+        "land": [{ "en": "The land drops from the snowy top of Mount Kenya, past the green Nyambene Hills, to hot plains in the east.", "sw": "Ardhi hushuka kutoka kilele cha Mlima Kenya chenye theluji, kupitia Milima ya Nyambene, hadi tambarare zenye joto mashariki." }],
+        "weather": [{ "en": "High places are cold and wet. The eastern plains are warm and much drier.", "sw": "Maeneo ya juu yana baridi na mvua. Tambarare za mashariki zina joto na ukavu zaidi." }],
+        "work": [{ "en": "Farmers also grow potatoes, beans, maize and wheat. Good soil made by old volcanoes helps the crops.", "sw": "Wakulima pia hupanda viazi, maharagwe, mahindi na ngano. Udongo mzuri uliotokana na volkano za kale husaidia mimea." }],
+        "nature": [{ "en": "Meru National Park has rhinos, lions and many streams. Elsa, a lioness raised by people and set free, is buried there.", "sw": "Hifadhi ya Taifa ya Meru ina vifaru, simba na mito mingi midogo. Elsa, simba jike aliyelelewa na watu kisha akaachiwa huru, amezikwa huko." }],
+        "heritage": [{ "en": "Meru has its own museum, in one of the town's oldest buildings. It shows how people here lived, farmed and healed the sick.", "sw": "Meru ina jumba lake la makumbusho, katika mojawapo ya majengo ya kale zaidi mjini. Huonyesha jinsi watu walivyoishi, walivyolima na walivyotibu wagonjwa." }],
+        "talk": [{ "en": "Why do different crops grow at the top and at the bottom of a mountain?", "sw": "Kwa nini mazao tofauti hukua juu na chini ya mlima?" }]
+      }
     },
     {
       "id": "tharaka-nithi",
@@ -174,7 +294,16 @@
       },
       "about": [
         { "en": "The land falls from the high, cool slopes of Mount Kenya to hot, dry lowlands near the River Tana.", "sw": "Ardhi hushuka kutoka miteremko ya juu yenye baridi ya Mlima Kenya hadi nyanda za chini zenye joto karibu na Mto Tana." }
-      ]
+      ],
+      "figures": { "people": 393177, "land": 2564.4 },
+      "topics": {
+        "land": [{ "en": "Rivers from Mount Kenya have cut deep valleys here. Waterfalls drop over the rocks, and the land gets lower towards the east.", "sw": "Mito kutoka Mlima Kenya imechimba mabonde marefu hapa. Maporomoko ya maji huanguka juu ya miamba, na ardhi hushuka kuelekea mashariki." }],
+        "weather": [{ "en": "Cool and rainy in the west near the mountain. Hot, with little rain, in the east.", "sw": "Kuna baridi na mvua magharibi karibu na mlima. Mashariki kuna joto na mvua kidogo." }],
+        "work": [{ "en": "Tea, coffee and milk come from the upper land. Lower down, farmers grow millet, sorghum and green grams and keep goats and bees.", "sw": "Chai, kahawa na maziwa hutoka maeneo ya juu. Chini zaidi, wakulima hupanda mawele, mtama na pojo na kufuga mbuzi na nyuki." }],
+        "nature": [{ "en": "Forest covers the mountain side. Elephants, monkeys and many birds live among the tall trees and bamboo.", "sw": "Msitu hufunika upande wa mlima. Tembo, nyani na ndege wengi huishi kati ya miti mirefu na mianzi." }],
+        "heritage": [{ "en": "Chogoria is a starting point for climbers. Many people say that path up Mount Kenya is the most beautiful.", "sw": "Chogoria ni mahali pa kuanzia kwa wapanda mlima. Watu wengi husema njia hiyo ya kupanda Mlima Kenya ndiyo nzuri zaidi." }],
+        "talk": [{ "en": "Millet and sorghum need less water than maize. Where would you plant each one?", "sw": "Mawele na mtama huhitaji maji kidogo kuliko mahindi. Ungepanda kila moja wapi?" }]
+      }
     },
     {
       "id": "embu",
@@ -186,7 +315,16 @@
       },
       "about": [
         { "en": "Embu reaches from Mount Kenya down to the River Tana, where dams are used to make electricity.", "sw": "Embu inaanzia Mlima Kenya hadi Mto Tana, ambako mabwawa hutumiwa kuzalisha umeme." }
-      ]
+      ],
+      "figures": { "people": 608599, "land": 2820.7 },
+      "topics": {
+        "land": [{ "en": "High and green in the north-west, low and dry in the south-east. The River Tana fills large lakes behind the dams.", "sw": "Juu na kijani kibichi kaskazini-magharibi, chini na pakavu kusini-mashariki. Mto Tana hujaza maziwa makubwa nyuma ya mabwawa." }],
+        "weather": [{ "en": "The upper part is cool with good rain. The lower part, called Mbeere, is warm and dry.", "sw": "Sehemu ya juu ina baridi na mvua ya kutosha. Sehemu ya chini, iitwayo Mbeere, ina joto na ukavu." }],
+        "work": [{ "en": "Farmers grow coffee, tea and macadamia nuts up high. Lower down they grow mangoes, green grams and sorghum.", "sw": "Wakulima hupanda kahawa, chai na makadamia maeneo ya juu. Chini zaidi hupanda miembe, pojo na mtama." }],
+        "nature": [{ "en": "Mwea National Reserve, beside the dams, has giraffes, zebras and hippos.", "sw": "Hifadhi ya Taifa ya Mwea, kando ya mabwawa, ina twiga, pundamilia na viboko." }],
+        "heritage": [{ "en": "Falling water turns big machines inside the dams. The electricity they make lights homes in many parts of Kenya.", "sw": "Maji yanayoanguka huzungusha mashine kubwa ndani ya mabwawa. Umeme wake huwasha taa katika nyumba nyingi nchini Kenya." }],
+        "talk": [{ "en": "What might happen to the lights if it did not rain for a long time?", "sw": "Nini kinaweza kutokea kwa taa kama mvua isingenyesha kwa muda mrefu?" }]
+      }
     },
     {
       "id": "kitui",
@@ -198,7 +336,16 @@
       },
       "about": [
         { "en": "Kitui is hot and dry for much of the year. Many farmers grow green grams, which need little water.", "sw": "Kitui ina joto na ukavu kwa sehemu kubwa ya mwaka. Wakulima wengi hulima ndengu, zinazohitaji maji kidogo." }
-      ]
+      ],
+      "figures": { "people": 1136187, "land": 30429.5 },
+      "topics": {
+        "land": [{ "en": "Low hills and plains with red and sandy soil. Most rivers are sand for much of the year, with water hidden underneath.", "sw": "Vilima vifupi na tambarare zenye udongo mwekundu na wa mchanga. Mito mingi huwa mchanga sehemu kubwa ya mwaka, na maji hujificha chini yake." }],
+        "weather": [{ "en": "The rain comes in two seasons and often ends early. Hills are a little cooler than the plains.", "sw": "Mvua huja katika misimu miwili na mara nyingi huisha mapema. Vilimani kuna baridi kidogo kuliko tambarare." }],
+        "work": [{ "en": "Farmers also grow sorghum, cowpeas and mangoes. They keep goats and bees, and Kitui honey is well known.", "sw": "Wakulima pia hupanda mtama, kunde na miembe. Hufuga mbuzi na nyuki, na asali ya Kitui inajulikana sana." }],
+        "nature": [{ "en": "Huge baobab trees store water in their fat trunks. The county also touches Tsavo East, where elephants roam.", "sw": "Mibuyu mikubwa huhifadhi maji ndani ya mashina yake manene. Kaunti hii pia inapakana na Tsavo Mashariki, ambako tembo huzurura." }],
+        "heritage": [{ "en": "Nzambani Rock is a giant bare rock that rises above the farms. Old stories are told about it, and visitors climb to the top.", "sw": "Mwamba wa Nzambani ni mwamba mkubwa unaoinuka juu ya mashamba. Hadithi za kale husimuliwa kuuhusu, na wageni hupanda hadi juu." }],
+        "talk": [{ "en": "How do you think people find water in a river of sand?", "sw": "Unafikiri watu hupataje maji kwenye mto wa mchanga?" }]
+      }
     },
     {
       "id": "machakos",
@@ -210,7 +357,16 @@
       },
       "about": [
         { "en": "Machakos is hilly. Farmers cut steps, called terraces, into the hillsides so the rain does not wash the soil away.", "sw": "Machakos ina vilima. Wakulima huchimba matuta kwenye miteremko ili mvua isibebe udongo." }
-      ]
+      ],
+      "figures": { "people": 1421932, "land": 6042.7 },
+      "topics": {
+        "land": [{ "en": "Hills and wide plains. Ol Donyo Sabuk is a mountain that stands alone, with the River Athi flowing around it.", "sw": "Vilima na tambarare pana. Ol Donyo Sabuk ni mlima unaosimama peke yake, huku Mto Athi ukiuzunguka." }],
+        "weather": [{ "en": "Warm days and cool nights. Rain falls in two seasons, but some years there is too little for the crops.", "sw": "Mchana kuna joto na usiku kuna baridi. Mvua huja misimu miwili, lakini miaka mingine haitoshi mazao." }],
+        "work": [{ "en": "Farmers grow maize, beans, fruit and vegetables. Near Nairobi, factories at Athi River make cement and other goods.", "sw": "Wakulima hupanda mahindi, maharagwe, matunda na mboga. Karibu na Nairobi, viwanda vya Athi River hutengeneza saruji na bidhaa nyingine." }],
+        "nature": [{ "en": "At Fourteen Falls the River Athi drops over rocks in many streams. Buffaloes and monkeys live on Ol Donyo Sabuk.", "sw": "Kwenye Maporomoko ya Fourteen Falls, Mto Athi huanguka juu ya miamba kwa vijito vingi. Nyati na nyani huishi Ol Donyo Sabuk." }],
+        "heritage": [{ "en": "Machakos town is older than Nairobi. The wood carvers of Wamunyu make animals and bowls that are sold around the world.", "sw": "Mji wa Machakos ni wa kale kuliko Nairobi. Wachongaji wa Wamunyu hutengeneza wanyama na bakuli za mbao zinazouzwa duniani kote." }],
+        "talk": [{ "en": "Pour water on a slope of soil, then on a slope with steps. Which loses more soil?", "sw": "Mwaga maji kwenye mteremko wa udongo, kisha kwenye mteremko wenye ngazi. Ni upi unapoteza udongo zaidi?" }]
+      }
     },
     {
       "id": "makueni",
@@ -222,7 +378,16 @@
       },
       "about": [
         { "en": "Makueni is known for its sweet mangoes. The Chyulu Hills, made by volcanoes, are in the south.", "sw": "Makueni inajulikana kwa maembe yake matamu. Milima ya Chyulu, iliyotokana na volkano, iko kusini." }
-      ]
+      ],
+      "figures": { "people": 987653, "land": 8169.8 },
+      "topics": {
+        "land": [{ "en": "Hills in the north slope down to low plains. The Chyulu Hills look green and smooth, but inside there are long tunnels made by lava.", "sw": "Vilima vya kaskazini hushuka hadi tambarare za chini. Milima ya Chyulu huonekana kijani na laini, lakini ndani mna mapango marefu yaliyotokana na lava." }],
+        "weather": [{ "en": "Warm and mostly dry. The hills get more rain than the low land near Kibwezi.", "sw": "Kuna joto na ukavu kwa kiasi kikubwa. Vilima hupata mvua zaidi kuliko maeneo ya chini karibu na Kibwezi." }],
+        "work": [{ "en": "Farmers also sell oranges, green grams and honey. A factory here turns mangoes into juice and pulp.", "sw": "Wakulima pia huuza machungwa, pojo na asali. Kiwanda cha hapa hugeuza maembe kuwa juisi na rojo." }],
+        "nature": [{ "en": "Rain that falls on the Chyulu Hills sinks into the rock and comes out far away at Mzima Springs.", "sw": "Mvua inayonyesha kwenye Milima ya Chyulu huingia ndani ya mwamba na kutokea mbali kwenye Chemchemi za Mzima." }],
+        "heritage": [{ "en": "The road and the railway between Nairobi and Mombasa both cross Makueni. Mtito Andei is about halfway, so many travellers stop there.", "sw": "Barabara na reli kati ya Nairobi na Mombasa hupita Makueni. Mtito Andei iko karibu katikati, kwa hiyo wasafiri wengi hupumzika hapo." }],
+        "talk": [{ "en": "Fresh mangoes go bad quickly. In what ways can people keep them longer?", "sw": "Maembe mabichi huharibika haraka. Watu wanaweza kuyahifadhi kwa njia gani?" }]
+      }
     },
     {
       "id": "nyandarua",
@@ -234,7 +399,16 @@
       },
       "about": [
         { "en": "Nyandarua is high, cool land beside the Aberdare Range. Farmers grow many potatoes here.", "sw": "Nyandarua ni nchi ya juu yenye baridi kando ya Safu za Aberdare. Wakulima hulima viazi vingi hapa." }
-      ]
+      ],
+      "figures": { "people": 638289, "land": 3285.7 },
+      "topics": {
+        "land": [{ "en": "A high, flat plain lies beside the mountains. Lake Ol Bolossat is the only natural lake in the middle of Kenya's highlands.", "sw": "Uwanda wa juu uko kando ya milima. Ziwa Ol Bolossat ndilo ziwa pekee la asili katikati ya nyanda za juu za Kenya." }],
+        "weather": [{ "en": "One of the coldest places to live in Kenya. Some mornings there is frost on the grass.", "sw": "Ni mojawapo ya maeneo yenye baridi zaidi ya kuishi nchini Kenya. Asubuhi nyingine kuna jalidi kwenye nyasi." }],
+        "work": [{ "en": "Cabbages, carrots and peas grow well too. Dairy cows like the cool weather, and their milk is sold in the cities.", "sw": "Kabichi, karoti na njegere hukua vizuri pia. Ng'ombe wa maziwa hupenda baridi, na maziwa yao huuzwa mijini." }],
+        "nature": [{ "en": "Hippos and grey crowned cranes live at Lake Ol Bolossat. The crane wears a crown of golden feathers.", "sw": "Viboko na korongo wenye taji huishi katika Ziwa Ol Bolossat. Korongo huyo ana taji la manyoya ya dhahabu." }],
+        "heritage": [{ "en": "Many streams start in the Aberdare forests. They give water to farms, animals and large towns below.", "sw": "Vijito vingi huanzia kwenye misitu ya Aberdare. Huyapa maji mashamba, wanyama na miji mikubwa iliyo chini." }],
+        "talk": [{ "en": "Why do you think a forest in the mountains matters to a town far away?", "sw": "Unafikiri kwa nini msitu wa milimani ni muhimu kwa mji ulio mbali?" }]
+      }
     },
     {
       "id": "nyeri",
@@ -246,7 +420,16 @@
       },
       "about": [
         { "en": "Nyeri lies between two high places: Mount Kenya and the Aberdare Range.", "sw": "Nyeri iko kati ya sehemu mbili za juu: Mlima Kenya na Safu za Aberdare." }
-      ]
+      ],
+      "figures": { "people": 759164, "land": 3325.0 },
+      "topics": {
+        "land": [{ "en": "Ridges and valleys full of streams. From many places you can see snow on Mount Kenya on a clear morning.", "sw": "Miinuko na mabonde yenye vijito vingi. Kutoka sehemu nyingi unaweza kuona theluji ya Mlima Kenya asubuhi isiyo na mawingu." }],
+        "weather": [{ "en": "Cool most of the year, and cold in June and July. There is usually enough rain for crops.", "sw": "Kuna baridi sehemu kubwa ya mwaka, zaidi Juni na Julai. Kwa kawaida kuna mvua ya kutosha kwa mazao." }],
+        "work": [{ "en": "Small farms grow tea and coffee and keep dairy cows. Others grow flowers and vegetables to sell.", "sw": "Mashamba madogo hukuza chai na kahawa na kufuga ng'ombe wa maziwa. Mengine hukuza maua na mboga za kuuza." }],
+        "nature": [{ "en": "Aberdare National Park has elephants, waterfalls and the shy bongo, an orange antelope with white stripes.", "sw": "Hifadhi ya Taifa ya Aberdare ina tembo, maporomoko ya maji na bongo, swala mwenye haya wa rangi ya chungwa na mistari meupe." }],
+        "heritage": [{ "en": "Wangari Maathai was born here. She led people to plant millions of trees and won the Nobel Peace Prize in 2004.", "sw": "Wangari Maathai alizaliwa hapa. Aliongoza watu kupanda mamilioni ya miti na akashinda Tuzo ya Amani ya Nobel mwaka 2004." }],
+        "talk": [{ "en": "Where near you would a new tree help the most?", "sw": "Ni wapi karibu nawe ambapo mti mpya ungesaidia zaidi?" }]
+      }
     },
     {
       "id": "kirinyaga",
@@ -258,7 +441,16 @@
       },
       "about": [
         { "en": "Kirinyaga is on the southern side of Mount Kenya. At Mwea, farmers flood their fields to grow rice.", "sw": "Kirinyaga iko upande wa kusini wa Mlima Kenya. Huko Mwea, wakulima hujaza mashamba maji ili kulima mpunga." }
-      ]
+      ],
+      "figures": { "people": 610411, "land": 1478.3 },
+      "topics": {
+        "land": [{ "en": "The land slopes down from the mountain forest to the flat Mwea plain. Rivers such as the Thiba run through it.", "sw": "Ardhi hushuka kutoka msitu wa mlima hadi uwanda wa Mwea. Mito kama Thiba hupita humo." }],
+        "weather": [{ "en": "Cool and wet near the forest, and warm on the plain. Farmers use river water when there is no rain.", "sw": "Kuna baridi na mvua karibu na msitu, na joto katika uwanda. Wakulima hutumia maji ya mto mvua isiponyesha." }],
+        "work": [{ "en": "Much of the rice grown in Kenya comes from Mwea. Tea and coffee grow higher up, and tomatoes and bananas lower down.", "sw": "Sehemu kubwa ya mchele unaolimwa Kenya hutoka Mwea. Chai na kahawa hukua juu zaidi, na nyanya na migomba chini." }],
+        "nature": [{ "en": "Egrets, herons and ibises walk through the wet rice fields looking for frogs and insects.", "sw": "Yangeyange, korongo na kwarara hutembea katika mashamba ya mpunga yenye maji wakitafuta vyura na wadudu." }],
+        "heritage": [{ "en": "Kirinyaga is an old name for Mount Kenya itself, so the county carries the mountain's name.", "sw": "Kirinyaga ni jina la kale la Mlima Kenya wenyewe, kwa hiyo kaunti hii ina jina la mlima." }],
+        "talk": [{ "en": "How is growing rice different from growing maize?", "sw": "Kupanda mpunga kuna tofauti gani na kupanda mahindi?" }]
+      }
     },
     {
       "id": "muranga",
@@ -270,7 +462,16 @@
       },
       "about": [
         { "en": "Many rivers run down from the Aberdare Range. Tea and coffee grow on the ridges between them.", "sw": "Mito mingi hutiririka kutoka Safu za Aberdare. Chai na kahawa hukua kwenye matuta yaliyo kati ya mito hiyo." }
-      ]
+      ],
+      "figures": { "people": 1056640, "land": 2524.2 },
+      "topics": {
+        "land": [{ "en": "Steep ridges with a river in nearly every valley. The land falls from the mountains in the west to lower land in the east.", "sw": "Miinuko mikali yenye mto karibu kila bonde. Ardhi hushuka kutoka milimani magharibi hadi maeneo ya chini mashariki." }],
+        "weather": [{ "en": "The high west is cool and wet. The east is warmer and drier.", "sw": "Magharibi ya juu kuna baridi na mvua. Mashariki kuna joto na ukavu zaidi." }],
+        "work": [{ "en": "Avocados, bananas and macadamia nuts are grown too. Many Murang'a avocados are sold to other countries.", "sw": "Parachichi, ndizi na makadamia hukuzwa pia. Parachichi nyingi za Murang'a huuzwa katika nchi nyingine." }],
+        "nature": [{ "en": "The forests of the Aberdare Range feed Ndakaini Dam, which sends much of Nairobi its water.", "sw": "Misitu ya Milima ya Aberdare hulisha Bwawa la Ndakaini, ambalo hupeleka maji mengi Nairobi." }],
+        "heritage": [{ "en": "An old story says that the first family of the Kikuyu people, Gikuyu and Mumbi, lived here at Mukurwe wa Nyagathanga.", "sw": "Hadithi ya kale husema kwamba familia ya kwanza ya Wakikuyu, Gikuyu na Mumbi, iliishi hapa Mukurwe wa Nyagathanga." }],
+        "talk": [{ "en": "Ask an older person for a story about where your family comes from.", "sw": "Mwulize mtu mzima hadithi kuhusu asili ya familia yenu." }]
+      }
     },
     {
       "id": "kiambu",
@@ -282,7 +483,16 @@
       },
       "about": [
         { "en": "Kiambu is next to Nairobi. Tea and coffee grow well in its cool, high land.", "sw": "Kiambu iko karibu na Nairobi. Chai na kahawa hustawi katika nchi yake ya juu yenye baridi." }
-      ]
+      ],
+      "figures": { "people": 2417735, "land": 2538.6 },
+      "topics": {
+        "land": [{ "en": "High ridges in the west and lower, flatter land around Thika in the east. Many small rivers flow through it.", "sw": "Miinuko ya juu magharibi na ardhi ya chini iliyo tambarare karibu na Thika mashariki. Mito mingi midogo hupita humo." }],
+        "weather": [{ "en": "Limuru is cold and foggy for part of the year. Thika is warmer and drier.", "sw": "Limuru kuna baridi na ukungu sehemu ya mwaka. Thika kuna joto na ukavu zaidi." }],
+        "work": [{ "en": "Near Thika there are large pineapple farms and many factories. Farmers also sell milk, eggs, chickens and flowers.", "sw": "Karibu na Thika kuna mashamba makubwa ya mananasi na viwanda vingi. Wakulima pia huuza maziwa, mayai, kuku na maua." }],
+        "nature": [{ "en": "Kereita Forest has monkeys, caves and a waterfall. Chania Falls drops into a gorge at Thika.", "sw": "Msitu wa Kereita una nyani, mapango na maporomoko ya maji. Maporomoko ya Chania huanguka kwenye korongo huko Thika." }],
+        "heritage": [{ "en": "Some of the first tea in Kenya was planted at Limuru, more than 100 years ago.", "sw": "Baadhi ya chai ya kwanza nchini Kenya ilipandwa Limuru, zaidi ya miaka 100 iliyopita." }],
+        "talk": [{ "en": "Many people live here and work in Nairobi. What does that do to the roads in the morning?", "sw": "Watu wengi huishi hapa na kufanya kazi Nairobi. Hilo linaathiri vipi barabara asubuhi?" }]
+      }
     },
     {
       "id": "turkana",
@@ -294,7 +504,16 @@
       },
       "about": [
         { "en": "Lake Turkana, the biggest desert lake in the world, is on its eastern side.", "sw": "Ziwa Turkana, ziwa kubwa zaidi duniani lililo jangwani, liko upande wake wa mashariki." }
-      ]
+      ],
+      "figures": { "people": 926976, "land": 68232.9 },
+      "topics": {
+        "land": [{ "en": "A very large, low and dry county with bare hills and sandy rivers. Only one county in Kenya is larger.", "sw": "Kaunti kubwa sana, ya chini na kavu, yenye vilima vitupu na mito ya mchanga. Ni kaunti moja tu Kenya iliyo kubwa zaidi." }],
+        "weather": [{ "en": "Very hot and windy, and it may not rain for many months.", "sw": "Kuna joto kali na upepo mwingi, na mvua inaweza kukosa kwa miezi mingi." }],
+        "work": [{ "en": "Most families herd goats, camels, cattle and donkeys. People also fish in the lake and weave baskets.", "sw": "Familia nyingi hufuga mbuzi, ngamia, ng'ombe na punda. Watu pia huvua ziwani na kusuka vikapu." }],
+        "nature": [{ "en": "Central Island, in the lake, is a volcano with small lakes in its craters. Crocodiles lay their eggs there.", "sw": "Kisiwa cha Kati, kilicho ziwani, ni volkano yenye maziwa madogo ndani ya kreta zake. Mamba hutaga mayai huko." }],
+        "heritage": [{ "en": "In 1984 scientists found the bones of a boy who lived about one and a half million years ago. He is called Turkana Boy.", "sw": "Mwaka 1984 wanasayansi walipata mifupa ya mvulana aliyeishi takriban miaka milioni moja na nusu iliyopita. Anaitwa Mvulana wa Turkana." }],
+        "talk": [{ "en": "What can old bones tell us about how people lived?", "sw": "Mifupa ya kale inaweza kutuambia nini kuhusu jinsi watu walivyoishi?" }]
+      }
     },
     {
       "id": "west-pokot",
@@ -306,7 +525,16 @@
       },
       "about": [
         { "en": "West Pokot has high mountains and deep valleys. The Turkwel Dam makes electricity from river water.", "sw": "Pokot Magharibi ina milima mirefu na mabonde ya kina. Bwawa la Turkwel huzalisha umeme kwa maji ya mto." }
-      ]
+      ],
+      "figures": { "people": 621241, "land": 9123.2 },
+      "topics": {
+        "land": [{ "en": "Mount Mtelo and the Cherangani Hills rise above hot, flat plains that reach to Uganda.", "sw": "Mlima Mtelo na Milima ya Cherangani huinuka juu ya tambarare zenye joto zinazofika Uganda." }],
+        "weather": [{ "en": "Cool and rainy in the hills, hot and dry on the plains.", "sw": "Kuna baridi na mvua milimani, joto na ukavu katika tambarare." }],
+        "work": [{ "en": "Herders keep cattle, goats and camels on the plains. Hill farmers grow maize, potatoes, onions and fruit.", "sw": "Wafugaji hufuga ng'ombe, mbuzi na ngamia katika tambarare. Wakulima wa milimani hupanda mahindi, viazi, vitunguu na matunda." }],
+        "nature": [{ "en": "Elephants walk through Nasolot reserve, near the dam. Forests on the Cherangani Hills keep the rivers flowing.", "sw": "Tembo hupita katika hifadhi ya Nasolot, karibu na bwawa. Misitu ya Milima ya Cherangani huifanya mito iendelee kutiririka." }],
+        "heritage": [{ "en": "The dam stands in a narrow, rocky gorge. Its curved wall is one of the tallest dam walls in Africa.", "sw": "Bwawa liko kwenye korongo jembamba la mawe. Ukuta wake uliopinda ni mojawapo ya kuta ndefu zaidi za mabwawa Afrika." }],
+        "talk": [{ "en": "Why is a narrow gorge a good place to build a dam?", "sw": "Kwa nini korongo jembamba ni mahali pazuri pa kujenga bwawa?" }]
+      }
     },
     {
       "id": "samburu",
@@ -318,7 +546,16 @@
       },
       "about": [
         { "en": "Most of Samburu is dry. Many families keep cattle, goats and camels and move to find grass and water.", "sw": "Sehemu kubwa ya Samburu ni kavu. Familia nyingi hufuga ng'ombe, mbuzi na ngamia, na huhama kutafuta nyasi na maji." }
-      ]
+      ],
+      "figures": { "people": 310327, "land": 21065.1 },
+      "topics": {
+        "land": [{ "en": "Dry plains, rocky mountains and forests on the highest places. The River Ewaso Ng'iro flows along the south.", "sw": "Tambarare kavu, milima ya mawe na misitu kwenye maeneo ya juu zaidi. Mto Ewaso Ng'iro hupita kusini." }],
+        "weather": [{ "en": "Hot and dry on the low land. Around Maralal, on high ground, the nights are cold.", "sw": "Kuna joto na ukavu maeneo ya chini. Karibu na Maralal, kwenye mwinuko, usiku kuna baridi." }],
+        "work": [{ "en": "Livestock is the main wealth of many families. Visitors who come to see wild animals bring work too.", "sw": "Mifugo ndiyo utajiri mkuu wa familia nyingi. Wageni wanaokuja kuona wanyamapori pia huleta kazi." }],
+        "nature": [{ "en": "The gerenuk lives here. This antelope has such a long neck that it stands on its back legs to eat leaves.", "sw": "Swala twiga anaishi hapa. Ana shingo ndefu na husimama kwa miguu ya nyuma ili kula majani." }],
+        "heritage": [{ "en": "People here make and wear bright beads, and the colours and patterns can carry a meaning. Maralal is known for its camel race.", "sw": "Watu hapa hutengeneza na kuvaa shanga za rangi, na rangi na mapambo yanaweza kuwa na maana. Maralal inajulikana kwa mbio zake za ngamia." }],
+        "talk": [{ "en": "Why do some families move with their animals instead of staying in one place?", "sw": "Kwa nini baadhi ya familia huhama na mifugo yao badala ya kukaa mahali pamoja?" }]
+      }
     },
     {
       "id": "trans-nzoia",
@@ -330,7 +567,16 @@
       },
       "about": [
         { "en": "Trans Nzoia is beside Mount Elgon. So much maize grows here that people call it a food basket.", "sw": "Trans Nzoia iko kando ya Mlima Elgon. Mahindi mengi hulimwa hapa hivi kwamba watu huiita ghala la chakula." }
-      ]
+      ],
+      "figures": { "people": 990341, "land": 2495.2 },
+      "topics": {
+        "land": [{ "en": "Mostly high, gently rolling land between Mount Elgon and the Cherangani Hills.", "sw": "Sehemu kubwa ni ardhi ya juu yenye mawimbi laini kati ya Mlima Elgon na Milima ya Cherangani." }],
+        "weather": [{ "en": "Mild all year. Rain falls from March to November, which is long enough for a big maize harvest.", "sw": "Hali ni ya wastani mwaka mzima. Mvua hunyesha kuanzia Machi hadi Novemba, muda wa kutosha kwa mavuno makubwa ya mahindi." }],
+        "work": [{ "en": "Much of the maize seed planted in Kenya is grown here. Farmers also keep dairy cows and grow tea, coffee and beans.", "sw": "Mbegu nyingi za mahindi zinazopandwa Kenya hukuzwa hapa. Wakulima pia hufuga ng'ombe wa maziwa na kupanda chai, kahawa na maharagwe." }],
+        "nature": [{ "en": "On Mount Elgon, elephants walk into dark caves to lick salt. Saiwa Swamp protects the sitatunga, an antelope that can hide in water.", "sw": "Katika Mlima Elgon, tembo huingia kwenye mapango yenye giza kulamba chumvi. Hifadhi ya Saiwa Swamp hulinda nzohe, swala anayeweza kujificha majini." }],
+        "heritage": [{ "en": "Kitale has a museum with insects, birds, snakes and the tools people once used.", "sw": "Kitale ina jumba la makumbusho lenye wadudu, ndege, nyoka na zana ambazo watu walitumia zamani." }],
+        "talk": [{ "en": "Ugali is made from maize. Can you name the steps from the seed to your plate?", "sw": "Ugali hutokana na mahindi. Je, unaweza kutaja hatua kutoka mbegu hadi sahani yako?" }]
+      }
     },
     {
       "id": "uasin-gishu",
@@ -342,7 +588,16 @@
       },
       "about": [
         { "en": "Uasin Gishu is a high, flat plateau where farmers grow maize and wheat.", "sw": "Uasin Gishu ni uwanda wa juu ulio tambarare ambako wakulima hulima mahindi na ngano." }
-      ]
+      ],
+      "figures": { "people": 1163186, "land": 3392.2 },
+      "topics": {
+        "land": [{ "en": "A wide, high plateau, more than 2,000 metres above the sea in many places.", "sw": "Uwanda mpana wa juu, zaidi ya mita 2,000 juu ya bahari katika sehemu nyingi." }],
+        "weather": [{ "en": "Cool, with one long rainy season. Nights can be cold.", "sw": "Kuna baridi kidogo, na msimu mmoja mrefu wa mvua. Usiku unaweza kuwa na baridi kali." }],
+        "work": [{ "en": "Large farms use tractors and harvesters. Eldoret has factories that make flour, cloth and milk products.", "sw": "Mashamba makubwa hutumia matrekta na mashine za kuvunia. Eldoret ina viwanda vya unga, nguo na bidhaa za maziwa." }],
+        "nature": [{ "en": "Grey crowned cranes dance in the wet grasslands and in the fields after the harvest.", "sw": "Korongo wenye taji hucheza kwenye nyasi zenye maji na mashambani baada ya mavuno." }],
+        "heritage": [{ "en": "Runners come to train in the thin air of the high land. Eldoret became a city in 2024.", "sw": "Wanariadha huja kufanya mazoezi katika hewa nyepesi ya nyanda za juu. Eldoret ilipata hadhi ya jiji mwaka 2024." }],
+        "talk": [{ "en": "Which machine would help most on a farm near you, and why?", "sw": "Ni mashine gani ingesaidia zaidi kwenye shamba karibu nawe, na kwa nini?" }]
+      }
     },
     {
       "id": "elgeyo-marakwet",
@@ -354,7 +609,16 @@
       },
       "about": [
         { "en": "From the top of a steep cliff at Iten you look down into the Kerio Valley. Many champion runners train here.", "sw": "Kutoka juu ya mwinuko mkali huko Iten unaona Bonde la Kerio chini. Wakimbiaji wengi mabingwa hufanya mazoezi hapa." }
-      ]
+      ],
+      "figures": { "people": 454480, "land": 3032.0 },
+      "topics": {
+        "land": [{ "en": "Three long steps: cool highlands, a steep cliff, and the hot valley floor beside the River Kerio.", "sw": "Hatua tatu ndefu: nyanda za juu zenye baridi, mwamba mkali, na bonde lenye joto kando ya Mto Kerio." }],
+        "weather": [{ "en": "You can leave a cold, misty hilltop and be in hot sunshine an hour later, at the bottom of the valley.", "sw": "Unaweza kuondoka juu ya kilima chenye baridi na ukungu na saa moja baadaye uwe kwenye jua kali chini ya bonde." }],
+        "work": [{ "en": "Potatoes, tea and milk come from the top. Mangoes, millet and honey come from the valley.", "sw": "Viazi, chai na maziwa hutoka juu. Maembe, mawele na asali hutoka bondeni." }],
+        "nature": [{ "en": "Elephants live in Rimoi reserve, in the valley. Colobus monkeys live in the forests of the Cherangani Hills.", "sw": "Tembo huishi katika hifadhi ya Rimoi, bondeni. Mbega huishi katika misitu ya Milima ya Cherangani." }],
+        "heritage": [{ "en": "Long ago, farmers dug channels along the cliffs to bring river water to dry fields. Some have been used for hundreds of years.", "sw": "Zamani, wakulima walichimba mifereji kando ya miamba ili kuleta maji ya mto kwenye mashamba makavu. Mingine imetumika kwa mamia ya miaka." }],
+        "talk": [{ "en": "How would you get water from a hilltop to a dry field without a pump?", "sw": "Ungepelekaje maji kutoka kilimani hadi shamba kavu bila pampu?" }]
+      }
     },
     {
       "id": "nandi",
@@ -366,7 +630,16 @@
       },
       "about": [
         { "en": "The Nandi Hills are green with tea. Many of Kenya's great runners were born here.", "sw": "Milima ya Nandi ni ya kijani kwa sababu ya chai. Wakimbiaji wengi mashuhuri wa Kenya walizaliwa hapa." }
-      ]
+      ],
+      "figures": { "people": 885711, "land": 2855.8 },
+      "topics": {
+        "land": [{ "en": "Rolling hills and a high plateau. In the south a great cliff drops towards Kisumu and Lake Victoria.", "sw": "Vilima na uwanda wa juu. Kusini mwamba mkubwa hushuka kuelekea Kisumu na Ziwa Victoria." }],
+        "weather": [{ "en": "Cool and wet. Rain falls in most months, often in the afternoon.", "sw": "Kuna baridi na mvua. Mvua hunyesha miezi mingi, mara nyingi alasiri." }],
+        "work": [{ "en": "Tea is picked by hand or machine and dried in factories. Farmers also grow maize and keep dairy cows, and sugar cane grows lower down.", "sw": "Chai huchumwa kwa mkono au mashine na kukaushwa viwandani. Wakulima pia hupanda mahindi na kufuga ng'ombe wa maziwa, na miwa hukua chini zaidi." }],
+        "nature": [{ "en": "The North and South Nandi Forests have monkeys, tall trees and many forest birds.", "sw": "Misitu ya Nandi Kaskazini na Kusini ina nyani, miti mirefu na ndege wengi wa msituni." }],
+        "heritage": [{ "en": "Koitalel Samoei led people here against the building of the railway through their land. He was killed in 1905 and is remembered in a museum at Nandi Hills.", "sw": "Koitalel Samoei aliongoza watu wa hapa kupinga ujenzi wa reli katika ardhi yao. Aliuawa mwaka 1905 na hukumbukwa katika jumba la makumbusho Nandi Hills." }],
+        "talk": [{ "en": "Runners from here have won medals around the world. What does a person need to become very good at something?", "sw": "Wanariadha wa hapa wameshinda medali duniani kote. Mtu anahitaji nini ili awe hodari sana katika jambo?" }]
+      }
     },
     {
       "id": "baringo",
@@ -378,7 +651,16 @@
       },
       "about": [
         { "en": "Lake Baringo and Lake Bogoria are here, in the Rift Valley. Hot springs steam beside Lake Bogoria.", "sw": "Ziwa Baringo na Ziwa Bogoria ziko hapa, katika Bonde la Ufa. Chemchemi za maji moto hutoa mvuke kando ya Ziwa Bogoria." }
-      ]
+      ],
+      "figures": { "people": 666763, "land": 10976.4 },
+      "topics": {
+        "land": [{ "en": "The Tugen Hills stand in the middle, with low, hot valleys on both sides.", "sw": "Milima ya Tugen iko katikati, na mabonde ya chini yenye joto pande zote mbili." }],
+        "weather": [{ "en": "Hot and dry around the lakes, and cooler in the hills. Heavy rain sometimes makes the lakes rise over houses and roads.", "sw": "Kuna joto na ukavu karibu na maziwa, na baridi kidogo milimani. Mvua kubwa wakati mwingine hufanya maziwa yafunike nyumba na barabara." }],
+        "work": [{ "en": "People keep goats and cattle, catch fish and collect honey. Farmers near the River Perkerra grow maize, melons and onions.", "sw": "Watu hufuga mbuzi na ng'ombe, huvua samaki na kurina asali. Wakulima karibu na Mto Perkerra hupanda mahindi, matikiti na vitunguu." }],
+        "nature": [{ "en": "Flamingos feed at Lake Bogoria, which is salty. Lake Baringo has fresh water, with fish, hippos and crocodiles.", "sw": "Heroe hula katika Ziwa Bogoria, lenye maji ya chumvi. Ziwa Baringo lina maji baridi, samaki, viboko na mamba." }],
+        "heritage": [{ "en": "In the Tugen Hills scientists found bones about six million years old. They may be from one of our very oldest relatives.", "sw": "Katika Milima ya Tugen wanasayansi walipata mifupa ya takriban miaka milioni sita. Huenda ni ya mmoja wa jamaa zetu wa kale zaidi." }],
+        "talk": [{ "en": "What makes the water in a hot spring hot?", "sw": "Ni nini hufanya maji ya chemchemi ya moto yawe moto?" }]
+      }
     },
     {
       "id": "laikipia",
@@ -390,7 +672,16 @@
       },
       "about": [
         { "en": "Laikipia is a wide, high plain of grass beside Mount Kenya. Rhinos and elephants live here.", "sw": "Laikipia ni uwanda mpana wa juu wenye nyasi kando ya Mlima Kenya. Vifaru na ndovu huishi hapa." }
-      ]
+      ],
+      "figures": { "people": 518560, "land": 9532.2 },
+      "topics": {
+        "land": [{ "en": "A plateau between Mount Kenya and the Aberdare Range, cut by rivers that flow north.", "sw": "Uwanda wa juu kati ya Mlima Kenya na Milima ya Aberdare, uliokatwa na mito inayotiririka kaskazini." }],
+        "weather": [{ "en": "Sunny days and cold nights. The south gets more rain than the dry north.", "sw": "Mchana kuna jua na usiku kuna baridi. Kusini hupata mvua zaidi kuliko kaskazini kulikokavu." }],
+        "work": [{ "en": "There are large cattle ranches. Farmers grow wheat, maize, vegetables and flowers near the mountain.", "sw": "Kuna mashamba makubwa ya ng'ombe. Wakulima hupanda ngano, mahindi, mboga na maua karibu na mlima." }],
+        "nature": [{ "en": "The last two northern white rhinos in the world are kept safe at Ol Pejeta. Both are females.", "sw": "Vifaru weupe wa kaskazini wawili wa mwisho duniani hulindwa Ol Pejeta. Wote ni wa kike." }],
+        "heritage": [{ "en": "At Nyahururu the river drops about 74 metres at Thomson's Falls. The equator passes through Nanyuki town.", "sw": "Huko Nyahururu mto huanguka takriban mita 74 kwenye Maporomoko ya Thomson. Ikweta hupita katika mji wa Nanyuki." }],
+        "talk": [{ "en": "What can people do so that no more kinds of animal disappear?", "sw": "Watu wanaweza kufanya nini ili aina nyingine za wanyama zisitoweke?" }]
+      }
     },
     {
       "id": "nakuru",
@@ -402,7 +693,16 @@
       },
       "about": [
         { "en": "Nakuru is in the Rift Valley. It has Lake Nakuru, Lake Naivasha and Menengai, a huge volcanic crater.", "sw": "Nakuru iko katika Bonde la Ufa. Ina Ziwa Nakuru, Ziwa Naivasha na Menengai, kreta kubwa ya volkano." }
-      ]
+      ],
+      "figures": { "people": 2162202, "land": 7462.4 },
+      "topics": {
+        "land": [{ "en": "The valley floor has lakes and volcanoes, with high farmland on both sides. Mount Longonot has a deep crater at the top.", "sw": "Bonde lina maziwa na volkano, na mashamba ya juu pande zote mbili. Mlima Longonot una kreta yenye kina kileleni." }],
+        "weather": [{ "en": "Warm and rather dry on the valley floor, cool and wet on the high land at Molo.", "sw": "Kuna joto na ukavu kiasi bondeni, baridi na mvua kwenye nyanda za juu za Molo." }],
+        "work": [{ "en": "Flowers grown beside Lake Naivasha are flown to other countries. Farmers also grow wheat, barley, potatoes and vegetables.", "sw": "Maua yanayokuzwa kando ya Ziwa Naivasha husafirishwa kwa ndege hadi nchi nyingine. Wakulima pia hupanda ngano, shayiri, viazi na mboga." }],
+        "nature": [{ "en": "Lake Nakuru National Park has rhinos, lions and water birds. At Hell's Gate you can cycle past zebras and tall cliffs.", "sw": "Hifadhi ya Ziwa Nakuru ina vifaru, simba na ndege wa majini. Huko Hell's Gate unaweza kuendesha baiskeli ukipita pundamilia na miamba mirefu." }],
+        "heritage": [{ "en": "At Olkaria, steam from deep under the ground makes a large share of Kenya's electricity.", "sw": "Huko Olkaria, mvuke kutoka chini kabisa ya ardhi huzalisha sehemu kubwa ya umeme wa Kenya." }],
+        "talk": [{ "en": "Flowers must reach shops in other countries quickly. How would you plan their journey?", "sw": "Maua lazima yafike madukani katika nchi nyingine haraka. Ungepangaje safari yake?" }]
+      }
     },
     {
       "id": "narok",
@@ -414,7 +714,16 @@
       },
       "about": [
         { "en": "The Maasai Mara is here. Every year, great herds of wildebeest cross the River Mara.", "sw": "Maasai Mara iko hapa. Kila mwaka, makundi makubwa ya nyumbu huvuka Mto Mara." }
-      ]
+      ],
+      "figures": { "people": 1157873, "land": 17950.3 },
+      "topics": {
+        "land": [{ "en": "Grassy plains in the south and the Mau Forest in the north. The River Mara starts from the Mau and flows to Tanzania.", "sw": "Tambarare za nyasi kusini na Msitu wa Mau kaskazini. Mto Mara huanzia Mau na kutiririka hadi Tanzania." }],
+        "weather": [{ "en": "Cool and wet near the forest, warmer and drier on the plains.", "sw": "Kuna baridi na mvua karibu na msitu, joto na ukavu zaidi katika tambarare." }],
+        "work": [{ "en": "Farmers grow wheat, barley and maize on big fields. Many families keep cattle, sheep and goats, and many people work with visitors.", "sw": "Wakulima hupanda ngano, shayiri na mahindi kwenye mashamba makubwa. Familia nyingi hufuga ng'ombe, kondoo na mbuzi, na wengi huhudumia wageni." }],
+        "nature": [{ "en": "Lions, cheetahs, elephants and hippos can all be seen in the Mara. The wildebeest follow the rain and the fresh grass.", "sw": "Simba, duma, tembo na viboko wote huonekana Mara. Nyumbu hufuata mvua na nyasi mpya." }],
+        "heritage": [{ "en": "Maasai families are known for their beadwork, their cattle and their jumping dance.", "sw": "Familia za Wamaasai hujulikana kwa kazi zao za shanga, ng'ombe wao na ngoma ya kuruka." }],
+        "talk": [{ "en": "Why do a million animals walk so far every year?", "sw": "Kwa nini wanyama milioni moja hutembea mbali sana kila mwaka?" }]
+      }
     },
     {
       "id": "kajiado",
@@ -426,7 +735,16 @@
       },
       "about": [
         { "en": "Elephants walk in Amboseli, with Mount Kilimanjaro behind them in Tanzania. Lake Magadi is full of salt.", "sw": "Ndovu hutembea Amboseli, na nyuma yao ni Mlima Kilimanjaro ulio Tanzania. Ziwa Magadi limejaa chumvi." }
-      ]
+      ],
+      "figures": { "people": 1117840, "land": 21871.1 },
+      "topics": {
+        "land": [{ "en": "Dry plains, with the Ngong Hills in the north and the Rift Valley in the west. In the south the land is flat and dusty.", "sw": "Tambarare kavu, na Milima ya Ngong kaskazini na Bonde la Ufa magharibi. Kusini ardhi ni tambarare yenye vumbi." }],
+        "weather": [{ "en": "Warm and dry, with two short rainy seasons. Magadi is one of the hottest places in the south of Kenya.", "sw": "Kuna joto na ukavu, na misimu miwili mifupi ya mvua. Magadi ni mojawapo ya maeneo yenye joto zaidi kusini mwa Kenya." }],
+        "work": [{ "en": "Many families keep cattle, sheep and goats. At Lake Magadi a factory collects soda ash, which is used to make glass.", "sw": "Familia nyingi hufuga ng'ombe, kondoo na mbuzi. Katika Ziwa Magadi kiwanda hukusanya magadi, yanayotumika kutengeneza kioo." }],
+        "nature": [{ "en": "Water from Kilimanjaro travels under the ground and comes up in Amboseli's green swamps, where the elephants drink.", "sw": "Maji ya Kilimanjaro hupita chini ya ardhi na kutokea kwenye vinamasi vya Amboseli, ambako tembo hunywa." }],
+        "heritage": [{ "en": "At Olorgesailie the ground is covered with stone hand axes. People made them hundreds of thousands of years ago.", "sw": "Huko Olorgesailie ardhi imejaa shoka za mawe. Watu walizitengeneza mamia ya maelfu ya miaka iliyopita." }],
+        "talk": [{ "en": "What would you use a sharp stone for if you had no knife?", "sw": "Ungetumia jiwe lenye makali kufanya nini kama hungekuwa na kisu?" }]
+      }
     },
     {
       "id": "kericho",
@@ -438,7 +756,16 @@
       },
       "about": [
         { "en": "Rain falls in most months, so tea grows very well. Kericho has some of Kenya's biggest tea farms.", "sw": "Mvua hunyesha karibu kila mwezi, hivyo chai hustawi sana. Kericho ina baadhi ya mashamba makubwa zaidi ya chai Kenya." }
-      ]
+      ],
+      "figures": { "people": 901777, "land": 2436.1 },
+      "topics": {
+        "land": [{ "en": "Green hills on the edge of the Mau highlands, with rivers that run down to Lake Victoria.", "sw": "Vilima vya kijani kwenye ukingo wa nyanda za juu za Mau, na mito inayotiririka hadi Ziwa Victoria." }],
+        "weather": [{ "en": "Mild, with plenty of rain and sun. Afternoon storms sometimes bring hail, which can tear the tea leaves.", "sw": "Hali ya wastani, yenye mvua na jua la kutosha. Dhoruba za alasiri wakati mwingine huleta mvua ya mawe, inayoweza kuchana majani ya chai." }],
+        "work": [{ "en": "Tea pickers take only the top two leaves and a bud. Lower down, farmers grow sugar cane, coffee and maize.", "sw": "Wachuma chai huchukua majani mawili ya juu na chipukizi tu. Chini zaidi, wakulima hupanda miwa, kahawa na mahindi." }],
+        "nature": [{ "en": "The Mau Forest is home to monkeys and birds. It soaks up rain like a sponge and feeds many rivers.", "sw": "Msitu wa Mau ni makao ya nyani na ndege. Hunyonya mvua kama sifongo na kulisha mito mingi." }],
+        "heritage": [{ "en": "Large tea farms began here about 100 years ago. Today tea is one of the main things Kenya sells to other countries.", "sw": "Mashamba makubwa ya chai yalianza hapa takriban miaka 100 iliyopita. Leo chai ni mojawapo ya vitu vikuu ambavyo Kenya huuza nchi nyingine." }],
+        "talk": [{ "en": "Follow a cup of tea backwards. Whose work helped to make it?", "sw": "Fuatilia kikombe cha chai kinyumenyume. Ni kazi ya nani iliyosaidia kukitengeneza?" }]
+      }
     },
     {
       "id": "bomet",
@@ -450,7 +777,16 @@
       },
       "about": [
         { "en": "Tea grows in Bomet's cool, high land. Streams from its forests feed the River Mara.", "sw": "Chai hukua katika nchi ya juu yenye baridi ya Bomet. Vijito kutoka misitu yake huingia Mto Mara." }
-      ]
+      ],
+      "figures": { "people": 875689, "land": 2530.9 },
+      "topics": {
+        "land": [{ "en": "High hills in the north and east slope down to warmer, flatter land in the south and west.", "sw": "Vilima vya juu kaskazini na mashariki hushuka hadi ardhi yenye joto na tambarare kusini na magharibi." }],
+        "weather": [{ "en": "Cool with good rain in the high parts. The south is warmer and a little drier.", "sw": "Kuna baridi na mvua ya kutosha sehemu za juu. Kusini kuna joto na ukavu zaidi kidogo." }],
+        "work": [{ "en": "Small farms sell milk, potatoes, maize and vegetables as well as tea.", "sw": "Mashamba madogo huuza maziwa, viazi, mahindi na mboga pamoja na chai." }],
+        "nature": [{ "en": "Trees of the Mau and Chepalungu forests shelter birds and monkeys and hold the soil in place.", "sw": "Miti ya misitu ya Mau na Chepalungu huwahifadhi ndege na nyani na kushikilia udongo." }],
+        "heritage": [{ "en": "Tenwek Hospital is known across Africa for training doctors. A waterfall beside it helps to make its electricity.", "sw": "Hospitali ya Tenwek inajulikana Afrika kwa kufundisha madaktari. Maporomoko ya maji yaliyo kando yake husaidia kuipa umeme." }],
+        "talk": [{ "en": "People upstream and people downstream share one river. What should they agree on?", "sw": "Watu wa juu na wa chini ya mto hutumia mto mmoja. Wakubaliane kuhusu nini?" }]
+      }
     },
     {
       "id": "kakamega",
@@ -462,7 +798,16 @@
       },
       "about": [
         { "en": "Kakamega Forest is a tropical rainforest full of monkeys, birds and butterflies.", "sw": "Msitu wa Kakamega ni msitu wa mvua wa kitropiki wenye nyani, ndege na vipepeo wengi." }
-      ]
+      ],
+      "figures": { "people": 1867579, "land": 3020.0 },
+      "topics": {
+        "land": [{ "en": "Gently rolling land with many streams. Some places have huge, rounded granite rocks.", "sw": "Ardhi yenye mawimbi laini na vijito vingi. Sehemu nyingine zina miamba mikubwa ya mviringo ya matale." }],
+        "weather": [{ "en": "Warm and very wet. Storms with thunder are common in the afternoon.", "sw": "Kuna joto na mvua nyingi sana. Dhoruba zenye radi hutokea mara kwa mara alasiri." }],
+        "work": [{ "en": "Farmers grow sugar cane, maize, beans and bananas, and keep chickens and cows.", "sw": "Wakulima hupanda miwa, mahindi, maharagwe na migomba, na kufuga kuku na ng'ombe." }],
+        "nature": [{ "en": "Hundreds of kinds of bird live in the forest. Some of the trees are hundreds of years old.", "sw": "Mamia ya aina za ndege huishi msituni. Baadhi ya miti ina mamia ya miaka." }],
+        "heritage": [{ "en": "Water runs down the Crying Stone of Ilesi, so the tall rock looks as if it is weeping. Bullfights, with no people fighting, are a local tradition.", "sw": "Maji hutiririka kwenye Jiwe Linalolia la Ilesi, kwa hiyo mwamba huo mrefu huonekana kama unalia. Mapigano ya mafahali ni desturi ya hapa." }],
+        "talk": [{ "en": "What would we lose if the last piece of rainforest were cut down?", "sw": "Tungepoteza nini kama kipande cha mwisho cha msitu wa mvua kingekatwa?" }]
+      }
     },
     {
       "id": "vihiga",
@@ -474,7 +819,16 @@
       },
       "about": [
         { "en": "Vihiga is one of Kenya's smallest counties. It is hilly and green, with many farms close together.", "sw": "Vihiga ni mojawapo ya kaunti ndogo zaidi Kenya. Ina vilima na kijani kibichi, na mashamba mengi yaliyo karibu." }
-      ]
+      ],
+      "figures": { "people": 590013, "land": 563.8 },
+      "topics": {
+        "land": [{ "en": "Steep hills with big rocks lying among the farms. The equator crosses the county.", "sw": "Vilima vikali vyenye miamba mikubwa kati ya mashamba. Ikweta hupita katika kaunti hii." }],
+        "weather": [{ "en": "Warm days, cool nights, and rain in nearly every month.", "sw": "Mchana kuna joto, usiku kuna baridi, na mvua karibu kila mwezi." }],
+        "work": [{ "en": "Farms are small, so families plant many things together: maize, beans, bananas, tea and vegetables.", "sw": "Mashamba ni madogo, kwa hiyo familia hupanda vitu vingi pamoja: mahindi, maharagwe, migomba, chai na mboga." }],
+        "nature": [{ "en": "Kaimosi Forest is a small piece of the great rainforest that once covered much more of western Kenya.", "sw": "Msitu wa Kaimosi ni kipande kidogo cha msitu mkubwa wa mvua uliofunika sehemu kubwa zaidi ya magharibi mwa Kenya zamani." }],
+        "heritage": [{ "en": "Traditional vegetables from here, such as mrenda and managu, are now eaten all over Kenya.", "sw": "Mboga za kienyeji za hapa, kama mrenda na managu, sasa huliwa kote nchini Kenya." }],
+        "talk": [{ "en": "How can a family grow enough food on a small piece of land?", "sw": "Familia inawezaje kupanda chakula cha kutosha kwenye shamba dogo?" }]
+      }
     },
     {
       "id": "bungoma",
@@ -486,7 +840,16 @@
       },
       "about": [
         { "en": "Bungoma reaches up Mount Elgon. Farmers grow maize and sugar cane on the lower land.", "sw": "Bungoma inafika kwenye Mlima Elgon. Wakulima hulima mahindi na miwa katika sehemu za chini." }
-      ]
+      ],
+      "figures": { "people": 1670570, "land": 3023.9 },
+      "topics": {
+        "land": [{ "en": "The land climbs from warm plains to the cold top of Mount Elgon, an old volcano on the border with Uganda.", "sw": "Ardhi hupanda kutoka tambarare zenye joto hadi kilele baridi cha Mlima Elgon, volkano ya kale kwenye mpaka wa Uganda." }],
+        "weather": [{ "en": "Warm and wet on the plains. It gets colder as you climb the mountain.", "sw": "Kuna joto na mvua katika tambarare. Baridi huongezeka unapopanda mlima." }],
+        "work": [{ "en": "Coffee, onions and potatoes grow on the slopes. People also keep cows and chickens, and there is a busy market at Chwele.", "sw": "Kahawa, vitunguu na viazi hukua kwenye miteremko. Watu pia hufuga ng'ombe na kuku, na kuna soko lenye shughuli nyingi Chwele." }],
+        "nature": [{ "en": "Colobus monkeys, with long black and white fur, live in the forest on Mount Elgon.", "sw": "Mbega wenye manyoya marefu meusi na meupe huishi katika msitu wa Mlima Elgon." }],
+        "heritage": [{ "en": "At Nabuyole Falls, near Webuye, the River Nzoia crashes over the rocks. On the hills above, people fought to defend their land in 1895.", "sw": "Kwenye Maporomoko ya Nabuyole, karibu na Webuye, Mto Nzoia huanguka juu ya miamba. Kwenye vilima vilivyo juu yake, watu walipigana kulinda ardhi yao mwaka 1895." }],
+        "talk": [{ "en": "If you climbed a mountain from bottom to top, what would change around you?", "sw": "Ukipanda mlima kutoka chini hadi juu, ni nini kingebadilika karibu nawe?" }]
+      }
     },
     {
       "id": "busia",
@@ -498,7 +861,16 @@
       },
       "about": [
         { "en": "Busia is on the border with Uganda. Many lorries cross here with goods. In the south it touches Lake Victoria.", "sw": "Busia iko mpakani na Uganda. Malori mengi huvuka hapa na bidhaa. Upande wa kusini inafika Ziwa Viktoria." }
-      ]
+      ],
+      "figures": { "people": 893681, "land": 1696.3 },
+      "topics": {
+        "land": [{ "en": "Low land that slopes gently to the lake. The River Nzoia reaches Lake Victoria here through wet, flat land.", "sw": "Ardhi ya chini inayoteremka polepole hadi ziwani. Mto Nzoia huingia Ziwa Victoria hapa kupitia ardhi tambarare yenye maji." }],
+        "weather": [{ "en": "Warm and damp. In heavy rain the River Nzoia can flood the low land at Budalangi.", "sw": "Kuna joto na unyevu. Mvua kubwa ikinyesha, Mto Nzoia unaweza kufurika maeneo ya chini ya Budalangi." }],
+        "work": [{ "en": "Farmers grow cassava, maize, sorghum and rice. Fishing and trade across the border give many people work.", "sw": "Wakulima hupanda mihogo, mahindi, mtama na mpunga. Uvuvi na biashara ya mpakani huwapa watu wengi kazi." }],
+        "nature": [{ "en": "Papyrus, a tall reed, grows in the wetlands beside the lake. Small birds build their nests in it.", "sw": "Mafunjo, matete marefu, hukua kwenye maeneo ya maji kando ya ziwa. Ndege wadogo hujenga viota humo." }],
+        "heritage": [{ "en": "On the rocks at Kakapel are paintings of animals and shapes, some of them thousands of years old.", "sw": "Kwenye miamba ya Kakapel kuna michoro ya wanyama na maumbo, mingine ikiwa na maelfu ya miaka." }],
+        "talk": [{ "en": "What do countries gain when they trade with their neighbours?", "sw": "Nchi hupata faida gani zinapofanya biashara na majirani?" }]
+      }
     },
     {
       "id": "siaya",
@@ -510,7 +882,16 @@
       },
       "about": [
         { "en": "Siaya is beside Lake Victoria. The River Yala makes a big swamp here before it reaches the lake.", "sw": "Siaya iko kando ya Ziwa Viktoria. Mto Yala hufanya kinamasi kikubwa hapa kabla ya kufika ziwani." }
-      ]
+      ],
+      "figures": { "people": 993183, "land": 2529.8 },
+      "topics": {
+        "land": [{ "en": "Low hills and plains beside the lake. Lake Kanyaboli is a small lake cut off from Lake Victoria by the swamp.", "sw": "Vilima vifupi na tambarare kando ya ziwa. Ziwa Kanyaboli ni ziwa dogo lililotenganishwa na Ziwa Victoria na kinamasi." }],
+        "weather": [{ "en": "Warm. The north gets more rain than the land close to the lake.", "sw": "Kuna joto. Kaskazini hupata mvua zaidi kuliko maeneo ya karibu na ziwa." }],
+        "work": [{ "en": "People fish, grow maize, sorghum, cassava and sweet potatoes, and keep cattle and goats.", "sw": "Watu huvua samaki, hupanda mahindi, mtama, mihogo na viazi vitamu, na hufuga ng'ombe na mbuzi." }],
+        "nature": [{ "en": "The Yala Swamp is one of Kenya's largest wetlands. Fish that are now rare in Lake Victoria still live in Lake Kanyaboli.", "sw": "Kinamasi cha Yala ni mojawapo ya maeneo makubwa zaidi ya maji nchini Kenya. Samaki ambao sasa ni adimu katika Ziwa Victoria bado huishi katika Ziwa Kanyaboli." }],
+        "heritage": [{ "en": "Ramogi Hill is remembered in Luo history as a place where early families settled when they came to Kenya.", "sw": "Kilima cha Ramogi hukumbukwa katika historia ya Waluo kama mahali familia za mwanzo zilipoishi zilipofika Kenya." }],
+        "talk": [{ "en": "A swamp can look like wasted land. What good does it do?", "sw": "Kinamasi kinaweza kuonekana kama ardhi isiyo na faida. Kina manufaa gani?" }]
+      }
     },
     {
       "id": "kisumu",
@@ -522,7 +903,16 @@
       },
       "about": [
         { "en": "Kisumu is Kenya's biggest port on Lake Victoria. Boats carry people, fish and goods.", "sw": "Kisumu ndiyo bandari kubwa zaidi ya Kenya kwenye Ziwa Viktoria. Boti hubeba watu, samaki na bidhaa." }
-      ]
+      ],
+      "figures": { "people": 1155574, "land": 2085.4 },
+      "topics": {
+        "land": [{ "en": "Flat plains lie around a long arm of the lake, called the Winam Gulf. Steep cliffs rise behind them.", "sw": "Tambarare ziko kuzunguka mkono mrefu wa ziwa, uitwao Ghuba ya Winam. Miamba mikali huinuka nyuma yake." }],
+        "weather": [{ "en": "Warm all year. The Kano plains can flood when rivers bring rain water from the hills.", "sw": "Kuna joto mwaka mzima. Tambarare za Kano zinaweza kufurika mito inapoleta maji ya mvua kutoka milimani." }],
+        "work": [{ "en": "Rice is grown with river water at Ahero, and sugar cane on the plains. In the city people work in shops, factories and offices.", "sw": "Mpunga hukuzwa kwa maji ya mto huko Ahero, na miwa katika tambarare. Jijini watu hufanya kazi madukani, viwandani na ofisini." }],
+        "nature": [{ "en": "Hippos and many water birds live around Dunga, near the city. Impalas graze in a small sanctuary beside the lake.", "sw": "Viboko na ndege wengi wa majini huishi karibu na Dunga, kando ya jiji. Swala pala hula nyasi katika hifadhi ndogo kando ya ziwa." }],
+        "heritage": [{ "en": "The railway from Mombasa reached the lake here in 1901. Kit Mikayi, a pile of giant rocks, has its own old story.", "sw": "Reli kutoka Mombasa ilifika ziwani hapa mwaka 1901. Kit Mikayi, rundo la miamba mikubwa, lina hadithi yake ya kale." }],
+        "talk": [{ "en": "Why did the railway make this town grow?", "sw": "Kwa nini reli iliufanya mji huu ukue?" }]
+      }
     },
     {
       "id": "homa-bay",
@@ -534,7 +924,16 @@
       },
       "about": [
         { "en": "Homa Bay has a long shore on Lake Victoria, and islands such as Rusinga and Mfangano.", "sw": "Homa Bay ina ufuo mrefu wa Ziwa Viktoria, na visiwa kama Rusinga na Mfangano." }
-      ]
+      ],
+      "figures": { "people": 1131950, "land": 3152.5 },
+      "topics": {
+        "land": [{ "en": "Lake shore, low plains and steep, round hills that were once volcanoes. A bridge now joins Rusinga Island to the land.", "sw": "Ufuo wa ziwa, tambarare za chini na vilima vikali vya mviringo vilivyokuwa volkano. Daraja sasa huunganisha Kisiwa cha Rusinga na nchi kavu." }],
+        "weather": [{ "en": "Warm, and drier near the lake than in the hills further away.", "sw": "Kuna joto, na ukavu zaidi karibu na ziwa kuliko kwenye vilima vya mbali." }],
+        "work": [{ "en": "Fishing is very important, above all for the small silver fish called omena. Farmers grow maize, sorghum, groundnuts and sunflowers.", "sw": "Uvuvi ni muhimu sana, hasa samaki wadogo wa rangi ya fedha waitwao omena. Wakulima hupanda mahindi, mtama, njugu na alizeti." }],
+        "nature": [{ "en": "Ruma National Park is the home of the roan antelope, which lives nowhere else in Kenya.", "sw": "Hifadhi ya Taifa ya Ruma ni makao ya swala korongo, ambaye haishi mahali pengine nchini Kenya." }],
+        "heritage": [{ "en": "On Rusinga Island Mary Leakey found the skull of an ape that lived about 18 million years ago. Mfangano Island has very old rock paintings.", "sw": "Katika Kisiwa cha Rusinga Mary Leakey alipata fuvu la sokwe aliyeishi takriban miaka milioni 18 iliyopita. Kisiwa cha Mfangano kina michoro ya kale sana ya miambani." }],
+        "talk": [{ "en": "What would be different about going to school on an island?", "sw": "Ni nini kingekuwa tofauti kuhusu kwenda shule kisiwani?" }]
+      }
     },
     {
       "id": "migori",
@@ -546,7 +945,16 @@
       },
       "about": [
         { "en": "Migori is in the south-west corner of Kenya, between Lake Victoria and Tanzania.", "sw": "Migori iko pembe ya kusini-magharibi ya Kenya, kati ya Ziwa Viktoria na Tanzania." }
-      ]
+      ],
+      "figures": { "people": 1116436, "land": 2613.5 },
+      "topics": {
+        "land": [{ "en": "Gentle hills that slope down to the lake. The River Migori and the River Kuja join before they reach it.", "sw": "Vilima laini vinavyoteremka hadi ziwani. Mto Migori na Mto Kuja huungana kabla ya kufika ziwani." }],
+        "weather": [{ "en": "Warm, with more rain in the east than beside the lake.", "sw": "Kuna joto, na mvua zaidi mashariki kuliko kando ya ziwa." }],
+        "work": [{ "en": "Farmers grow sugar cane, maize, sweet potatoes and tobacco. People also fish, and dig for gold in small mines.", "sw": "Wakulima hupanda miwa, mahindi, viazi vitamu na tumbaku. Watu pia huvua samaki, na huchimba dhahabu katika migodi midogo." }],
+        "nature": [{ "en": "Hippos and crocodiles live in the rivers, and fish eagles hunt over the lake.", "sw": "Viboko na mamba huishi mitoni, na tai wavuvi huwinda juu ya ziwa." }],
+        "heritage": [{ "en": "Thimlich Ohinga is a village of thick stone walls built about 500 years ago, with no cement to hold the stones. It is a World Heritage Site.", "sw": "Thimlich Ohinga ni kijiji chenye kuta nene za mawe zilizojengwa takriban miaka 500 iliyopita, bila saruji ya kushikilia mawe. Ni Urithi wa Dunia." }],
+        "talk": [{ "en": "Try building a wall with loose stones. What keeps it from falling?", "sw": "Jaribu kujenga ukuta kwa mawe bila saruji. Ni nini huuzuia kuanguka?" }]
+      }
     },
     {
       "id": "kisii",
@@ -558,7 +966,16 @@
       },
       "about": [
         { "en": "Kisii has green hills where bananas and tea grow. Artists here carve soft soapstone.", "sw": "Kisii ina vilima vya kijani ambako ndizi na chai hukua. Wasanii wa hapa huchonga mawe laini ya sabuni." }
-      ]
+      ],
+      "figures": { "people": 1266860, "land": 1323.0 },
+      "topics": {
+        "land": [{ "en": "Steep, rounded hills with a farm on almost every slope and a stream in almost every valley.", "sw": "Vilima vikali vya mviringo vyenye shamba karibu kila mteremko na kijito karibu kila bonde." }],
+        "weather": [{ "en": "Cool and wet, with rain all through the year.", "sw": "Kuna baridi kidogo na mvua, na mvua hunyesha mwaka mzima." }],
+        "work": [{ "en": "Farms are small and carefully used. People also grow avocados, maize, vegetables and sugar cane, and keep cows.", "sw": "Mashamba ni madogo na hutumiwa kwa uangalifu. Watu pia hupanda parachichi, mahindi, mboga na miwa, na hufuga ng'ombe." }],
+        "nature": [{ "en": "Grey crowned cranes look for food in the wet valley bottoms. Farmers help to protect them.", "sw": "Korongo wenye taji hutafuta chakula kwenye mabonde yenye maji. Wakulima husaidia kuwalinda." }],
+        "heritage": [{ "en": "The soapstone comes from Tabaka. It is soft when it is cut, and can be white, pink or grey. Carvers sell their work all over the world.", "sw": "Jiwe la sabuni hutoka Tabaka. Ni laini linapokatwa, na linaweza kuwa jeupe, la waridi au la kijivu. Wachongaji huuza kazi zao duniani kote." }],
+        "talk": [{ "en": "What could you make from a stone soft enough to cut?", "sw": "Ungetengeneza nini kwa jiwe laini linaloweza kukatwa?" }]
+      }
     },
     {
       "id": "nyamira",
@@ -570,7 +987,16 @@
       },
       "about": [
         { "en": "Nyamira is a small, cool county of green hills. Rain falls in most months, and tea and bananas grow well.", "sw": "Nyamira ni kaunti ndogo yenye baridi na vilima vya kijani. Mvua hunyesha karibu kila mwezi, na chai na ndizi hustawi." }
-      ]
+      ],
+      "figures": { "people": 605576, "land": 897.3 },
+      "topics": {
+        "land": [{ "en": "A long, high ridge at Manga looks out towards Lake Victoria. Most of the land is hilly.", "sw": "Mwinuko mrefu wa Manga hutazama kuelekea Ziwa Victoria. Sehemu kubwa ya ardhi ni ya vilima." }],
+        "weather": [{ "en": "Cool, and seldom dry for long. Mornings are often misty.", "sw": "Kuna baridi kidogo, na ukavu haudumu sana. Asubuhi mara nyingi huwa na ukungu." }],
+        "work": [{ "en": "Small farms sell tea leaves to factories close by. They also grow maize, beans, avocados and vegetables.", "sw": "Mashamba madogo huuza majani ya chai kwa viwanda vya karibu. Pia hupanda mahindi, maharagwe, parachichi na mboga." }],
+        "nature": [{ "en": "Springs come out of the hillsides, and birds and small animals live in the trees around them.", "sw": "Chemchemi hutoka kando ya vilima, na ndege na wanyama wadogo huishi katika miti iliyo karibu nazo." }],
+        "heritage": [{ "en": "The Manga ridge is a place of old stories for the Gusii people, and visitors climb it for the view.", "sw": "Mwinuko wa Manga ni mahali pa hadithi za kale za Wagusii, na wageni hupanda ili kuona mandhari." }],
+        "talk": [{ "en": "How can farmers keep a spring clean for everyone?", "sw": "Wakulima wanawezaje kuweka chemchemi safi kwa ajili ya wote?" }]
+      }
     },
     {
       "id": "nairobi",
@@ -582,7 +1008,16 @@
       },
       "about": [
         { "en": "Nairobi is the capital city of Kenya. It has a national park where lions live close to the city.", "sw": "Nairobi ndiyo mji mkuu wa Kenya. Ina mbuga ya taifa ambako simba huishi karibu na jiji." }
-      ]
+      ],
+      "figures": { "people": 4397073, "land": 703.9 },
+      "topics": {
+        "land": [{ "en": "The city lies about 1,700 metres above the sea, where the cool highlands meet the Athi plains.", "sw": "Jiji liko takriban mita 1,700 juu ya bahari, mahali nyanda za juu zinapokutana na tambarare za Athi." }],
+        "weather": [{ "en": "Pleasant for much of the year. July is cool and cloudy, and the most rain falls in April and November.", "sw": "Hali ni nzuri sehemu kubwa ya mwaka. Julai kuna baridi na mawingu, na mvua nyingi hunyesha Aprili na Novemba." }],
+        "work": [{ "en": "People come from every county to work here in offices, markets, factories, hospitals and schools. Parliament meets here.", "sw": "Watu huja kutoka kila kaunti kufanya kazi hapa katika ofisi, masoko, viwanda, hospitali na shule. Bunge hukutana hapa." }],
+        "nature": [{ "en": "The park also has rhinos, giraffes and buffaloes. Karura Forest, inside the city, has waterfalls, caves and monkeys.", "sw": "Hifadhi hiyo pia ina vifaru, twiga na nyati. Msitu wa Karura, ulio ndani ya jiji, una maporomoko ya maji, mapango na nyani." }],
+        "heritage": [{ "en": "Nairobi began as a railway camp in 1899. Its name comes from Maasai words about cool water.", "sw": "Nairobi ilianza kama kambi ya reli mwaka 1899. Jina lake linatokana na maneno ya Kimaasai kuhusu maji baridi." }],
+        "talk": [{ "en": "What makes a city grow so fast, and what does it need more of?", "sw": "Ni nini hufanya jiji likue haraka, na linahitaji nini zaidi?" }]
+      }
     }
   ]
 }

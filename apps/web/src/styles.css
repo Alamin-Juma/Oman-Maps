@@ -102,6 +102,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fact .link { position: absolute; top: 6px; right: 8px; font-size: 1.3rem; }
 
 .side { display: flex; flex-direction: column; gap: 16px; }
+.side[hidden] { display: none; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .panel h2, .panel h3 { margin: 0 0 8px; }
 .muted { color: var(--muted); font-size: 0.9rem; }

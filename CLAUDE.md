@@ -99,7 +99,8 @@ packages/mission   tier-agnostic mission session (tasks, one hint, follow-up, ev
                    choice, resume and break rules (fixtures/*.json: change them first, C# will share them)
 apps/api           NestJS 12 + Drizzle + Postgres; ports: Store, AiGrader; ContentRegistry
 apps/web           React + Vite: Tier C 2D map + parent report
-apps/web/src/three lazy 3D viewer: pure planner, bounded same-origin loader, terrain/water + orbit
+apps/web/src/three lazy 3D viewer: pure planner, bounded same-origin loader, terrain/water + orbit, rivers that
+                   flow (river-journey.ts) and water sound made on the phone (water-sound.ts)
 tools/geo          geodata generator for 3D assets (ADR-0009); does I/O, so it is not in packages/.
                    Pure core (river tracing, lakes, baking) behind source ports; remote adapters; CLI
 content-assets     GENERATED 3D assets per pack (tiles, patches, rivers, lakes, previews, manifest).

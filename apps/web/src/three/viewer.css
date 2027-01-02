@@ -8,3 +8,5 @@
 .viewer3d-card p { margin: 8px 0; }
 .viewer3d-card ul { max-height: 180px; overflow: auto; padding-left: 20px; font-size: 0.85rem; }
 .viewer3d-status { min-height: 360px; margin: 0; padding: 110px 20px 20px; color: #1f2a1f; }
+.viewer3d-trip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.viewer3d-trip p { flex: 1 1 220px; margin: 0; font-weight: 600; }
